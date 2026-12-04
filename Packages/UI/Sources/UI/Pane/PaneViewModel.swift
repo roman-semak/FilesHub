@@ -1,0 +1,307 @@
+import Core
+import Foundation
+import Observation
+import os
+import VFS
+
+/// State and behaviour of one file pane: current folder, rows, selection, sort, history.
+///
+/// It is `@MainActor` because SwiftUI and AppKit read it. Slow work happens elsewhere:
+/// providers do I/O in their own tasks, and ``RowPipeline`` (an actor) sorts and diffs. This class
+/// only awaits results and publishes them, so the main thread never blocks.
+///
+/// Every navigation bumps `generation`. Results from an older generation (a slow folder the user
+/// already left) are dropped when they arrive.
+@MainActor
+@Observable
+public final class PaneViewModel {
+    /// Folder being shown.
+    public private(set) var path: VFSPath
+    /// Rows for the table.
+    public private(set) var snapshot = PaneSnapshot.empty
+    /// `true` while the folder is still being listed.
+    public private(set) var isLoading = false
+    /// Why the folder couldn't be shown, if it couldn't.
+    public private(set) var error: PaneError?
+    /// Back/forward history.
+    public private(set) var history = NavigationHistory()
+    /// Selected rows.
+    public private(set) var selectedPaths: Set<VFSPath> = []
+    /// The row the keyboard acts on (the last selected one).
+    public private(set) var cursor: VFSPath?
+    /// Increases when the model, not the user, changes the selection. The table then re-applies it
+    /// and scrolls to the cursor.
+    public private(set) var selectionRequest = 0
+
+    /// Current sort. Changing it re-sorts in the background.
+    public var sortOrder: FileSortOrder {
+        didSet {
+            if sortOrder != oldValue {
+                republish()
+            }
+        }
+    }
+
+    /// Whether hidden files are shown.
+    public var showsHidden: Bool {
+        didSet {
+            if showsHidden != oldValue {
+                republish()
+            }
+        }
+    }
+
+    /// The file system this pane browses.
+    @ObservationIgnored public let provider: any FileSystemProvider
+    /// Called when the user opens a file (not a folder). The app decides what "open" means.
+    @ObservationIgnored public var onOpenFile: (@MainActor (FileItem) -> Void)?
+
+    @ObservationIgnored var pipeline = RowPipeline()
+    @ObservationIgnored private var publishedSequence = 0
+    @ObservationIgnored var generation = 0
+    @ObservationIgnored private(set) var loadTask: Task<Void, Never>?
+    @ObservationIgnored var watchTask: Task<Void, Never>?
+    @ObservationIgnored var flushTask: Task<Void, Never>?
+    @ObservationIgnored private(set) var republishTask: Task<Void, Never>?
+    @ObservationIgnored var pendingEvents: Set<ChangeEvent> = []
+    @ObservationIgnored let debounce: Duration
+    @ObservationIgnored private let publishInterval: Duration
+
+    /// Above this many changes in one debounce window, re-list instead of `stat`ing each path.
+    static let maxEventsPerFlush = 1000
+
+    /// - Parameters:
+    ///   - debounce: how long to collect file system events before refreshing.
+    ///   - publishInterval: how often partial results are shown while a big folder loads.
+    public init(
+        provider: any FileSystemProvider,
+        path: VFSPath,
+        sortOrder: FileSortOrder = FileSortOrder(),
+        showsHidden: Bool = false,
+        debounce: Duration = .milliseconds(150),
+        publishInterval: Duration = .milliseconds(100)
+    ) {
+        self.provider = provider
+        self.path = path
+        self.sortOrder = sortOrder
+        self.showsHidden = showsHidden
+        self.debounce = debounce
+        self.publishInterval = publishInterval
+    }
+
+    // MARK: Lifecycle
+
+    /// Loads the initial folder. Call it once when the pane appears.
+    public func start() {
+        guard generation == 0 else { return }
+        load(path, selecting: nil)
+    }
+
+    /// Stops loading and watching. Call it when the pane goes away. Running tasks hold the model,
+    /// so it can't stop them from `deinit`.
+    public func stop() {
+        generation += 1
+        cancelTasks()
+        isLoading = false
+    }
+
+    // MARK: Navigation
+
+    /// Opens `newPath`, recording the current folder in history.
+    public func navigate(to newPath: VFSPath, selecting child: VFSPath? = nil) {
+        guard newPath != path else { return }
+        history.visit(leaving: path)
+        load(newPath, selecting: child)
+    }
+
+    /// Goes to the parent folder and puts the cursor on the folder we came from.
+    public func goUp() {
+        guard let parent = path.parent else { return }
+        navigate(to: parent, selecting: path)
+    }
+
+    /// History back.
+    public func goBack() {
+        guard let target = history.goBack(from: path) else { return }
+        load(target, selecting: nil)
+    }
+
+    /// History forward.
+    public func goForward() {
+        guard let target = history.goForward(from: path) else { return }
+        load(target, selecting: nil)
+    }
+
+    /// Re-lists the folder. After an error it starts over; otherwise it keeps the rows and diffs.
+    public func reload() {
+        if error != nil || isLoading {
+            load(path, selecting: cursor)
+        } else {
+            let gen = generation
+            loadTask = Task { await self.relist(gen) }
+        }
+    }
+
+    /// Opens a row: folders are entered, files go to ``onOpenFile``. Symlinks are entered if they
+    /// point to a folder.
+    public func open(_ item: FileItem) {
+        switch item.kind {
+        case .directory:
+            navigate(to: item.path)
+        case .symlink:
+            let gen = generation
+            Task {
+                let isFolder = await self.isListable(item.path)
+                guard gen == self.generation else { return }
+                if isFolder {
+                    self.navigate(to: item.path)
+                } else {
+                    self.onOpenFile?(item)
+                }
+            }
+        case .file, .other:
+            onOpenFile?(item)
+        }
+    }
+
+    /// Runs a keyboard/menu command. ``PaneCommand/switchPane`` is handled by the window.
+    public func perform(_ command: PaneCommand) {
+        switch command {
+        case .open: if let item = cursorItem {
+                open(item)
+            }
+        case .goUp: goUp()
+        case .back: goBack()
+        case .forward: goForward()
+        case .toggleHidden: showsHidden.toggle()
+        case .reload: reload()
+        case .switchPane: break
+        }
+    }
+
+    /// Called by the table when the user changes the selection.
+    public func userDidSelect(_ paths: Set<VFSPath>, cursor: VFSPath?) {
+        guard paths != selectedPaths || cursor != self.cursor else { return }
+        selectedPaths = paths
+        self.cursor = cursor
+    }
+
+    /// The row under the cursor.
+    public var cursorItem: FileItem? {
+        guard let cursor else { return nil }
+        return snapshot.rows.first { $0.path == cursor }
+    }
+
+    // MARK: Loading
+
+    private func load(_ target: VFSPath, selecting child: VFSPath?) {
+        cancelTasks()
+        generation += 1
+        let gen = generation
+        path = target
+        error = nil
+        isLoading = true
+        pipeline = RowPipeline()
+        publishedSequence = 0
+        selectedPaths = []
+        cursor = nil
+        publish(rows: [], diff: .reloadAll)
+
+        let pipeline = pipeline
+        loadTask = Task { await self.runLoad(target, gen: gen, pipeline: pipeline, selecting: child) }
+        startWatching(target, gen: gen)
+    }
+
+    private func runLoad(_ target: VFSPath, gen: Int, pipeline: RowPipeline, selecting child: VFSPath?) async {
+        let clock = ContinuousClock()
+        var lastPublish: ContinuousClock.Instant?
+        do {
+            for try await batch in provider.list(target) {
+                await pipeline.add(batch)
+                // The first batch is shown immediately, the rest at most every `publishInterval`.
+                if lastPublish.map({ clock.now - $0 >= publishInterval }) ?? true {
+                    await publishRows(gen: gen, pipeline: pipeline)
+                    lastPublish = clock.now
+                }
+            }
+            guard gen == generation else { return }
+            await publishRows(gen: gen, pipeline: pipeline)
+            guard gen == generation else { return }
+            isLoading = false
+            selectAfterLoad(child)
+        } catch {
+            guard gen == generation, !(error is CancellationError) else { return }
+            isLoading = false
+            self.error = PaneError(error)
+            Logger.pane.error("Listing failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    /// Re-lists without clearing the rows, so the table only applies the difference.
+    func relist(_ gen: Int) async {
+        let pipeline = pipeline
+        do {
+            let all = try await provider.listAll(path)
+            guard gen == generation else { return }
+            await pipeline.replaceAll(all)
+            await publishRows(gen: gen, pipeline: pipeline)
+        } catch {
+            guard gen == generation, !(error is CancellationError) else { return }
+            self.error = PaneError(error)
+        }
+    }
+
+    private func isListable(_ target: VFSPath) async -> Bool {
+        do {
+            for try await _ in provider.list(target) {
+                break
+            }
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    // MARK: Publishing
+
+    private func republish() {
+        let gen = generation
+        let pipeline = pipeline
+        republishTask = Task { await self.publishRows(gen: gen, pipeline: pipeline) }
+    }
+
+    func publishRows(gen: Int, pipeline: RowPipeline) async {
+        let result = await pipeline.makeRows(order: sortOrder, showsHidden: showsHidden)
+        guard gen == generation, result.sequence > publishedSequence else { return }
+        // A diff is only valid against the result just before it. If tasks finished out of order, reload.
+        let diff = result.sequence == publishedSequence + 1 ? result.diff : .reloadAll
+        publishedSequence = result.sequence
+        publish(rows: result.rows, diff: diff)
+    }
+
+    private func publish(rows: [FileItem], diff: RowDiff) {
+        snapshot = PaneSnapshot(version: snapshot.version + 1, rows: rows, diff: diff)
+    }
+
+    private func selectAfterLoad(_ child: VFSPath?) {
+        let target = child.flatMap { wanted in snapshot.rows.first { $0.path == wanted }?.path }
+            ?? snapshot.rows.first?.path
+        selectedPaths = target.map { [$0] } ?? []
+        cursor = target
+        selectionRequest += 1
+    }
+
+    private func cancelTasks() {
+        loadTask?.cancel()
+        watchTask?.cancel()
+        flushTask?.cancel()
+        loadTask = nil
+        watchTask = nil
+        flushTask = nil
+        pendingEvents = []
+    }
+}
+
+extension Logger {
+    static let pane = Logger(subsystem: "app.dualpane", category: "ui.pane")
+}

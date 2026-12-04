@@ -1,0 +1,54 @@
+import AppKit
+
+/// Everything a pane can do from the keyboard. Menus, the key map and (in M6) the ⌘K palette all
+/// dispatch these, so each action is defined once.
+public enum PaneCommand: String, CaseIterable, Sendable {
+    /// Open the folder (or file) under the cursor.
+    case open
+    /// Go to the parent folder.
+    case goUp
+    /// History back.
+    case back
+    /// History forward.
+    case forward
+    /// Make the other pane active.
+    case switchPane
+    /// Show or hide hidden files.
+    case toggleHidden
+    /// Re-list the current folder.
+    case reload
+}
+
+/// Default key bindings (Total Commander + Finder conventions). It's a table, so the M7 keymap editor can replace it.
+///
+/// Bindings use hardware key codes, not characters. With a Ukrainian layout the `[` key produces
+/// "х", so character-based matching would break ⌘[ for half our users.
+public enum PaneKeymap {
+    struct Binding {
+        let keyCode: UInt16
+        let modifiers: NSEvent.ModifierFlags
+        let command: PaneCommand
+    }
+
+    private static let relevantModifiers: NSEvent.ModifierFlags = [.command, .shift, .option, .control]
+
+    static let bindings: [Binding] = [
+        Binding(keyCode: 36, modifiers: [], command: .open), // Return
+        Binding(keyCode: 76, modifiers: [], command: .open), // keypad Enter
+        Binding(keyCode: 125, modifiers: [.command], command: .open), // ⌘↓ (Finder)
+        Binding(keyCode: 51, modifiers: [], command: .goUp), // Backspace (Total Commander)
+        Binding(keyCode: 126, modifiers: [.command], command: .goUp), // ⌘↑ (Finder)
+        Binding(keyCode: 33, modifiers: [.command], command: .back), // ⌘[
+        Binding(keyCode: 30, modifiers: [.command], command: .forward), // ⌘]
+        Binding(keyCode: 48, modifiers: [], command: .switchPane), // Tab
+        Binding(keyCode: 48, modifiers: [.shift], command: .switchPane), // ⇧Tab
+        Binding(keyCode: 47, modifiers: [.command, .shift], command: .toggleHidden), // ⌘⇧.
+        Binding(keyCode: 15, modifiers: [.command], command: .reload), // ⌘R
+    ]
+
+    /// The command bound to a key press, if any.
+    public static func command(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) -> PaneCommand? {
+        let pressed = modifiers.intersection(relevantModifiers)
+        return bindings.first { $0.keyCode == keyCode && $0.modifiers == pressed }?.command
+    }
+}

@@ -1,0 +1,63 @@
+import Observation
+
+/// The two panes of a window and which one has keyboard focus.
+@MainActor
+@Observable
+public final class DualPaneViewModel {
+    /// A pane position.
+    public enum Side: Sendable {
+        case left
+        case right
+
+        /// The opposite side.
+        public var other: Side {
+            self == .left ? .right : .left
+        }
+    }
+
+    /// Left pane.
+    public let left: PaneViewModel
+    /// Right pane.
+    public let right: PaneViewModel
+    /// The pane that receives keyboard commands.
+    public private(set) var activeSide: Side = .left
+
+    /// Creates a window model from two panes.
+    public init(left: PaneViewModel, right: PaneViewModel) {
+        self.left = left
+        self.right = right
+    }
+
+    /// The pane at `side`.
+    public func pane(_ side: Side) -> PaneViewModel {
+        side == .left ? left : right
+    }
+
+    /// The pane with keyboard focus.
+    public var activePane: PaneViewModel {
+        pane(activeSide)
+    }
+
+    /// Makes `side` active. Setting the same value is a no-op, so focus callbacks during view
+    /// updates don't trigger another SwiftUI update.
+    public func activate(_ side: Side) {
+        if activeSide != side {
+            activeSide = side
+        }
+    }
+
+    /// Runs a command from the pane at `side`.
+    public func perform(_ command: PaneCommand, from side: Side) {
+        if command == .switchPane {
+            activate(side.other)
+        } else {
+            pane(side).perform(command)
+        }
+    }
+
+    /// Loads both panes.
+    public func start() {
+        left.start()
+        right.start()
+    }
+}

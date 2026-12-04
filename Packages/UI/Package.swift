@@ -24,6 +24,14 @@ let package = Package(
             ],
             resources: [.process("Resources")]
         ),
-        .testTarget(name: "UITests", dependencies: ["UI"]),
+        .testTarget(
+            name: "UITests",
+            dependencies: [
+                "UI",
+                .product(name: "Core", package: "Core"),
+                .product(name: "VFS", package: "VFS"),
+                .product(name: "VFSTestSupport", package: "VFS"),
+            ]
+        ),
     ]
 )
