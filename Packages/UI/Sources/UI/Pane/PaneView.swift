@@ -1,0 +1,105 @@
+import AppKit
+import SwiftUI
+
+/// One pane: current path, the file table, a status bar and an error overlay.
+struct PaneView: View {
+    let model: PaneViewModel
+    let isActive: Bool
+    let title: String
+    let onCommand: @MainActor (PaneCommand) -> Void
+    let onActivate: @MainActor () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            Divider()
+            ZStack {
+                PaneTableView(
+                    snapshot: model.snapshot,
+                    selectedPaths: model.selectedPaths,
+                    cursor: model.cursor,
+                    selectionRequest: model.selectionRequest,
+                    sortOrder: model.sortOrder,
+                    isActive: isActive,
+                    accessibilityLabel: title,
+                    actions: PaneTableActions(
+                        onSelect: { model.userDidSelect($0, cursor: $1) },
+                        onOpen: { model.open($0) },
+                        onSort: { model.sortOrder = $0 },
+                        onCommand: onCommand,
+                        onFocus: onActivate
+                    )
+                )
+                if let error = model.error {
+                    PaneErrorView(error: error, retry: model.reload)
+                }
+            }
+            Divider()
+            statusBar
+        }
+    }
+
+    private var header: some View {
+        Text(model.path.string)
+            .font(.callout.weight(isActive ? .semibold : .regular))
+            .foregroundStyle(isActive ? .primary : .secondary)
+            .lineLimit(1)
+            .truncationMode(.head)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .background(isActive ? Color.accentColor.opacity(0.12) : Color.clear)
+            .accessibilityLabel(String(localized: "Current folder: \(model.path.string)", bundle: .module))
+    }
+
+    private var statusBar: some View {
+        HStack(spacing: 6) {
+            Text(String(localized: "\(model.snapshot.rows.count) items", bundle: .module))
+            if model.isLoading {
+                ProgressView().controlSize(.mini)
+                Text(String(localized: "Loading…", bundle: .module))
+            }
+            Spacer()
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+    }
+}
+
+/// Shown over the table when a folder can't be listed.
+struct PaneErrorView: View {
+    let error: PaneError
+    let retry: @MainActor () -> Void
+
+    /// Deep link to System Settings → Privacy & Security → Full Disk Access.
+    private static let fullDiskAccessURL =
+        URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "exclamationmark.triangle")
+                .font(.largeTitle)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            Text(error.message)
+                .multilineTextAlignment(.center)
+            if error.isPermissionDenied {
+                Text(String(localized: "DualPane needs Full Disk Access to show this folder.", bundle: .module))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                if let url = Self.fullDiskAccessURL {
+                    Button(String(localized: "Open Full Disk Access Settings…", bundle: .module)) {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            }
+            Button(String(localized: "Try Again", bundle: .module), action: retry)
+        }
+        .padding(24)
+        .frame(maxWidth: 360)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+    }
+}

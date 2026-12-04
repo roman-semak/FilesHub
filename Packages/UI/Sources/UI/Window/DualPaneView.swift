@@ -1,0 +1,45 @@
+import SwiftUI
+
+/// The window content: two panes side by side. Tab moves keyboard focus between them.
+public struct DualPaneView: View {
+    private let model: DualPaneViewModel
+
+    /// Creates the view. Call order doesn't matter: both panes start loading when it appears.
+    public init(model: DualPaneViewModel) {
+        self.model = model
+    }
+
+    public var body: some View {
+        HSplitView {
+            pane(.left, title: String(localized: "Left pane", bundle: .module))
+            pane(.right, title: String(localized: "Right pane", bundle: .module))
+        }
+        // Lets the menu bar (DualPaneCommands) reach the model of the focused window.
+        .focusedSceneValue(\.dualPane, model)
+        .onAppear { model.start() }
+    }
+
+    private func pane(_ side: DualPaneViewModel.Side, title: String) -> some View {
+        PaneView(
+            model: model.pane(side),
+            isActive: model.activeSide == side,
+            title: title,
+            onCommand: { model.perform($0, from: side) },
+            onActivate: { model.activate(side) }
+        )
+        .frame(minWidth: 300)
+    }
+}
+
+/// Focused-value key for the window's ``DualPaneViewModel``.
+struct DualPaneFocusedKey: FocusedValueKey {
+    typealias Value = DualPaneViewModel
+}
+
+public extension FocusedValues {
+    /// The ``DualPaneViewModel`` of the key window, used by menu commands.
+    var dualPane: DualPaneViewModel? {
+        get { self[DualPaneFocusedKey.self] }
+        set { self[DualPaneFocusedKey.self] = newValue }
+    }
+}

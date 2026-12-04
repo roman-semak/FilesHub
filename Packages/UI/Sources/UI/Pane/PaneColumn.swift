@@ -10,6 +10,14 @@ enum PaneColumn: String, CaseIterable {
         NSUserInterfaceItemIdentifier(rawValue)
     }
 
+    var sortKey: SortKey {
+        switch self {
+        case .name: .name
+        case .size: .size
+        case .modified: .modified
+        }
+    }
+
     var title: String {
         switch self {
         case .name: String(localized: "Name", bundle: .module)
@@ -24,5 +32,9 @@ enum PaneColumn: String, CaseIterable {
         case .size: 80
         case .modified: 150
         }
+    }
+
+    var alignment: NSTextAlignment {
+        self == .size ? .right : .left
     }
 }

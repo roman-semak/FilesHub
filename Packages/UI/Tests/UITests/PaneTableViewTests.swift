@@ -5,32 +5,151 @@ import Testing
 
 @MainActor
 struct PaneTableViewTests {
-    @Test func coordinatorServesRowsAndCells() throws {
-        let items = try [
-            FileItem(path: VFSPath("/a.txt"), kind: .file, size: 2048),
-            FileItem(path: VFSPath("/dir"), kind: .directory),
-        ]
-        let coordinator = PaneTableView(items: items).makeCoordinator()
-        let tableView = NSTableView()
-        #expect(coordinator.numberOfRows(in: tableView) == 2)
-
-        let column = NSTableColumn(identifier: PaneColumn.name.identifier)
-        let cell = coordinator.tableView(tableView, viewFor: column, row: 0) as? NSTableCellView
-        #expect(cell?.textField?.stringValue == "a.txt")
-        #expect(coordinator.tableView(tableView, viewFor: column, row: 99) == nil)
+    private func items(_ names: [String]) throws -> [FileItem] {
+        try names.map { try FileItem(path: VFSPath("/\($0)"), kind: .file, size: 1) }
     }
 
-    @Test func unknownSizeShowsDash() throws {
-        let item = try FileItem(path: VFSPath("/dir"), kind: .directory)
-        #expect(PaneTableView.Coordinator.text(for: item, column: .size) == "—")
+    /// A coordinator attached to a real (window-less) table, plus a log of callbacks.
+    @MainActor
+    private final class Harness {
+        let coordinator = PaneTableView.Coordinator()
+        let table = PaneTableView.Coordinator.makeTableView()
+        var selections: [Set<VFSPath>] = []
+        var sorts: [FileSortOrder] = []
+        var commands: [PaneCommand] = []
+        var focused = 0
+
+        init() {
+            coordinator.attach(table)
+        }
+
+        func render(
+            _ snapshot: PaneSnapshot,
+            selected: Set<VFSPath> = [],
+            cursor: VFSPath? = nil,
+            request: Int = 0,
+            sort: FileSortOrder = FileSortOrder()
+        ) {
+            coordinator.update(from: PaneTableView(
+                snapshot: snapshot,
+                selectedPaths: selected,
+                cursor: cursor,
+                selectionRequest: request,
+                sortOrder: sort,
+                isActive: false,
+                accessibilityLabel: "Pane",
+                actions: PaneTableActions(
+                    onSelect: { [unowned self] paths, _ in selections.append(paths) },
+                    onSort: { [unowned self] in sorts.append($0) },
+                    onCommand: { [unowned self] in commands.append($0) },
+                    onFocus: { [unowned self] in focused += 1 }
+                )
+            ))
+        }
     }
 
-    @Test func updateIgnoresIdenticalItems() throws {
-        let items = try [FileItem(path: VFSPath("/a"), kind: .file)]
-        let coordinator = PaneTableView(items: items).makeCoordinator()
-        coordinator.update(items: items, tableView: nil)
-        #expect(coordinator.items == items)
-        coordinator.update(items: [], tableView: nil)
-        #expect(coordinator.items.isEmpty)
+    @Test func incrementalDiffUpdatesRowsWithoutFullReload() throws {
+        let harness = Harness()
+        let first = try items(["a", "b", "c"])
+        harness.render(PaneSnapshot(version: 1, rows: first, diff: .reloadAll))
+        #expect(harness.table.numberOfRows == 3)
+        #expect(harness.coordinator.fullReloadCount == 1)
+
+        let second = try items(["a", "c", "d", "e"])
+        harness.render(PaneSnapshot(version: 2, rows: second, diff: RowDiff.between(first, second)))
+        #expect(harness.table.numberOfRows == 4)
+        #expect(harness.coordinator.fullReloadCount == 1, "small change must not reload everything")
+        #expect(harness.coordinator.incrementalUpdateCount == 1)
+        let cell = harness.coordinator.tableView(
+            harness.table,
+            viewFor: harness.table.tableColumns[0],
+            row: 2
+        ) as? NSTableCellView
+        #expect(cell?.textField?.stringValue == "d")
+    }
+
+    @Test func skippedVersionFallsBackToFullReload() throws {
+        let harness = Harness()
+        let first = try items(["a"])
+        harness.render(PaneSnapshot(version: 1, rows: first, diff: .reloadAll))
+        let third = try items(["a", "b", "c"])
+        // Version 2 never reached the table (SwiftUI coalesced updates): its diff can't be trusted.
+        harness.render(PaneSnapshot(
+            version: 3,
+            rows: third,
+            diff: .incremental(removed: [], inserted: [2], reloaded: [])
+        ))
+        #expect(harness.table.numberOfRows == 3)
+        #expect(harness.coordinator.fullReloadCount == 2)
+    }
+
+    @Test func sameVersionIsIgnored() throws {
+        let harness = Harness()
+        let snapshot = try PaneSnapshot(version: 1, rows: items(["a"]), diff: .reloadAll)
+        harness.render(snapshot)
+        harness.render(snapshot)
+        #expect(harness.coordinator.fullReloadCount == 1)
+    }
+
+    @Test func selectionRequestSelectsCursorRowAndReloadKeepsSelection() throws {
+        let harness = Harness()
+        let rows = try items(["a", "b", "c"])
+        let bPath = try VFSPath("/b")
+        harness.render(
+            PaneSnapshot(version: 1, rows: rows, diff: .reloadAll),
+            selected: [bPath],
+            cursor: bPath,
+            request: 1
+        )
+        #expect(harness.table.selectedRow == 1)
+        #expect(harness.selections.isEmpty, "programmatic selection must not echo back to the model")
+
+        // A re-sort reloads everything. The selection follows the path, not the row index.
+        let resorted = Array(rows.reversed())
+        harness.render(
+            PaneSnapshot(version: 2, rows: resorted, diff: .reloadAll),
+            selected: [bPath],
+            cursor: bPath,
+            request: 1
+        )
+        #expect(harness.table.selectedRow == 1)
+        let selectedName = harness.coordinator.rows[harness.table.selectedRow].name
+        #expect(selectedName == "b")
+    }
+
+    @Test func userSelectionIsReported() throws {
+        let harness = Harness()
+        try harness.render(PaneSnapshot(version: 1, rows: items(["a", "b"]), diff: .reloadAll))
+        harness.table.selectRowIndexes([0, 1], byExtendingSelection: false)
+        #expect(try harness.selections.last == [VFSPath("/a"), VFSPath("/b")])
+    }
+
+    @Test func clickingAColumnHeaderReportsSort() throws {
+        let harness = Harness()
+        try harness.render(PaneSnapshot(version: 1, rows: items(["a"]), diff: .reloadAll))
+        #expect(harness.sorts.isEmpty, "the initial sort comes from the model, not the user")
+        harness.table.sortDescriptors = [NSSortDescriptor(key: "size", ascending: false)]
+        #expect(harness.sorts == [FileSortOrder(key: .size, ascending: false)])
+    }
+
+    @Test func boundKeysBecomeCommandsAndOthersFallThrough() throws {
+        let harness = Harness()
+        try harness.render(PaneSnapshot(version: 1, rows: items(["a"]), diff: .reloadAll))
+        func key(_ code: UInt16, _ flags: NSEvent.ModifierFlags = [], _ chars: String = "") throws -> NSEvent {
+            try #require(NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: 0,
+                context: nil, characters: chars, charactersIgnoringModifiers: chars, isARepeat: false, keyCode: code
+            ))
+        }
+        try harness.table.keyDown(with: key(36, [], "\r"))
+        try harness.table.keyDown(with: key(48, [], "\t"))
+        try harness.table.keyDown(with: key(0, [], "a")) // type-select, not a command
+        #expect(harness.commands == [.open, .switchPane])
+    }
+
+    @Test func cellTexts() throws {
+        let dir = try FileItem(path: VFSPath("/dir"), kind: .directory)
+        #expect(PaneTableView.Coordinator.text(for: dir, column: .size) == "—")
+        #expect(PaneTableView.Coordinator.text(for: dir, column: .name) == "dir")
     }
 }
