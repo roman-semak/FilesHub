@@ -1,7 +1,7 @@
 import Features
 import Testing
 
-@Suite struct FeatureTests {
+struct FeatureTests {
     @Test func featuresAreRegistered() {
         #expect(Feature.allCases.count == 5)
     }

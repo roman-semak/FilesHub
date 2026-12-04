@@ -8,5 +8,7 @@ public struct ProviderID: Hashable, Sendable, Codable, CustomStringConvertible {
         self.rawValue = rawValue
     }
 
-    public var description: String { rawValue }
+    public var description: String {
+        rawValue
+    }
 }

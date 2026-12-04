@@ -1,7 +1,7 @@
 import Core
 import Testing
 
-@Suite struct VFSPathTests {
+struct VFSPathTests {
     @Test func parsesAndNormalizes() throws {
         #expect(try VFSPath("/").isRoot)
         #expect(try VFSPath("//a///b/").components == ["a", "b"])
@@ -29,8 +29,8 @@ import Testing
     }
 
     @Test func unicodeNamesArePreservedNotNormalized() throws {
-        let nfc = "Привіт-é"  // precomposed é
-        let nfd = "Привіт-e\u{301}"  // e + combining acute
+        let nfc = "Привіт-é" // precomposed é
+        let nfd = "Привіт-e\u{301}" // e + combining acute
         let a = try VFSPath.root.appending(nfc)
         let b = try VFSPath.root.appending(nfd)
         #expect(a.name == nfc)
@@ -50,7 +50,7 @@ import Testing
     }
 }
 
-@Suite struct FileItemTests {
+struct FileItemTests {
     @Test func hiddenDefaultsFromDotfileName() throws {
         #expect(try FileItem(path: VFSPath("/.git"), kind: .directory).isHidden)
         #expect(try !FileItem(path: VFSPath("/src"), kind: .directory).isHidden)

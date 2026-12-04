@@ -38,7 +38,9 @@ public enum ProviderContract {
         case deleteFile
         case deleteNonEmptyDirectoryRequiresRecursive
 
-        public var description: String { rawValue }
+        public var description: String {
+            rawValue
+        }
 
         /// Capabilities the case needs. If the provider lacks them, the case is skipped.
         public var requiredCapabilities: ProviderCapabilities {
@@ -94,7 +96,9 @@ public struct ContractFailure: Error, CustomStringConvertible, Sendable {
     /// The contract case that failed.
     public let testCase: ProviderContract.Case
 
-    public var description: String { "[\(testCase)] \(message)" }
+    public var description: String {
+        "[\(testCase)] \(message)"
+    }
 }
 
 private struct Context {
@@ -106,7 +110,7 @@ private struct Context {
     func execute() async throws {
         switch testCase {
         case .statScratchIsDirectory:
-            try check(await provider.stat(scratch).kind == .directory, "stat(scratch) must be a directory")
+            try await check(provider.stat(scratch).kind == .directory, "stat(scratch) must be a directory")
 
         case .statMissingThrowsNotFound:
             try await expectError("stat of a missing path", isNotFound) {
@@ -117,7 +121,7 @@ private struct Context {
             let dir = try await makeSandbox()
             let child = try dir.appending("child")
             try await provider.makeDirectory(child)
-            try check(await provider.stat(child).kind == .directory, "new directory must stat as directory")
+            try await check(provider.stat(child).kind == .directory, "new directory must stat as directory")
             let names = try await provider.listAll(dir).map(\.name)
             try check(names == ["child"], "listing must contain exactly the new directory, got \(names)")
 
@@ -135,7 +139,7 @@ private struct Context {
 
         case .listEmptyDirectory:
             let dir = try await makeSandbox()
-            try check(try await provider.listAll(dir).isEmpty, "a new directory must list as empty")
+            try await check(provider.listAll(dir).isEmpty, "a new directory must list as empty")
 
         case .listReturnsAllChildrenAcrossBatches:
             let dir = try await makeSandbox()
@@ -168,8 +172,8 @@ private struct Context {
                 try await writer.write(payload[start ..< min(start + 50000, payload.count)])
             }
             try await writer.commit()
-            try check(await provider.readAll(file) == payload, "read data must equal written data")
-            try check(await provider.stat(file).size == Int64(payload.count), "stat size must match")
+            try await check(provider.readAll(file) == payload, "read data must equal written data")
+            try await check(provider.stat(file).size == Int64(payload.count), "stat size must match")
 
         case .readByteRange:
             let file = try await makeSandbox().appending("data.bin")
@@ -193,7 +197,7 @@ private struct Context {
             let writer = try await provider.write(dir.appending("aborted.bin"), options: .init())
             try await writer.write(Self.payload(4096))
             await writer.abort()
-            await writer.abort()  // must be idempotent
+            await writer.abort() // must be idempotent
             let names = try await provider.listAll(dir).map(\.name)
             try check(names.isEmpty, "abort must remove temp data, found \(names)")
             try await expectError("write after abort", isWriterClosed) { try await writer.write(Data([1])) }
@@ -204,13 +208,13 @@ private struct Context {
             try await expectError("write over existing file without overwrite", isAlreadyExists) {
                 try await provider.writeAll(file, data: Data("new".utf8))
             }
-            try check(await provider.readAll(file) == Data("original".utf8), "original content must be untouched")
+            try await check(provider.readAll(file) == Data("original".utf8), "original content must be untouched")
 
         case .writeWithOverwriteReplaces:
             let file = try await makeSandbox().appending("f")
             try await provider.writeAll(file, data: Data("original content".utf8))
             try await provider.writeAll(file, data: Data("new".utf8), options: .init(overwrite: true))
-            try check(await provider.readAll(file) == Data("new".utf8), "overwrite must replace content fully")
+            try await check(provider.readAll(file) == Data("new".utf8), "overwrite must replace content fully")
 
         case .moveRenamesFile:
             let dir = try await makeSandbox()
@@ -218,7 +222,7 @@ private struct Context {
             let to = try dir.appending("b.txt")
             try await provider.writeAll(from, data: Data("abc".utf8))
             try await provider.move(from, to: to)
-            try check(await provider.readAll(to) == Data("abc".utf8), "moved file must keep its content")
+            try await check(provider.readAll(to) == Data("abc".utf8), "moved file must keep its content")
             try await expectError("stat of a moved-away path", isNotFound) { _ = try await provider.stat(from) }
 
         case .moveDirectoryMovesChildren:
@@ -228,7 +232,7 @@ private struct Context {
             try await provider.writeAll(from.appending("inner.txt"), data: Data("x".utf8))
             let to = try dir.appending("dst")
             try await provider.move(from, to: to)
-            try check(await provider.readAll(to.appending("inner.txt")) == Data("x".utf8), "children must move")
+            try await check(provider.readAll(to.appending("inner.txt")) == Data("x".utf8), "children must move")
             try await expectError("stat of the old directory", isNotFound) { _ = try await provider.stat(from) }
 
         case .moveOntoExistingThrows:
@@ -238,16 +242,16 @@ private struct Context {
             try await provider.writeAll(a, data: Data("a".utf8))
             try await provider.writeAll(b, data: Data("b".utf8))
             try await expectError("move onto an existing file", isAlreadyExists) { try await provider.move(a, to: b) }
-            try check(await provider.readAll(b) == Data("b".utf8), "destination must be untouched")
+            try await check(provider.readAll(b) == Data("b".utf8), "destination must be untouched")
 
         case .moveIntoItselfThrows:
             let dir = try await makeSandbox()
             let src = try dir.appending("src")
             try await provider.makeDirectory(src)
-            try await expectError("move a directory into itself", { _ in true }) {
+            try await expectError("move a directory into itself", isAnyError) {
                 try await provider.move(src, to: src.appending("inner"))
             }
-            try check(await provider.stat(src).kind == .directory, "source must survive a rejected move")
+            try await check(provider.stat(src).kind == .directory, "source must survive a rejected move")
 
         case .deleteFile:
             let file = try await makeSandbox().appending("f")
@@ -263,7 +267,7 @@ private struct Context {
             try await expectError("non-recursive delete of a non-empty directory", isDirectoryNotEmpty) {
                 try await provider.delete(sub, recursive: false)
             }
-            try check(await provider.readAll(sub.appending("f")) == Data("x".utf8), "content must survive")
+            try await check(provider.readAll(sub.appending("f")) == Data("x".utf8), "content must survive")
             try await provider.delete(sub, recursive: true)
             try await expectError("stat of a recursively deleted directory", isNotFound) {
                 _ = try await provider.stat(sub)
@@ -281,7 +285,9 @@ private struct Context {
     }
 
     private func check(_ condition: Bool, _ message: @autoclosure () -> String) throws {
-        if !condition { throw ContractFailure(message: message(), testCase: testCase) }
+        if !condition {
+            throw ContractFailure(message: message(), testCase: testCase)
+        }
     }
 
     private func expectError(
@@ -307,26 +313,42 @@ private struct Context {
 }
 
 private func isNotFound(_ error: VFSError) -> Bool {
-    if case .notFound = error { return true }
+    if case .notFound = error {
+        return true
+    }
     return false
 }
 
 private func isAlreadyExists(_ error: VFSError) -> Bool {
-    if case .alreadyExists = error { return true }
+    if case .alreadyExists = error {
+        return true
+    }
     return false
 }
 
 private func isNotADirectory(_ error: VFSError) -> Bool {
-    if case .notADirectory = error { return true }
+    if case .notADirectory = error {
+        return true
+    }
     return false
 }
 
 private func isDirectoryNotEmpty(_ error: VFSError) -> Bool {
-    if case .directoryNotEmpty = error { return true }
+    if case .directoryNotEmpty = error {
+        return true
+    }
     return false
 }
 
 private func isWriterClosed(_ error: VFSError) -> Bool {
-    if case .writerClosed = error { return true }
+    if case .writerClosed = error {
+        return true
+    }
     return false
+}
+
+/// Providers report "move into itself" differently (the in-memory provider has a dedicated case,
+/// POSIX returns EINVAL), so any VFSError is accepted as long as the source survives.
+private func isAnyError(_: VFSError) -> Bool {
+    true
 }

@@ -6,7 +6,9 @@ enum PaneColumn: String, CaseIterable {
     case size
     case modified
 
-    var identifier: NSUserInterfaceItemIdentifier { NSUserInterfaceItemIdentifier(rawValue) }
+    var identifier: NSUserInterfaceItemIdentifier {
+        NSUserInterfaceItemIdentifier(rawValue)
+    }
 
     var title: String {
         switch self {

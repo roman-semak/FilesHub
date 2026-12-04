@@ -4,7 +4,7 @@ import Testing
 @testable import UI
 
 @MainActor
-@Suite struct PaneTableViewTests {
+struct PaneTableViewTests {
     @Test func coordinatorServesRowsAndCells() throws {
         let items = try [
             FileItem(path: VFSPath("/a.txt"), kind: .file, size: 2048),

@@ -23,10 +23,14 @@ public struct FileItem: Hashable, Sendable, Identifiable {
     public let symlinkTarget: String?
 
     /// The path, unique within one listing.
-    public var id: VFSPath { path }
+    public var id: VFSPath {
+        path
+    }
 
     /// File name, the last path component.
-    public var name: String { path.name }
+    public var name: String {
+        path.name
+    }
 
     /// Creates an item. Fields default to "unknown".
     public init(

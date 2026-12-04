@@ -4,7 +4,7 @@ import SwiftUI
 /// App entry point. It is kept thin: it builds the dependencies and hands them to the views.
 @main
 struct DualPaneApp: App {
-    // Constructor injection target for the update mechanism. NoopUpdater until Sparkle is approved (ADR 0002).
+    /// Constructor injection target for the update mechanism. NoopUpdater until Sparkle is approved (ADR 0002).
     private let updater: any UpdaterService = NoopUpdater()
 
     init() {

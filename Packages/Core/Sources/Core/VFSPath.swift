@@ -19,7 +19,7 @@ public struct VFSPath: Hashable, Sendable, Codable, CustomStringConvertible {
         for part in string.split(separator: "/", omittingEmptySubsequences: true) {
             switch part {
             case ".": continue
-            case "..": _ = result.popLast()  // `..` above root stays at root, like POSIX.
+            case "..": _ = result.popLast() // `..` above root stays at root, like POSIX.
             default: result.append(String(part))
             }
         }
@@ -31,10 +31,14 @@ public struct VFSPath: Hashable, Sendable, Codable, CustomStringConvertible {
     }
 
     /// `true` for `/`.
-    public var isRoot: Bool { components.isEmpty }
+    public var isRoot: Bool {
+        components.isEmpty
+    }
 
     /// The last component, or `/` for the root.
-    public var name: String { components.last ?? "/" }
+    public var name: String {
+        components.last ?? "/"
+    }
 
     /// The parent directory, or `nil` for the root.
     public var parent: VFSPath? {
@@ -58,12 +62,16 @@ public struct VFSPath: Hashable, Sendable, Codable, CustomStringConvertible {
     }
 
     /// The path as a POSIX-style string, e.g. `/Users/roman`.
-    public var string: String { "/" + components.joined(separator: "/") }
+    public var string: String {
+        "/" + components.joined(separator: "/")
+    }
 
-    public var description: String { string }
+    public var description: String {
+        string
+    }
 
-    // Swift's `String ==` uses Unicode canonical equivalence, so "é" (NFC) == "e\u{301}" (NFD).
-    // Remote file systems treat them as two different files, so paths compare by raw UTF-8 bytes.
+    /// Swift's `String ==` uses Unicode canonical equivalence, so "é" (NFC) == "e\u{301}" (NFD).
+    /// Remote file systems treat them as two different files, so paths compare by raw UTF-8 bytes.
     public static func == (lhs: VFSPath, rhs: VFSPath) -> Bool {
         lhs.components.count == rhs.components.count
             && zip(lhs.components, rhs.components).allSatisfy { $0.utf8.elementsEqual($1.utf8) }
@@ -73,7 +81,9 @@ public struct VFSPath: Hashable, Sendable, Codable, CustomStringConvertible {
         hasher.combine(components.count)
         for component in components {
             hasher.combine(component.utf8.count)
-            for byte in component.utf8 { hasher.combine(byte) }
+            for byte in component.utf8 {
+                hasher.combine(byte)
+            }
         }
     }
 }

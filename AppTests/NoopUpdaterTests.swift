@@ -2,10 +2,10 @@ import Testing
 @testable import DualPane
 
 @MainActor
-@Suite struct NoopUpdaterTests {
+struct NoopUpdaterTests {
     @Test func noopUpdaterIsDisabled() {
         let updater: any UpdaterService = NoopUpdater()
         #expect(!updater.canCheckForUpdates)
-        updater.checkForUpdates()  // must not crash
+        updater.checkForUpdates() // must not crash
     }
 }

@@ -131,7 +131,9 @@ public actor InMemoryProvider: FileSystemProvider {
         switch nodes[path] {
         case .none: break
         case .directory: throw VFSError.isADirectory(path)
-        case .file: if !overwrite { throw VFSError.alreadyExists(path) }
+        case .file: if !overwrite {
+                throw VFSError.alreadyExists(path)
+            }
         }
     }
 
@@ -158,7 +160,7 @@ public actor InMemoryProvider: FileSystemProvider {
         switch nodes[path] {
         case .none: throw VFSError.notFound(path)
         case .directory: throw VFSError.isADirectory(path)
-        case let .file(data, _): return data
+        case let .file(data, _): data
         }
     }
 
@@ -210,7 +212,9 @@ private extension VFSPath {
         var path = base
         for component in suffix {
             // These components came from existing valid paths, so `appending` cannot throw here.
-            if let next = try? path.appending(component) { path = next }
+            if let next = try? path.appending(component) {
+                path = next
+            }
         }
         self = path
     }
