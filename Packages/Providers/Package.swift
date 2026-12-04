@@ -23,6 +23,8 @@ let package = Package(
             name: "ProvidersTests",
             dependencies: [
                 "Providers",
+                .product(name: "Core", package: "Core"),
+                .product(name: "VFS", package: "VFS"),
                 .product(name: "VFSContract", package: "VFS"),
             ]
         ),

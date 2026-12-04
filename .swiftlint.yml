@@ -26,7 +26,9 @@ line_length:
   error: 160
   ignores_comments: true
 identifier_name:
-  excluded: [id, to, i, x, y, a, b, s3]
+  excluded: [id, to, i, x, y, a, b, s3, fd]
+opening_brace:
+  ignore_multiline_statement_conditions: true  # swiftformat puts `{` on its own line after wrapped conditions
 trailing_comma:
   mandatory_comma: true  # matches swiftformat's default, so the two tools agree
 type_name:
