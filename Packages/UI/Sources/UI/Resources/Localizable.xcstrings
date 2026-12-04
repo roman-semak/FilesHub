@@ -1,0 +1,10 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Files" : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Файли" } } } },
+    "Name" : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Назва" } } } },
+    "Size" : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Розмір" } } } },
+    "Modified" : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Змінено" } } } }
+  },
+  "version" : "1.0"
+}
