@@ -1,0 +1,16 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "The path “%@” is not absolute." : {
+      "localizations" : {
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "Шлях «%@» не є абсолютним." } }
+      }
+    },
+    "“%@” is not a valid file name." : {
+      "localizations" : {
+        "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» — неприпустиме ім’я файлу." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
