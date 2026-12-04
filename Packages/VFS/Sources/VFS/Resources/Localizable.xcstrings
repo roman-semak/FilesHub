@@ -1,0 +1,16 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "“%@” could not be found." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» не знайдено." } } } },
+    "An item named “%@” already exists." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Елемент з назвою «%@» уже існує." } } } },
+    "“%@” is not a folder." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» не є папкою." } } } },
+    "“%@” is a folder." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» — це папка." } } } },
+    "The folder “%@” is not empty." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Папка «%@» не порожня." } } } },
+    "“%@” cannot be moved into itself." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» не можна перемістити саму в себе." } } } },
+    "This location does not support “%@”." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Це розташування не підтримує «%@»." } } } },
+    "The file is already closed." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Файл уже закрито." } } } },
+    "The operation was cancelled." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Операцію скасовано." } } } },
+    "“%@”: %@" : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%1$@»: %2$@" } } } }
+  },
+  "version" : "1.0"
+}
