@@ -1,0 +1,32 @@
+# 0002. Distribute outside the Mac App Store, without App Sandbox
+
+- Status: Accepted (signing/notarization/Sparkle implementation pending approval)
+- Date: 2026-12-04
+
+## Context
+The App Sandbox limits a file manager to user-selected locations and blocks the arbitrary file
+access the product is built around. ForkLift and Marta ship outside the App Store for the same reason.
+
+## Decision
+- No App Sandbox entitlement. The app asks the user for **Full Disk Access**.
+- Hardened runtime ON (required for notarization).
+- Signed with **Developer ID Application**, notarized with `notarytool`, stapled, shipped as a DMG.
+- Updates via **Sparkle 2** (EdDSA-signed appcast).
+
+## Current state (M0)
+- `project.yml`: empty entitlements, hardened runtime, ad-hoc signing (`CODE_SIGN_IDENTITY = -`) for local and CI builds.
+- `UpdaterService` protocol with `NoopUpdater`. Sparkle is not linked yet.
+
+## Planned release pipeline (not implemented: needs the owner's Apple Developer account)
+1. A `release.yml` workflow runs on tag `v*`. It imports the Developer ID certificate from repository
+   secrets into a temporary keychain.
+2. `xcodebuild archive` + `-exportArchive` with `method = developer-id`.
+3. `xcrun notarytool submit --wait` (App Store Connect API key from secrets), then `xcrun stapler staple`.
+4. Build the DMG, sign the Sparkle update with `sign_update`, and publish the appcast.
+
+Secrets needed: `DEVELOPER_ID_CERT_P12`, `DEVELOPER_ID_CERT_PASSWORD`, `ASC_KEY_ID`, `ASC_ISSUER_ID`,
+`ASC_KEY_P8`, `SPARKLE_ED_PRIVATE_KEY`. Never committed. The Sparkle private key stays in the Keychain locally.
+
+## Consequences
+- Not in the Mac App Store.
+- Every TCC-protected operation must handle "no Full Disk Access" gracefully, with onboarding that explains how to grant it.
