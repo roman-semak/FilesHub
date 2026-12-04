@@ -15,6 +15,11 @@ public enum VFSError: Error, Sendable, LocalizedError {
     case directoryNotEmpty(VFSPath)
     /// A directory cannot be moved into itself or one of its subfolders.
     case cannotMoveIntoItself(VFSPath)
+    /// The OS refused access, e.g. because the app has no Full Disk Access.
+    case permissionDenied(VFSPath)
+    /// Source and destination are on different volumes, so a rename is impossible. The operation
+    /// engine falls back to copy + delete.
+    case crossDevice(from: VFSPath, to: VFSPath)
     /// The provider does not support this operation (see ``ProviderCapabilities``).
     case unsupported(String)
     /// A ``FileWriter`` was used after `commit()` or `abort()`.
@@ -38,6 +43,10 @@ public enum VFSError: Error, Sendable, LocalizedError {
             String(localized: "The folder “\(path.name)” is not empty.", bundle: .module)
         case let .cannotMoveIntoItself(path):
             String(localized: "“\(path.name)” cannot be moved into itself.", bundle: .module)
+        case let .permissionDenied(path):
+            String(localized: "You don’t have permission to access “\(path.name)”.", bundle: .module)
+        case let .crossDevice(from, _):
+            String(localized: "“\(from.name)” is on a different volume and can’t be renamed there.", bundle: .module)
         case let .unsupported(operation):
             String(localized: "This location does not support “\(operation)”.", bundle: .module)
         case .writerClosed:

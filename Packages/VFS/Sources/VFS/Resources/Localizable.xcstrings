@@ -7,6 +7,8 @@
     "“%@” is a folder." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» — це папка." } } } },
     "The folder “%@” is not empty." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Папка «%@» не порожня." } } } },
     "“%@” cannot be moved into itself." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» не можна перемістити саму в себе." } } } },
+    "You don’t have permission to access “%@”." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Немає дозволу на доступ до «%@»." } } } },
+    "“%@” is on a different volume and can’t be renamed there." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» на іншому томі, тому перейменувати туди неможливо." } } } },
     "This location does not support “%@”." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Це розташування не підтримує «%@»." } } } },
     "The file is already closed." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Файл уже закрито." } } } },
     "The operation was cancelled." : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Операцію скасовано." } } } },

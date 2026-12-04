@@ -110,3 +110,11 @@ private struct ReadOnlyStub: FileSystemProvider {
         nil
     }
 }
+
+struct VFSErrorTests {
+    @Test func newErrorsHaveDescriptions() throws {
+        let path = try VFSPath("/Users/x/secret")
+        #expect(VFSError.permissionDenied(path).errorDescription?.contains("secret") == true)
+        #expect(VFSError.crossDevice(from: path, to: .root).errorDescription?.contains("secret") == true)
+    }
+}
