@@ -1,0 +1,38 @@
+included:
+  - App
+  - Packages
+excluded:
+  - "**/.build"
+  - DerivedData
+
+opt_in_rules:
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - empty_count
+  - first_where
+  - sorted_first_last
+  - contains_over_first_not_nil
+  - redundant_nil_coalescing
+  - fatal_error_message
+  - missing_docs
+
+disabled_rules:
+  - todo
+
+force_try: error
+force_cast: error
+line_length:
+  warning: 120
+  error: 160
+  ignores_comments: true
+identifier_name:
+  excluded: [id, to, i, x, y]
+type_name:
+  min_length: 2
+
+custom_rules:
+  no_dispatch_queue:
+    name: "No DispatchQueue"
+    regex: "DispatchQueue\\."
+    message: "Use Swift Concurrency. DispatchQueue only when wrapping C/ObjC APIs (add // swiftlint:disable:this no_dispatch_queue + reason)."
+    severity: warning
