@@ -35,7 +35,7 @@ Approvals needed besides the ADRs:
 | 6 ✅ | OAuth core: `OAuthClient` (PKCE, `ASWebAuthenticationSession`, token refresh, 401 → refresh → retry once), token store in Keychain, `dualpane://oauth` handling | Connections + App | PKCE vectors (RFC 7636); refresh flow with a stub URLProtocol; expired refresh token → re-login prompt |
 | 7 ✅ | `DropboxProvider`: path-based API, `list_folder` + `continue`, upload sessions for > 150 MB, `content_hash`, rate-limit `Retry-After` | Providers | stub-server tests (URLProtocol) incl. 429; manual against a real account |
 | 8 | `GoogleDriveProvider`: id-based, path → id cache, **duplicate names shown as `name (2)` with a warning badge** (quirk modelled, not hidden), Google Docs listed as exports (`.docx`/`.xlsx`/`.pdf`, read-only), shortcuts, trash = Drive trash | Providers | stub tests for duplicates, exports, paging; manual against a test account |
-| 9 | UI: per-kind editor fields (endpoint/region/bucket, "Sign in with Google/Dropbox" button), capability-aware commands (e.g. no rename where not supported), cloud badges in the sidebar | UI + App | view-model tests; editor validation per kind |
+| 9 ✅ | UI: per-kind editor fields (endpoint/region/bucket, "Sign in with Google/Dropbox" button), capability-aware commands (e.g. no rename where not supported), cloud badges in the sidebar | UI + App | view-model tests; editor validation per kind |
 
 Step 2 notes:
 - The S3 access key id lives in the profile's `user` field (AWS treats it as an identifier); only the secret access key and OAuth refresh tokens go to the Keychain.
@@ -102,6 +102,20 @@ Step 7 notes:
   - integrity checks.
 - The test against a real account is still pending: it needs an app key in `Config/Secrets.xcconfig`.
 - There is no Trash (deleted files can be restored on dropbox.com) and no watch.
+
+Step 9 notes:
+- `ServerEditorModel` (UI) holds the editor's rules, so they are tested without a view:
+  - fields per kind: S3 shows endpoint, region, bucket, path style, access key id and secret; WebDAV host, port, user, password and path; SMB host, share, user and password; Google Drive and Dropbox only "Sign in with …" and the start folder;
+  - the saved profile drops fields of other kinds (a host typed before switching to Dropbox isn't kept), and an unnamed server is named after its host, bucket or service;
+  - validation messages come from `profile.issues`, plus "the port must be a number".
+- The password or secret access key typed in the editor goes to the Keychain only (`password` or `secretAccessKey`). Left empty, the connection asks as before. "Test Connection" saves a typed secret first, because providers read it from the Keychain; cancelling a new server removes all of its secrets and sign-ins again.
+- Sign-in: new `CloudAccounts` protocol in UI, implemented in App by `CloudSignIn` (`OAuthSession` + `WebAuthenticationBrowser` + Keychain). Signing in or out closes the live connection. Closing the browser (`OAuthError.cancelled`) just goes back to "signed out", and doesn't show an alert when connecting either.
+- The account name isn't fetched yet: the editor shows "Signed in" without an e-mail address.
+- Cloud kinds without a client id aren't offered for new servers. A saved server of such a kind still opens in the editor, with a note that this build isn't set up for the service; VoiceOver says so in the sidebar too.
+- Commands check capabilities (`PaneCommand.isSupported`): rename needs `.move`, new folder `.makeDirectory`, new file and paste `.write`, Trash and delete `.delete`, F6 `.move` on the same file system or `.write` + `.delete` across. Unsupported menu items are disabled, and their keys beep.
+- `.moveIsCopy` (S3) on either side of a move: the F6 and rename dialogs say the move is a copy and then a delete. A pasted or dropped move, which has no dialog, asks once first (Return moves, Escape cancels).
+- Sidebar and Connect to Server list show an icon per kind (`cloud`, `externaldrive.connected.to.line.below`, `server.rack`), with the kind in the VoiceOver label.
+- Not checked by hand yet: the sheets themselves (layout, the browser sign-in against real accounts).
 
 Then: tick M4 in ROADMAP and CLAUDE.md.
 

@@ -49,9 +49,14 @@ struct ServersSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(String(localized: "Connect to Server", bundle: .module)).font(.headline)
             List(servers.profiles, selection: $selection) { profile in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(profile.name)
-                    Text(profile.displayAddress).font(.caption).foregroundStyle(.secondary)
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(profile.name)
+                        Text(profile.displayAddress).font(.caption).foregroundStyle(.secondary)
+                    }
+                } icon: {
+                    Image(systemName: profile.kind.systemImage)
+                        .accessibilityLabel(profile.kind.displayName)
                 }
                 .tag(profile.id)
                 .contextMenu { rowMenu(profile) }

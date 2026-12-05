@@ -1,5 +1,6 @@
 import Core
 import Foundation
+import Operations
 import VFS
 
 /// A dialog a file command needs before it can run. The window shows at most one.
@@ -10,6 +11,8 @@ public enum OperationPrompt: Identifiable {
     case name(NameDraft)
     /// Permanent delete: always confirmed.
     case deletion(DeletionDraft)
+    /// A pasted or dropped move that is a copy and a delete (S3): confirmed once before it starts.
+    case moveWarning(MoveWarningDraft)
 
     /// The draft's id, so a corrected draft keeps the same dialog.
     public var id: UUID {
@@ -17,6 +20,7 @@ public enum OperationPrompt: Identifiable {
         case let .transfer(draft): draft.id
         case let .name(draft): draft.id
         case let .deletion(draft): draft.id
+        case let .moveWarning(draft): draft.id
         }
     }
 }
@@ -37,6 +41,11 @@ public struct TransferDraft {
     public var destinationPath: String
     /// Why the last confirmation was refused, if it was.
     public var error: String?
+
+    /// A move that copies and then deletes instead of renaming; the dialog says so.
+    public var isCopyThenDelete: Bool {
+        isMove && MoveSafety.isCopyThenDelete(from: source, to: destination)
+    }
 }
 
 /// A name the user is asked for.
@@ -63,6 +72,12 @@ public struct NameDraft {
     public var name: String
     /// Why the last confirmation was refused, if it was.
     public var error: String?
+
+    /// A rename on a file system without real renames (S3): the dialog says it copies and deletes.
+    public var isCopyThenDelete: Bool {
+        guard case .rename = purpose else { return false }
+        return provider.capabilities.contains(.moveIsCopy)
+    }
 }
 
 /// Items about to be deleted permanently.
@@ -75,4 +90,12 @@ public struct DeletionDraft {
     public let items: [FileItem]
     /// `true` when the user asked for the Trash but this location has none.
     public let trashUnavailable: Bool
+}
+
+/// A move started by paste or drop that copies and then deletes (see ``ProviderCapabilities/moveIsCopy``).
+public struct MoveWarningDraft {
+    /// Identifies the dialog.
+    public let id = UUID()
+    /// The move to run once confirmed.
+    public let transfer: Transfer
 }

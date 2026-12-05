@@ -29,8 +29,9 @@ public extension DualPaneViewModel {
             pane.onOpenFile = { [weak self] item in self?.editRemote(item, on: provider) }
             tabs(side).replaceSelected(with: pane)
         } catch {
-            if error is CancellationError || (error as? CancellableConnectionError)?
-                .isCancelledByUser == true
+            // Closing a password prompt or the cloud sign-in sheet is the user's choice, not a failure.
+            if ServerEditorModel.isCancellation(error)
+                || (error as? CancellableConnectionError)?.isCancelledByUser == true
             {
                 return
             }

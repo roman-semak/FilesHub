@@ -55,7 +55,8 @@ final class RemoteServices {
                 store: store, secrets: secrets,
                 connector: ProviderRegistry(
                     sftp: sftp, ftp: ftp, s3: s3, webDAV: webDAV, smb: smb, dropbox: dropbox
-                )
+                ),
+                cloud: CloudSignIn(clientIDs: cloud, secrets: secrets, browser: browser)
             )
         } catch {
             Logger.app.error("Servers are unavailable: \(error.localizedDescription, privacy: .public)")

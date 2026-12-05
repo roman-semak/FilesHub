@@ -17,6 +17,8 @@ struct OperationPromptSheet: View {
                 name(draft)
             case let .deletion(draft):
                 deletion(draft)
+            case let .moveWarning(draft):
+                moveWarning(draft)
             }
         }
         .padding(20)
@@ -25,7 +27,7 @@ struct OperationPromptSheet: View {
             switch prompt {
             case let .transfer(draft): text = draft.destinationPath
             case let .name(draft): text = draft.name
-            case .deletion: break
+            case .deletion, .moveWarning: break
             }
             isFieldFocused = true
         }
@@ -40,6 +42,9 @@ struct OperationPromptSheet: View {
             .textFieldStyle(.roundedBorder)
             .focused($isFieldFocused)
             .onSubmit { confirm(draft) }
+        if draft.isCopyThenDelete {
+            copyThenDeleteNote
+        }
         errorText(draft.error)
         buttons(confirmTitle: draft.isMove
             ? String(localized: "Move", bundle: .module)
@@ -72,6 +77,9 @@ struct OperationPromptSheet: View {
             .textFieldStyle(.roundedBorder)
             .focused($isFieldFocused)
             .onSubmit { confirm(draft) }
+        if draft.isCopyThenDelete {
+            copyThenDeleteNote
+        }
         errorText(draft.error)
         buttons(confirmTitle: Self.nameButton(draft)) { confirm(draft) }
     }
@@ -127,6 +135,40 @@ struct OperationPromptSheet: View {
         draft.items.count == 1
             ? String(localized: "Delete “\(draft.items[0].name)” permanently?", bundle: .module)
             : String(localized: "Delete \(draft.items.count) items permanently?", bundle: .module)
+    }
+
+    // MARK: Moves that copy and delete
+
+    @ViewBuilder
+    private func moveWarning(_ draft: MoveWarningDraft) -> some View {
+        Label {
+            Text(Self.moveWarningTitle(draft)).font(.headline)
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+        }
+        copyThenDeleteNote
+        // Return confirms (the user asked for the move), Escape cancels; nothing is lost either way.
+        buttons(confirmTitle: String(localized: "Move", bundle: .module)) {
+            Task { await model.confirmMoveWarning(draft) }
+        }
+    }
+
+    static func moveWarningTitle(_ draft: MoveWarningDraft) -> String {
+        let items = draft.transfer.items
+        return items.count == 1
+            ? String(localized: "Move “\(items[0].name)”?", bundle: .module)
+            : String(localized: "Move \(items.count) items?", bundle: .module)
+    }
+
+    private var copyThenDeleteNote: some View {
+        Label(
+            String(localized: "This server can’t move files directly: they are copied, then deleted.", bundle: .module)
+                + " " + String(localized: "If it stops midway, some items can be in both places.", bundle: .module),
+            systemImage: "info.circle"
+        )
+        .font(.callout)
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Parts
