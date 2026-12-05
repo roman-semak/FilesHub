@@ -26,16 +26,18 @@ public final class PaneViewModel {
     /// Back/forward history.
     public private(set) var history = NavigationHistory()
     /// Selected rows.
-    public private(set) var selectedPaths: Set<VFSPath> = []
+    public internal(set) var selectedPaths: Set<VFSPath> = []
     /// The row the keyboard acts on (the last selected one).
-    public private(set) var cursor: VFSPath?
+    public internal(set) var cursor: VFSPath?
     /// Increases when the model, not the user, changes the selection. The table then re-applies it
     /// and scrolls to the cursor.
-    public private(set) var selectionRequest = 0
+    public internal(set) var selectionRequest = 0
+    /// Subfolders shown expanded in place (tree mode).
+    public internal(set) var expandedPaths: Set<VFSPath> = []
     /// `true` while folder sizes are being computed.
     public internal(set) var isCalculatingSizes = false
     /// Increases when the user asks to toggle Quick Look; the table owns the panel and reacts.
-    public private(set) var quickLookRequest = 0
+    public internal(set) var quickLookRequest = 0
 
     /// Current sort. Changing it re-sorts in the background.
     public var sortOrder: FileSortOrder {
@@ -72,6 +74,8 @@ public final class PaneViewModel {
     @ObservationIgnored var watchTask: Task<Void, Never>?
     @ObservationIgnored var flushTask: Task<Void, Never>?
     @ObservationIgnored var sizeTask: Task<Void, Never>?
+    /// Watchers of expanded subfolders.
+    @ObservationIgnored var childWatchTasks: [VFSPath: Task<Void, Never>] = [:]
     @ObservationIgnored private(set) var republishTask: Task<Void, Never>?
     /// Partial publish running while a folder is still listing; see `runLoad`.
     @ObservationIgnored private var interimTask: Task<Void, Never>?
@@ -177,23 +181,6 @@ public final class PaneViewModel {
         }
     }
 
-    /// Runs a keyboard/menu command. ``PaneCommand/switchPane`` is handled by the window.
-    public func perform(_ command: PaneCommand) {
-        switch command {
-        case .open: if let item = cursorItem {
-                open(item)
-            }
-        case .goUp: goUp()
-        case .back: goBack()
-        case .forward: goForward()
-        case .toggleHidden: showsHidden.toggle()
-        case .reload: reload()
-        case .quickLook: quickLookRequest += 1
-        case .calculateSizes: calculateFolderSizes()
-        case .switchPane, .newTab, .closeTab, .nextTab, .previousTab: break // window commands
-        }
-    }
-
     /// Called by the table when the user changes the selection.
     public func userDidSelect(_ paths: Set<VFSPath>, cursor: VFSPath?) {
         guard paths != selectedPaths || cursor != self.cursor else { return }
@@ -216,7 +203,7 @@ public final class PaneViewModel {
         path = target
         error = nil
         isLoading = true
-        pipeline = RowPipeline()
+        pipeline = RowPipeline(root: target)
         publishedSequence = 0
         selectedPaths = []
         cursor = nil
@@ -277,6 +264,7 @@ public final class PaneViewModel {
             let all = try await provider.listAll(path)
             guard gen == generation else { return }
             await pipeline.replaceAll(all)
+            await reloadExpandedChildren(gen: gen, pipeline: pipeline)
             await publishRows(gen: gen, pipeline: pipeline)
         } catch {
             guard gen == generation, !(error is CancellationError) else { return }
@@ -304,7 +292,7 @@ public final class PaneViewModel {
     }
 
     func publishRows(gen: Int, pipeline: RowPipeline) async {
-        let result = await pipeline.makeRows(order: sortOrder, showsHidden: showsHidden)
+        let result = await pipeline.makeRows(order: sortOrder, showsHidden: showsHidden, expanded: expandedPaths)
         guard gen == generation, result.sequence > publishedSequence else { return }
         // A diff is only valid against the result just before it. If tasks finished out of order, reload.
         let diff = result.sequence == publishedSequence + 1 ? result.diff : .reloadAll
@@ -332,6 +320,9 @@ public final class PaneViewModel {
         sizeTask?.cancel()
         sizeTask = nil
         isCalculatingSizes = false
+        childWatchTasks.values.forEach { $0.cancel() }
+        childWatchTasks = [:]
+        expandedPaths = []
         watchTask?.cancel()
         flushTask?.cancel()
         loadTask = nil

@@ -10,6 +10,7 @@ struct PaneTableActions {
     var onCommand: @MainActor (PaneCommand) -> Void = { _ in }
     var onFocus: @MainActor () -> Void = {}
     var previewURL: @MainActor (FileItem) -> URL? = { _ in nil }
+    var onToggleExpanded: @MainActor (VFSPath) -> Void = { _ in }
 }
 
 /// A file pane's table: an AppKit `NSTableView` embedded in SwiftUI.
@@ -25,6 +26,9 @@ struct PaneTableView: NSViewRepresentable {
     let cursor: VFSPath?
     let selectionRequest: Int
     var quickLookRequest = 0
+    /// The pane's folder; tree depth is measured from it.
+    var root = VFSPath.root
+    var expandedPaths: Set<VFSPath> = []
     let sortOrder: FileSortOrder
     let isActive: Bool
     let accessibilityLabel: String
@@ -61,6 +65,8 @@ struct PaneTableView: NSViewRepresentable {
         weak var tableView: PaneNSTableView?
         var actions = PaneTableActions()
         private var lastQuickLookRequest = 0
+        private var root = VFSPath.root
+        private var expandedPaths: Set<VFSPath> = []
         private var sortOrder: FileSortOrder?
         private var lastSelectionRequest = 0
         /// Set while the coordinator changes the table itself, so delegate callbacks don't echo back.
@@ -104,7 +110,15 @@ struct PaneTableView: NSViewRepresentable {
             actions = view.actions
             guard let tableView else { return }
             tableView.setAccessibilityLabel(view.accessibilityLabel)
+            root = view.root
+            let toggled = expandedPaths.symmetricDifference(view.expandedPaths)
+            expandedPaths = view.expandedPaths
             apply(view.snapshot, selection: view.selectedPaths, cursor: view.cursor, to: tableView)
+            if !toggled.isEmpty {
+                // Rows themselves may not change (e.g. an empty folder), but their triangles do.
+                let affected = IndexSet(rows.indices.filter { toggled.contains(rows[$0].path) })
+                tableView.reloadData(forRowIndexes: affected, columnIndexes: [0])
+            }
 
             if view.selectionRequest != lastSelectionRequest {
                 lastSelectionRequest = view.selectionRequest
@@ -214,8 +228,15 @@ struct PaneTableView: NSViewRepresentable {
             let cell = tableView.makeView(withIdentifier: tableColumn.identifier, owner: self) as? NSTableCellView
                 ?? Self.makeCell(for: column)
             cell.textField?.stringValue = Self.text(for: item, column: column)
-            if column == .name {
-                cell.imageView?.image = icons.icon(for: item)
+            if let nameCell = cell as? PaneNameCell {
+                nameCell.imageView?.image = icons.icon(for: item)
+                nameCell.configure(
+                    depth: item.path.components.count - root.components.count - 1,
+                    isFolder: item.kind == .directory,
+                    isExpanded: expandedPaths.contains(item.path)
+                )
+                let path = item.path
+                nameCell.onToggle = { [weak self] in self?.actions.onToggleExpanded(path) }
             }
             return cell
         }
@@ -260,39 +281,26 @@ struct PaneTableView: NSViewRepresentable {
 
         /// Creates a reusable cell. `makeView(withIdentifier:)` returns recycled cells after the first screenful.
         private static func makeCell(for column: PaneColumn) -> NSTableCellView {
+            if column == .name {
+                let cell = PaneNameCell()
+                cell.identifier = column.identifier
+                return cell
+            }
             let cell = NSTableCellView()
             cell.identifier = column.identifier
             let textField = NSTextField(labelWithString: "")
             textField.lineBreakMode = .byTruncatingMiddle
             textField.alignment = column.alignment
-            if column != .name {
-                textField.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
-                textField.textColor = .secondaryLabelColor
-            }
+            textField.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+            textField.textColor = .secondaryLabelColor
             textField.translatesAutoresizingMaskIntoConstraints = false
             cell.addSubview(textField)
             cell.textField = textField
-
-            var constraints = [
+            NSLayoutConstraint.activate([
+                textField.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 4),
                 textField.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -4),
                 textField.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
-            ]
-            if column == .name {
-                let imageView = NSImageView()
-                imageView.translatesAutoresizingMaskIntoConstraints = false
-                cell.addSubview(imageView)
-                cell.imageView = imageView
-                constraints += [
-                    imageView.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 4),
-                    imageView.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
-                    imageView.widthAnchor.constraint(equalToConstant: 16),
-                    imageView.heightAnchor.constraint(equalToConstant: 16),
-                    textField.leadingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: 6),
-                ]
-            } else {
-                constraints.append(textField.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 4))
-            }
-            NSLayoutConstraint.activate(constraints)
+            ])
             return cell
         }
     }

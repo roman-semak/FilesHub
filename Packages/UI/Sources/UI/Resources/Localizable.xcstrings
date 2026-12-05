@@ -103,6 +103,16 @@
         }
       }
     },
+    "Collapse": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Згорнути"
+          }
+        }
+      }
+    },
     "Current folder: %@": {
       "localizations": {
         "uk": {
@@ -129,6 +139,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Батьківська папка"
+          }
+        }
+      }
+    },
+    "Expand": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розгорнути"
           }
         }
       }

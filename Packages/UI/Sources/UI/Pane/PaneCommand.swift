@@ -21,6 +21,10 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     case quickLook
     /// Compute the size of the selected folders (all folders if none are selected).
     case calculateSizes
+    /// Expand the folder under the cursor in place (tree mode).
+    case expand
+    /// Collapse the folder under the cursor, or move to its parent if it's not expanded.
+    case collapse
     /// Open a new tab on the current folder.
     case newTab
     /// Close the current tab (never the last one).
@@ -68,6 +72,8 @@ public enum PaneKeymap {
         Binding(keyCode: 16, modifiers: [.command], command: .quickLook), // ⌘Y (Finder)
         Binding(keyCode: 49, modifiers: [.option], command: .calculateSizes), // ⌥Space
         Binding(keyCode: 1, modifiers: [.command, .option], command: .calculateSizes), // ⌥⌘S
+        Binding(keyCode: 124, modifiers: [], command: .expand), // → (Finder list view)
+        Binding(keyCode: 123, modifiers: [], command: .collapse), // ←
         Binding(keyCode: 17, modifiers: [.command], command: .newTab), // ⌘T
         Binding(keyCode: 13, modifiers: [.control], command: .closeTab), // ⌃W (Total Commander)
         Binding(keyCode: 48, modifiers: [.control], command: .nextTab), // ⌃Tab

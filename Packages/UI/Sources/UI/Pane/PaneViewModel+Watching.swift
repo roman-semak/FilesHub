@@ -15,7 +15,7 @@ extension PaneViewModel {
         }
     }
 
-    private func enqueue(_ event: ChangeEvent, gen: Int) {
+    func enqueue(_ event: ChangeEvent, gen: Int) {
         pendingEvents.insert(event)
         guard flushTask == nil else { return }
         let debounce = debounce
