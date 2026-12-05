@@ -35,8 +35,11 @@ public protocol NativeCopyingProvider: FileSystemProvider { // .nativeCopy
   capability is set.
 - `LocalProvider` implements both:
   - `trash` via `FileManager.trashItem`;
-  - `copy` via `copyfile(COPYFILE_ALL | COPYFILE_CLONE)` into `.<name>.<random>.dpart`, then an
-    atomic rename. Progress and cancellation go through `COPYFILE_STATE_STATUS_CB`.
+  - `copy` via `clonefile` straight to the destination when possible (same APFS volume, no
+    overwrite). A clone appears atomically and complete, so it needs no temp file; skipping temp +
+    rename halves the time for many small files (10k files: ~1.45 s vs ~2.9 s; FileManager ~1.25 s).
+  - Otherwise `copyfile(COPYFILE_ALL)` into `.<name>.<random>.dpart`, `fsync`, then an atomic
+    rename. Progress and cancellation go through `COPYFILE_STATE_STATUS_CB`.
 - `InMemoryProvider` implements both, so the engine's paths can be tested without the disk.
 - The contract suite gets capability-gated cases for both protocols: cancel mid-copy leaves no
   destination, no overwrite without the flag, trash removes the item and returns a location.

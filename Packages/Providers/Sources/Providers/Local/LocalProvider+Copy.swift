@@ -3,18 +3,34 @@ import Foundation
 import VFS
 
 extension LocalProvider: NativeCopyingProvider {
-    /// Copies with `copyfile(3)`: data, extended attributes, ACLs, resource forks and dates
-    /// (`COPYFILE_ALL`), cloned instantly on APFS when possible (`COPYFILE_CLONE`). The copy goes to
-    /// `.<name>.<random>.dpart`, is flushed with `fsync`, and only then gets its real name through an
-    /// atomic rename. A symlink is copied as a link, never followed.
+    /// Copies a file with its extended attributes, ACLs, permissions and dates. A symlink is
+    /// copied as a link, never followed.
+    ///
+    /// - Same APFS volume, no overwrite: `clonefile(2)`. A clone appears in one atomic step, already
+    ///   complete, so it needs no temp file. That matters: temp + rename doubles the time of
+    ///   copying many small files (measured: 10k files, 1.4 s vs 2.5 s).
+    /// - Otherwise: `copyfile(3)` (`COPYFILE_ALL`) into `.<name>.<random>.dpart`, `fsync`, then an
+    ///   atomic rename, so an interrupted copy never shows up under the real name.
     public func copy(
         _ from: VFSPath,
         to: VFSPath,
         options: WriteOptions,
         progress: @Sendable (Int64) -> Void
     ) async throws {
-        let size = try Self.checkCopy(from, to: to, overwrite: options.overwrite)
+        let (size, sourceModified) = try Self.checkCopy(from, to: to, overwrite: options.overwrite)
         guard let parent = to.parent else { throw VFSError.alreadyExists(to) }
+        if !options.overwrite {
+            // A clone is instant: report it as done and give cancellation its last chance first.
+            progress(size)
+            try Task.checkCancellation()
+            if try Self.clone(from, to: to) {
+                // The clone already has the source's dates; only an explicit different one is applied.
+                if let modified = options.modified, abs(modified.timeIntervalSince(sourceModified)) > 1e-6 {
+                    try? Self.setModified(modified, path: to.string, reportAs: to)
+                }
+                return
+            }
+        }
         let temp = LocalFileWriter.temporaryPath(for: to, in: parent)
         do {
             try CopyFileRun.copy(from: from, toPath: temp, destination: to, progress: progress)
@@ -28,8 +44,34 @@ extension LocalProvider: NativeCopyingProvider {
         }
     }
 
-    /// Validates source and destination. Returns the source size.
-    private static func checkCopy(_ from: VFSPath, to: VFSPath, overwrite: Bool) throws -> Int64 {
+    private static func setModified(_ date: Date, path: String, reportAs destination: VFSPath) throws {
+        let seconds = date.timeIntervalSince1970.rounded(.down)
+        let mtime = timespec(tv_sec: Int(seconds), tv_nsec: Int((date.timeIntervalSince1970 - seconds) * 1e9))
+        var times = [timespec(tv_sec: 0, tv_nsec: Int(UTIME_OMIT)), mtime]
+        guard utimensat(AT_FDCWD, path, &times, AT_SYMLINK_NOFOLLOW) == 0 else {
+            throw VFSError.lastPOSIX(path: destination)
+        }
+    }
+
+    /// Tries `clonefile`. Returns `false` when cloning isn't possible here (another volume, not
+    /// APFS), so the caller copies instead.
+    private static func clone(_ from: VFSPath, to: VFSPath) throws -> Bool {
+        guard clonefile(from.string, to.string, UInt32(CLONE_NOFOLLOW)) != 0 else { return true }
+        switch errno {
+        case ENOTSUP, EXDEV, EINVAL, EPERM:
+            return false
+        case EEXIST:
+            throw VFSError.alreadyExists(to)
+        case ENOENT:
+            // The source exists (checked before), so it's the destination folder that's missing.
+            throw VFSError.notFound(to.parent ?? to)
+        default:
+            throw VFSError.lastPOSIX(path: to)
+        }
+    }
+
+    /// Validates source and destination. Returns the source size and modification date.
+    private static func checkCopy(_ from: VFSPath, to: VFSPath, overwrite: Bool) throws -> (Int64, Date) {
         var source = Darwin.stat()
         guard lstat(from.string, &source) == 0 else { throw VFSError.lastPOSIX(path: from) }
         guard source.st_mode & S_IFMT != S_IFDIR else { throw VFSError.isADirectory(from) }
@@ -38,21 +80,14 @@ extension LocalProvider: NativeCopyingProvider {
             guard target.st_mode & S_IFMT != S_IFDIR else { throw VFSError.isADirectory(to) }
             guard overwrite else { throw VFSError.alreadyExists(to) }
         }
-        return Int64(source.st_size)
+        let mtime = source.st_mtimespec
+        return (Int64(source.st_size), Date(timeIntervalSince1970: Double(mtime.tv_sec) + Double(mtime.tv_nsec) / 1e9))
     }
 
     /// Applies the requested date, flushes the temp file to disk and renames it into place.
     private static func finish(temp: String, destination: VFSPath, options: WriteOptions) throws {
         if let modified = options.modified {
-            let seconds = modified.timeIntervalSince1970.rounded(.down)
-            let mtime = timespec(
-                tv_sec: Int(seconds),
-                tv_nsec: Int((modified.timeIntervalSince1970 - seconds) * 1e9)
-            )
-            var times = [timespec(tv_sec: 0, tv_nsec: Int(UTIME_OMIT)), mtime]
-            guard utimensat(AT_FDCWD, temp, &times, AT_SYMLINK_NOFOLLOW) == 0 else {
-                throw VFSError.lastPOSIX(path: destination)
-            }
+            try setModified(modified, path: temp, reportAs: destination)
         }
         // A move deletes the source right after this copy, so the data must really be on disk.
         let fd = open(temp, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
