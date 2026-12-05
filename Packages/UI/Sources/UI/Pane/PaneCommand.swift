@@ -19,6 +19,22 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     case reload
     /// Show or hide Quick Look for the selected files.
     case quickLook
+    /// Open a new tab on the current folder.
+    case newTab
+    /// Close the current tab (never the last one).
+    case closeTab
+    /// Select the next tab, wrapping around.
+    case nextTab
+    /// Select the previous tab, wrapping around.
+    case previousTab
+
+    /// Commands the window handles, because they act on more than one pane or tab.
+    public var isWindowCommand: Bool {
+        switch self {
+        case .switchPane, .newTab, .closeTab, .nextTab, .previousTab: true
+        default: false
+        }
+    }
 }
 
 /// Default key bindings (Total Commander + Finder conventions). It's a table, so the M7 keymap editor can replace it.
@@ -48,6 +64,12 @@ public enum PaneKeymap {
         Binding(keyCode: 15, modifiers: [.command], command: .reload), // ⌘R
         Binding(keyCode: 49, modifiers: [], command: .quickLook), // Space (Finder)
         Binding(keyCode: 16, modifiers: [.command], command: .quickLook), // ⌘Y (Finder)
+        Binding(keyCode: 17, modifiers: [.command], command: .newTab), // ⌘T
+        Binding(keyCode: 13, modifiers: [.control], command: .closeTab), // ⌃W (Total Commander)
+        Binding(keyCode: 48, modifiers: [.control], command: .nextTab), // ⌃Tab
+        Binding(keyCode: 48, modifiers: [.control, .shift], command: .previousTab), // ⌃⇧Tab
+        Binding(keyCode: 30, modifiers: [.command, .shift], command: .nextTab), // ⇧⌘] (Finder)
+        Binding(keyCode: 33, modifiers: [.command, .shift], command: .previousTab), // ⇧⌘[ (Finder)
     ]
 
     /// The command bound to a key press, if any.

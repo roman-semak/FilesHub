@@ -1,3 +1,4 @@
+import AppKit
 import os
 import Providers
 import SwiftUI
@@ -13,6 +14,8 @@ struct DualPaneApp: App {
 
     init() {
         Logger.app.info("DualPane launched")
+        // Panes have their own tabs (⌘T); macOS window tabs would compete for the same shortcuts.
+        NSWindow.allowsAutomaticWindowTabbing = false
     }
 
     var body: some Scene {

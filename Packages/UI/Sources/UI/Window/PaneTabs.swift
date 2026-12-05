@@ -1,0 +1,62 @@
+import Observation
+
+/// The tabs of one side of the window. Each tab is a full ``PaneViewModel`` with its own folder,
+/// history and selection, so switching tabs is instant.
+@MainActor
+@Observable
+public final class PaneTabs {
+    /// Open tabs, left to right. Never empty.
+    public private(set) var tabs: [PaneViewModel]
+    /// Index of the visible tab.
+    public private(set) var selectedIndex = 0
+
+    /// Creates the tab list with one tab.
+    public init(_ first: PaneViewModel) {
+        tabs = [first]
+    }
+
+    /// The visible tab.
+    public var selected: PaneViewModel {
+        tabs[selectedIndex]
+    }
+
+    /// Opens a tab on the current folder right after the current tab, and shows it.
+    public func newTab() {
+        let tab = selected.makeSibling()
+        tabs.insert(tab, at: selectedIndex + 1)
+        selectedIndex += 1
+        tab.start()
+    }
+
+    /// Closes the tab at `index`. The last tab can't be closed.
+    public func close(at index: Int) {
+        guard tabs.count > 1, tabs.indices.contains(index) else { return }
+        tabs[index].stop()
+        tabs.remove(at: index)
+        if selectedIndex > index || selectedIndex == tabs.count {
+            selectedIndex -= 1
+        }
+    }
+
+    /// Closes the visible tab.
+    public func closeSelected() {
+        close(at: selectedIndex)
+    }
+
+    /// Shows the tab at `index`.
+    public func select(_ index: Int) {
+        guard tabs.indices.contains(index), index != selectedIndex else { return }
+        selectedIndex = index
+    }
+
+    /// Shows the tab `offset` places away, wrapping around.
+    public func selectRelative(_ offset: Int) {
+        let count = tabs.count
+        select(((selectedIndex + offset) % count + count) % count)
+    }
+
+    /// Loads the visible tab. Other tabs load when they're created.
+    public func start() {
+        selected.start()
+    }
+}

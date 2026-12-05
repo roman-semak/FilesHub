@@ -15,22 +15,37 @@ public final class DualPaneViewModel {
         }
     }
 
-    /// Left pane.
-    public let left: PaneViewModel
-    /// Right pane.
-    public let right: PaneViewModel
+    /// Tabs of the left side.
+    public let leftTabs: PaneTabs
+    /// Tabs of the right side.
+    public let rightTabs: PaneTabs
     /// The pane that receives keyboard commands.
     public private(set) var activeSide: Side = .left
 
-    /// Creates a window model from two panes.
+    /// Creates a window model with one tab per side.
     public init(left: PaneViewModel, right: PaneViewModel) {
-        self.left = left
-        self.right = right
+        leftTabs = PaneTabs(left)
+        rightTabs = PaneTabs(right)
     }
 
-    /// The pane at `side`.
+    /// The visible left pane.
+    public var left: PaneViewModel {
+        leftTabs.selected
+    }
+
+    /// The visible right pane.
+    public var right: PaneViewModel {
+        rightTabs.selected
+    }
+
+    /// The tabs at `side`.
+    public func tabs(_ side: Side) -> PaneTabs {
+        side == .left ? leftTabs : rightTabs
+    }
+
+    /// The visible pane at `side`.
     public func pane(_ side: Side) -> PaneViewModel {
-        side == .left ? left : right
+        tabs(side).selected
     }
 
     /// The pane with keyboard focus.
@@ -48,16 +63,19 @@ public final class DualPaneViewModel {
 
     /// Runs a command from the pane at `side`.
     public func perform(_ command: PaneCommand, from side: Side) {
-        if command == .switchPane {
-            activate(side.other)
-        } else {
-            pane(side).perform(command)
+        switch command {
+        case .switchPane: activate(side.other)
+        case .newTab: tabs(side).newTab()
+        case .closeTab: tabs(side).closeSelected()
+        case .nextTab: tabs(side).selectRelative(1)
+        case .previousTab: tabs(side).selectRelative(-1)
+        default: pane(side).perform(command)
         }
     }
 
     /// Loads both panes.
     public func start() {
-        left.start()
-        right.start()
+        leftTabs.start()
+        rightTabs.start()
     }
 }

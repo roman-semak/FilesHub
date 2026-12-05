@@ -20,13 +20,22 @@ public struct DualPaneView: View {
     }
 
     private func pane(_ side: DualPaneViewModel.Side, title: String) -> some View {
-        PaneView(
-            model: model.pane(side),
-            isActive: model.activeSide == side,
-            title: title,
-            onCommand: { model.perform($0, from: side) },
-            onActivate: { model.activate(side) }
-        )
+        let tabs = model.tabs(side)
+        return VStack(spacing: 0) {
+            if tabs.tabs.count > 1 {
+                PaneTabBar(tabs: tabs, onActivate: { model.activate(side) })
+                Divider()
+            }
+            PaneView(
+                model: tabs.selected,
+                isActive: model.activeSide == side,
+                title: title,
+                onCommand: { model.perform($0, from: side) },
+                onActivate: { model.activate(side) }
+            )
+            // A fresh table per tab: each tab has its own snapshot versions and selection requests.
+            .id(ObjectIdentifier(tabs.selected))
+        }
         .frame(minWidth: 300)
     }
 }

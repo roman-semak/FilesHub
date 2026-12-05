@@ -20,17 +20,7 @@ struct DualPaneLayoutTests {
             left: PaneViewModel(provider: provider, path: .root),
             right: PaneViewModel(provider: provider, path: VFSPath("/missing"))
         )
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 1000, height: 420),
-            styleMask: [.titled],
-            backing: .buffered,
-            defer: false
-        )
-        window.contentView = NSHostingView(
-            rootView: DualPaneView(model: model)
-                .frame(width: 1000, height: 420)
-                .background(Color(nsColor: .windowBackgroundColor))
-        )
+        let window = Self.makeWindow(model)
         model.start()
         await model.left.settle()
         await model.right.settle()
@@ -48,11 +38,37 @@ struct DualPaneLayoutTests {
         #expect(tables.first?.numberOfRows == 7)
         #expect(window.firstResponder === tables.first, "the left (active) pane owns the keyboard")
 
+        // A second tab swaps in a new table that must take over the keyboard.
+        model.perform(.newTab, from: .left)
+        try model.left.navigate(to: VFSPath("/Documents"))
+        await model.left.settle()
+        try await Task.sleep(for: .milliseconds(200))
+        content.layoutSubtreeIfNeeded()
+        let tabTables = Self.tables(in: content)
+        #expect(tabTables.count == 2)
+        #expect(tabTables.first !== tables.first)
+        #expect(window.firstResponder === tabTables.first, "the new tab's table owns the keyboard")
+
         if let output = ProcessInfo.processInfo.environment["DUALPANE_RENDER_PNG"] {
             let rep = try #require(content.bitmapImageRepForCachingDisplay(in: content.bounds))
             content.cacheDisplay(in: content.bounds, to: rep)
             try rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: output))
         }
+    }
+
+    private static func makeWindow(_ model: DualPaneViewModel) -> NSWindow {
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 1000, height: 420),
+            styleMask: [.titled],
+            backing: .buffered,
+            defer: false
+        )
+        window.contentView = NSHostingView(
+            rootView: DualPaneView(model: model)
+                .frame(width: 1000, height: 420)
+                .background(Color(nsColor: .windowBackgroundColor))
+        )
+        return window
     }
 
     private static func tables(in view: NSView) -> [NSTableView] {

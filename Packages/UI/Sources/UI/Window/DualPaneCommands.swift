@@ -9,6 +9,20 @@ public struct DualPaneCommands: Commands {
     public init() {}
 
     public var body: some Commands {
+        CommandGroup(after: .newItem) {
+            Button(String(localized: "New Tab", bundle: .module)) { perform(.newTab) }
+                .keyboardShortcut("t")
+                .disabled(model == nil)
+            Button(String(localized: "Close Tab", bundle: .module)) { perform(.closeTab) }
+                .keyboardShortcut("w", modifiers: .control)
+                .disabled(activeTabs.map { $0.tabs.count < 2 } ?? true)
+            Button(String(localized: "Show Next Tab", bundle: .module)) { perform(.nextTab) }
+                .keyboardShortcut("]", modifiers: [.command, .shift])
+                .disabled(activeTabs.map { $0.tabs.count < 2 } ?? true)
+            Button(String(localized: "Show Previous Tab", bundle: .module)) { perform(.previousTab) }
+                .keyboardShortcut("[", modifiers: [.command, .shift])
+                .disabled(activeTabs.map { $0.tabs.count < 2 } ?? true)
+        }
         CommandGroup(after: .sidebar) {
             Button(hiddenFilesTitle) { perform(.toggleHidden) }
                 .keyboardShortcut(".", modifiers: [.command, .shift])
@@ -35,6 +49,10 @@ public struct DualPaneCommands: Commands {
                 .keyboardShortcut(.downArrow)
                 .disabled(model?.activePane.cursor == nil)
         }
+    }
+
+    private var activeTabs: PaneTabs? {
+        model.map { $0.tabs($0.activeSide) }
     }
 
     private var hiddenFilesTitle: String {

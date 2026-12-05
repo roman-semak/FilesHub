@@ -63,6 +63,26 @@
         }
       }
     },
+    "Close Tab": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрити вкладку"
+          }
+        }
+      }
+    },
+    "Close Tab %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрити вкладку %@"
+          }
+        }
+      }
+    },
     "Current folder: %@": {
       "localizations": {
         "uk": {
@@ -173,6 +193,16 @@
         }
       }
     },
+    "New Tab": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нова вкладка"
+          }
+        }
+      }
+    },
     "Open": {
       "localizations": {
         "uk": {
@@ -239,6 +269,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показати приховані файли"
+          }
+        }
+      }
+    },
+    "Show Next Tab": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наступна вкладка"
+          }
+        }
+      }
+    },
+    "Show Previous Tab": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попередня вкладка"
           }
         }
       }

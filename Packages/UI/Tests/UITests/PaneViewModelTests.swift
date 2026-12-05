@@ -228,6 +228,55 @@ struct DualPaneViewModelTests {
         model.activate(.left)
         #expect(model.activeSide == .left)
     }
+
+    @Test func tabsOpenCloseAndCycle() async throws {
+        let provider = ScriptedProvider()
+        try await provider.makeFolder("/a")
+        let first = PaneViewModel(provider: provider, path: .root)
+        first.showsHidden = true
+        let model = DualPaneViewModel(left: first, right: PaneViewModel(provider: provider, path: .root))
+        model.start()
+        await first.settle()
+        try first.navigate(to: VFSPath("/a"))
+
+        model.perform(.newTab, from: .left)
+        let tabs = model.leftTabs
+        #expect(tabs.tabs.count == 2)
+        #expect(tabs.selectedIndex == 1)
+        #expect(model.left !== first)
+        #expect(model.left.path.string == "/a", "a new tab opens on the current folder")
+        #expect(model.left.showsHidden, "and keeps the pane's settings")
+        await model.left.settle()
+
+        model.perform(.nextTab, from: .left)
+        #expect(tabs.selectedIndex == 0, "wraps around")
+        model.perform(.previousTab, from: .left)
+        #expect(tabs.selectedIndex == 1)
+
+        model.perform(.closeTab, from: .left)
+        #expect(tabs.tabs.count == 1)
+        #expect(model.left === first)
+        model.perform(.closeTab, from: .left)
+        #expect(tabs.tabs.count == 1, "the last tab stays")
+        #expect(model.rightTabs.tabs.count == 1, "the other side is untouched")
+    }
+
+    @Test func closingTabsKeepsSelectionSensible() {
+        let provider = ScriptedProvider()
+        let tabs = PaneTabs(PaneViewModel(provider: provider, path: .root))
+        tabs.newTab()
+        tabs.newTab()
+        tabs.newTab() // 4 tabs, selected 3
+        tabs.select(1)
+        tabs.close(at: 0)
+        #expect(tabs.selectedIndex == 0, "closing a tab to the left keeps the same tab selected")
+        tabs.close(at: 2)
+        #expect(tabs.selectedIndex == 0)
+        tabs.select(1)
+        tabs.close(at: 1)
+        #expect(tabs.selectedIndex == 0, "closing the last, selected tab selects its neighbour")
+        #expect(tabs.tabs.count == 1)
+    }
 }
 
 struct PaneKeymapTests {
@@ -240,6 +289,9 @@ struct PaneKeymapTests {
         #expect(PaneKeymap.command(keyCode: 47, modifiers: [.command, .shift]) == .toggleHidden)
         #expect(PaneKeymap.command(keyCode: 49, modifiers: []) == .quickLook)
         #expect(PaneKeymap.command(keyCode: 16, modifiers: .command) == .quickLook)
+        #expect(PaneKeymap.command(keyCode: 17, modifiers: .command) == .newTab)
+        #expect(PaneKeymap.command(keyCode: 48, modifiers: .control) == .nextTab)
+        #expect(PaneKeymap.command(keyCode: 48, modifiers: [.control, .shift]) == .previousTab)
         // Irrelevant flags (caps lock, function) are ignored; extra real modifiers are not.
         #expect(PaneKeymap.command(keyCode: 36, modifiers: [.capsLock]) == .open)
         #expect(PaneKeymap.command(keyCode: 36, modifiers: [.option]) == nil)

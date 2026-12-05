@@ -184,7 +184,7 @@ public final class PaneViewModel {
         case .toggleHidden: showsHidden.toggle()
         case .reload: reload()
         case .quickLook: quickLookRequest += 1
-        case .switchPane: break
+        case .switchPane, .newTab, .closeTab, .nextTab, .previousTab: break // window commands
         }
     }
 
@@ -328,6 +328,27 @@ public final class PaneViewModel {
         watchTask = nil
         flushTask = nil
         pendingEvents = []
+    }
+}
+
+// MARK: - Tabs
+
+/// Same-file extension: it can still read the private settings it copies.
+public extension PaneViewModel {
+    /// A new pane on the same provider with the same settings and callbacks, for a new tab.
+    /// It doesn't load until ``start()``.
+    func makeSibling(at folder: VFSPath? = nil) -> PaneViewModel {
+        let sibling = PaneViewModel(
+            provider: provider,
+            path: folder ?? path,
+            sortOrder: sortOrder,
+            showsHidden: showsHidden,
+            debounce: debounce,
+            publishInterval: publishInterval
+        )
+        sibling.onOpenFile = onOpenFile
+        sibling.previewURL = previewURL
+        return sibling
     }
 }
 
