@@ -1,5 +1,6 @@
 import Core
 import Observation
+import Operations
 
 /// The two panes of a window and which one has keyboard focus.
 @MainActor
@@ -25,15 +26,31 @@ public final class DualPaneViewModel {
 
     /// Places shown in the sidebar.
     public let sidebar: SidebarModel
+    /// File operations started from this window.
+    public let operations: OperationsCenter
 
     /// Creates a window model with one tab per side.
-    public init(left: PaneViewModel, right: PaneViewModel, sidebar: SidebarModel = SidebarModel()) {
+    public init(
+        left: PaneViewModel,
+        right: PaneViewModel,
+        sidebar: SidebarModel = SidebarModel(),
+        operations: OperationsCenter = OperationsCenter()
+    ) {
         leftTabs = PaneTabs(left)
         rightTabs = PaneTabs(right)
         self.sidebar = sidebar
+        self.operations = operations
         for pane in [left, right] {
             // `weak`: the sidebar is owned by this model; panes must not keep it alive.
             pane.onDidNavigate = { [weak sidebar] in sidebar?.noteVisit($0) }
+        }
+        operations.onFinished = { [weak self] _ in self?.refreshUnwatchedPanes() }
+    }
+
+    /// Panes on providers that can't watch for changes don't see what an operation did: re-list them.
+    private func refreshUnwatchedPanes() {
+        for pane in [left, right] where !pane.provider.capabilities.contains(.watch) {
+            pane.reload()
         }
     }
 

@@ -11,6 +11,7 @@ let package = Package(
     dependencies: [
         .package(path: "../Core"),
         .package(path: "../VFS"),
+        .package(path: "../Operations"),
         .package(path: "../Features"),
     ],
     targets: [
@@ -20,6 +21,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Core", package: "Core"),
                 .product(name: "VFS", package: "VFS"),
+                .product(name: "Operations", package: "Operations"),
                 .product(name: "Features", package: "Features"),
             ],
             resources: [.process("Resources")]
@@ -31,6 +33,7 @@ let package = Package(
                 .product(name: "Core", package: "Core"),
                 .product(name: "VFS", package: "VFS"),
                 .product(name: "VFSTestSupport", package: "VFS"),
+                .product(name: "Operations", package: "Operations"),
             ]
         ),
     ]

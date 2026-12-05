@@ -1,6 +1,26 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ of %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ з %@"
+          }
+        }
+      }
+    },
+    "%@/s": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/с"
+          }
+        }
+      }
+    },
     "%lld items": {
       "localizations": {
         "en": {
@@ -53,6 +73,46 @@
         }
       }
     },
+    "%lld of %lld items": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld з %lld елементів"
+          }
+        }
+      }
+    },
+    "A file and a folder can’t replace each other.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл і папка не можуть замінити одне одного."
+          }
+        }
+      }
+    },
+    "An item named “%@” already exists in this location.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Елемент з назвою «%@» уже є в цьому місці."
+          }
+        }
+      }
+    },
+    "Apply to all": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Застосувати до всіх"
+          }
+        }
+      }
+    },
     "Back": {
       "localizations": {
         "uk": {
@@ -79,6 +139,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обчислення розмірів…"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скасувати"
+          }
+        }
+      }
+    },
+    "Cancelled": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скасовано"
+          }
+        }
+      }
+    },
+    "Clear Finished": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прибрати завершені"
           }
         }
       }
@@ -113,12 +203,72 @@
         }
       }
     },
+    "Copy %lld items to “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копіювати елементів: %lld до «%@»"
+          }
+        }
+      }
+    },
+    "Copy “%@” to “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копіювати «%@» до «%@»"
+          }
+        }
+      }
+    },
     "Current folder: %@": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Поточна папка: %@"
+          }
+        }
+      }
+    },
+    "Delete %lld items": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити елементів: %lld"
+          }
+        }
+      }
+    },
+    "Delete “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити «%@»"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
+          }
+        }
+      }
+    },
+    "Done, %lld skipped": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово, пропущено: %lld"
           }
         }
       }
@@ -143,6 +293,16 @@
         }
       }
     },
+    "Existing:": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наявний:"
+          }
+        }
+      }
+    },
     "Expand": {
       "localizations": {
         "uk": {
@@ -159,6 +319,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обране"
+          }
+        }
+      }
+    },
+    "File Operations": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлові операції"
           }
         }
       }
@@ -203,6 +373,16 @@
         }
       }
     },
+    "Keep Both": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Залишити обидва"
+          }
+        }
+      }
+    },
     "Left pane": {
       "localizations": {
         "uk": {
@@ -243,6 +423,46 @@
         }
       }
     },
+    "Move %lld items to Trash": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемістити в Кошик елементів: %lld"
+          }
+        }
+      }
+    },
+    "Move %lld items to “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемістити елементів: %lld до «%@»"
+          }
+        }
+      }
+    },
+    "Move “%@” to Trash": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемістити «%@» у Кошик"
+          }
+        }
+      }
+    },
+    "Move “%@” to “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемістити «%@» до «%@»"
+          }
+        }
+      }
+    },
     "Name": {
       "localizations": {
         "uk": {
@@ -263,6 +483,46 @@
         }
       }
     },
+    "New file “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новий файл «%@»"
+          }
+        }
+      }
+    },
+    "New folder “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нова папка «%@»"
+          }
+        }
+      }
+    },
+    "New:": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новий:"
+          }
+        }
+      }
+    },
+    "No file operations": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає файлових операцій"
+          }
+        }
+      }
+    },
     "Open": {
       "localizations": {
         "uk": {
@@ -279,6 +539,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкрити налаштування повного доступу до диска…"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пауза"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Призупинено"
+          }
+        }
+      }
+    },
+    "Preparing… %lld items": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підготовка… елементів: %lld"
           }
         }
       }
@@ -309,6 +599,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Оновити"
+          }
+        }
+      }
+    },
+    "Rename “%@” to “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейменувати «%@» на «%@»"
+          }
+        }
+      }
+    },
+    "Replace": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Замінити"
+          }
+        }
+      }
+    },
+    "Resume": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продовжити"
           }
         }
       }
@@ -373,12 +693,72 @@
         }
       }
     },
+    "Skip": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустити"
+          }
+        }
+      }
+    },
+    "Skip all errors": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропускати всі помилки"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зупинити"
+          }
+        }
+      }
+    },
+    "The operation couldn’t be completed.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося завершити операцію."
+          }
+        }
+      }
+    },
     "Try Again": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Спробувати знову"
+          }
+        }
+      }
+    },
+    "Waiting…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очікування…"
+          }
+        }
+      }
+    },
+    "“%@” couldn’t be processed.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося обробити «%@»."
           }
         }
       }

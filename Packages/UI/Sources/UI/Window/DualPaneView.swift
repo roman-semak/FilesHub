@@ -20,6 +20,12 @@ public struct DualPaneView: View {
                 pane(.right, title: String(localized: "Right pane", bundle: .module))
             }
         }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                OperationsToolbarButton(center: model.operations)
+            }
+        }
+        .operationsSheets(model.operations)
         // Lets the menu bar (DualPaneCommands) reach the model of the focused window.
         .focusedSceneValue(\.dualPane, model)
         .onAppear { model.start() }
