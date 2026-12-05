@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ fingerprint:": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відбиток %@:"
+          }
+        }
+      }
+    },
     "%@ of %@": {
       "localizations": {
         "uk": {
@@ -93,12 +103,32 @@
         }
       }
     },
+    "Add Server…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати сервер…"
+          }
+        }
+      }
+    },
     "An item named “%@” already exists in this location.": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Елемент з назвою «%@» уже є в цьому місці."
+          }
+        }
+      }
+    },
+    "Anonymous": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Анонімно"
           }
         }
       }
@@ -163,6 +193,36 @@
         }
       }
     },
+    "Can’t connect to “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається підключитися до «%@»"
+          }
+        }
+      }
+    },
+    "Choose the private key (not the .pub file).": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виберіть приватний ключ (не файл .pub)."
+          }
+        }
+      }
+    },
+    "Choose…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрати…"
+          }
+        }
+      }
+    },
     "Clear Finished": {
       "localizations": {
         "uk": {
@@ -199,6 +259,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Згорнути"
+          }
+        }
+      }
+    },
+    "Connect": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підключитися"
+          }
+        }
+      }
+    },
+    "Connect Once": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підключитися один раз"
+          }
+        }
+      }
+    },
+    "Connect to Server": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підключення до сервера"
+          }
+        }
+      }
+    },
+    "Connect to Server…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підключитися до сервера…"
+          }
+        }
+      }
+    },
+    "Connected successfully.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З’єднання встановлено."
+          }
+        }
+      }
+    },
+    "Connecting…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підключення…"
           }
         }
       }
@@ -343,12 +463,42 @@
         }
       }
     },
+    "Delete “%@”?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити «%@»?"
+          }
+        }
+      }
+    },
+    "Delete…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити…"
+          }
+        }
+      }
+    },
     "Destination": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Призначення"
+          }
+        }
+      }
+    },
+    "Disconnect": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відключитися"
           }
         }
       }
@@ -383,6 +533,26 @@
         }
       }
     },
+    "Edit Server": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Редагувати сервер"
+          }
+        }
+      }
+    },
+    "Edit…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Редагувати…"
+          }
+        }
+      }
+    },
     "Enclosing Folder": {
       "localizations": {
         "uk": {
@@ -409,6 +579,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Розгорнути"
+          }
+        }
+      }
+    },
+    "FTPS (explicit TLS)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FTPS (явний TLS)"
+          }
+        }
+      }
+    },
+    "FTPS (implicit TLS)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FTPS (неявний TLS)"
           }
         }
       }
@@ -453,6 +643,16 @@
         }
       }
     },
+    "From SSH config or your Mac user name": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З SSH config або ваше ім’я користувача Mac"
+          }
+        }
+      }
+    },
     "Go": {
       "localizations": {
         "uk": {
@@ -483,6 +683,16 @@
         }
       }
     },
+    "Key file": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл ключа"
+          }
+        }
+      }
+    },
     "Left pane": {
       "localizations": {
         "uk": {
@@ -509,6 +719,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Розташування"
+          }
+        }
+      }
+    },
+    "Log in with": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вхід через"
           }
         }
       }
@@ -663,6 +883,16 @@
         }
       }
     },
+    "New Server": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новий сервер"
+          }
+        }
+      }
+    },
     "New Tab": {
       "localizations": {
         "uk": {
@@ -703,12 +933,52 @@
         }
       }
     },
+    "New…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новий…"
+          }
+        }
+      }
+    },
     "No file operations": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Немає файлових операцій"
+          }
+        }
+      }
+    },
+    "No key chosen": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ не вибрано"
+          }
+        }
+      }
+    },
+    "No saved servers": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає збережених серверів"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         }
       }
@@ -733,6 +1003,36 @@
         }
       }
     },
+    "Passphrase for the key “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фраза-пароль для ключа «%@»"
+          }
+        }
+      }
+    },
+    "Password": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль"
+          }
+        }
+      }
+    },
+    "Password for “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль для «%@»"
+          }
+        }
+      }
+    },
     "Pause": {
       "localizations": {
         "uk": {
@@ -753,12 +1053,52 @@
         }
       }
     },
+    "Plain FTP sends your password and files unencrypted.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звичайний FTP передає пароль і файли без шифрування."
+          }
+        }
+      }
+    },
+    "Port": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Порт"
+          }
+        }
+      }
+    },
     "Preparing… %lld items": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Підготовка… елементів: %lld"
+          }
+        }
+      }
+    },
+    "Previously saved:": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збережений раніше:"
+          }
+        }
+      }
+    },
+    "Protocol": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Протокол"
           }
         }
       }
@@ -809,6 +1149,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Оновити"
+          }
+        }
+      }
+    },
+    "Remember in Keychain": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зберегти в Keychain"
           }
         }
       }
@@ -893,6 +1243,56 @@
         }
       }
     },
+    "SSH config and default keys": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH config і стандартні ключі"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зберегти"
+          }
+        }
+      }
+    },
+    "Server": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер"
+          }
+        }
+      }
+    },
+    "Server default": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як на сервері"
+          }
+        }
+      }
+    },
+    "Servers": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервери"
+          }
+        }
+      }
+    },
     "Show Hidden Files": {
       "localizations": {
         "uk": {
@@ -953,12 +1353,42 @@
         }
       }
     },
+    "Start folder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Початкова папка"
+          }
+        }
+      }
+    },
     "Stop": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Зупинити"
+          }
+        }
+      }
+    },
+    "Test Connection": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірити з’єднання"
+          }
+        }
+      }
+    },
+    "The identity of “%@” has changed": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Справжність «%@» змінилася"
           }
         }
       }
@@ -983,12 +1413,82 @@
         }
       }
     },
+    "The passphrase is wrong. Try again.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фраза-пароль неправильна. Спробуйте ще раз."
+          }
+        }
+      }
+    },
+    "The password was not accepted. Try again.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль не прийнято. Спробуйте ще раз."
+          }
+        }
+      }
+    },
+    "The saved password is removed from the Keychain too.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збережений пароль також буде видалено з Keychain."
+          }
+        }
+      }
+    },
+    "The server presents a different key than before. This can happen after a reinstall, but it can also mean someone is intercepting the connection. Don’t connect unless you know why it changed.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер показує інший ключ, ніж раніше. Так буває після перевстановлення, але це може означати й перехоплення з’єднання. Не підключайтеся, якщо не знаєте, чому ключ змінився."
+          }
+        }
+      }
+    },
+    "This is the first connection to %@. Check that the fingerprint matches the one your server administrator gave you.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це перше підключення до %@. Перевірте, що відбиток збігається з тим, який дав адміністратор сервера."
+          }
+        }
+      }
+    },
     "This location has no Trash. The items will be deleted immediately. You can’t undo this.": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Тут немає Кошика. Елементи буде видалено одразу. Цю дію не можна скасувати."
+          }
+        }
+      }
+    },
+    "Trust and Connect": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Довіряти й підключитися"
+          }
+        }
+      }
+    },
+    "Trust “%@”?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Довіряти «%@»?"
           }
         }
       }
@@ -1023,12 +1523,32 @@
         }
       }
     },
+    "User": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Користувач"
+          }
+        }
+      }
+    },
     "Waiting…": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Очікування…"
+          }
+        }
+      }
+    },
+    "macOS doesn’t trust the server’s certificate (%@). Connect only if you know the server uses its own certificate.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS не довіряє сертифікату сервера (%@). Підключайтеся, лише якщо знаєте, що сервер використовує власний сертифікат."
           }
         }
       }

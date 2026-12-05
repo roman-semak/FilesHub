@@ -32,6 +32,10 @@ public struct DualPaneCommands: Commands {
             Button(String(localized: "New File", bundle: .module)) { perform(.newFile) }
                 .keyboardShortcut("n", modifiers: [.command, .option])
                 .disabled(!isIdle)
+            // ⇧⌘K (⌘K is kept for the command palette, M6).
+            Button(String(localized: "Connect to Server…", bundle: .module)) { model?.showConnectToServer() }
+                .keyboardShortcut("k", modifiers: [.command, .shift])
+                .disabled(model?.servers == nil)
             Divider()
             Button(String(localized: "Copy to Other Pane", bundle: .module)) { perform(.copyToOtherPane) }
                 .keyboardShortcut(Self.functionKey(NSF5FunctionKey), modifiers: [])

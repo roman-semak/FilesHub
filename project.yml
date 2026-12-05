@@ -20,6 +20,7 @@ settings:
 packages:
   Core: { path: Packages/Core }
   VFS: { path: Packages/VFS }
+  Connections: { path: Packages/Connections }
   Providers: { path: Packages/Providers }
   Operations: { path: Packages/Operations }
   Features: { path: Packages/Features }
@@ -35,6 +36,7 @@ targets:
       # App = DI wiring: it is the only place where concrete providers meet the UI.
       - package: UI
       - package: Providers
+      - package: Connections
       - package: VFS
       - package: Core
     info:

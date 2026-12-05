@@ -3,6 +3,7 @@ import SwiftUI
 /// The window content: two panes side by side. Tab moves keyboard focus between them.
 public struct DualPaneView: View {
     private let model: DualPaneViewModel
+    @Environment(\.controlActiveState) private var controlActiveState
 
     /// Creates the view. Call order doesn't matter: both panes start loading when it appears.
     public init(model: DualPaneViewModel) {
@@ -12,8 +13,16 @@ public struct DualPaneView: View {
     public var body: some View {
         // NavigationSplitView gives the standard collapsible sidebar with its toolbar toggle and ⌃⌘S.
         NavigationSplitView {
-            SidebarView(sidebar: model.sidebar, currentPath: model.activePane.path, onOpen: model.open)
-                .navigationSplitViewColumnWidth(min: 150, ideal: 190, max: 300)
+            SidebarView(
+                sidebar: model.sidebar,
+                // Local places aren't highlighted while the active pane shows a server.
+                currentPath: model.activeServer == nil ? model.activePane.path : .root,
+                onOpen: model.open,
+                servers: model.servers,
+                activeServer: model.activeServer?.id,
+                onServer: model.handle
+            )
+            .navigationSplitViewColumnWidth(min: 150, ideal: 190, max: 300)
         } detail: {
             HSplitView {
                 pane(.left, title: String(localized: "Left pane", bundle: .module))
@@ -34,6 +43,30 @@ public struct DualPaneView: View {
             OperationPromptSheet(prompt: prompt, model: model)
                 // A new draft (e.g. one with an error) keeps the typed text: same id, same view.
                 .id(prompt.id)
+        }
+        .sheet(item: Binding(get: { model.serverSheet }, set: { model.serverSheet = $0 })) { sheet in
+            if let servers = model.servers {
+                ServersSheet(window: model, servers: servers, mode: sheet, startedInList: sheet == .list)
+            }
+        }
+        // Only the key window shows connection questions, and not while a servers sheet is up
+        // (that sheet shows them itself).
+        .authPrompts(model.authPrompts, isEnabled: controlActiveState == .key && model.serverSheet == nil)
+        .alert(
+            String(localized: "Can’t connect to “\(model.connectionError?.serverName ?? "")”", bundle: .module),
+            isPresented: Binding(
+                get: { model.connectionError != nil },
+                set: {
+                    if !$0 {
+                        model.connectionError = nil
+                    }
+                }
+            ),
+            presenting: model.connectionError
+        ) { _ in
+            Button(String(localized: "OK", bundle: .module)) { model.connectionError = nil }
+        } message: { failure in
+            Text([failure.message, failure.detail].compactMap(\.self).joined(separator: "\n\n"))
         }
         // Lets the menu bar (DualPaneCommands) reach the model of the focused window.
         .focusedSceneValue(\.dualPane, model)

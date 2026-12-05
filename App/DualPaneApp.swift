@@ -13,6 +13,8 @@ struct DualPaneApp: App {
     private let localProvider = LocalProvider()
     /// Standard folders and volumes for the sidebar.
     @State private var places = LocalPlaces()
+    /// Saved servers and connection prompts, shared by all windows.
+    @State private var remote = RemoteServices()
 
     init() {
         Logger.app.info("DualPane launched")
@@ -22,7 +24,7 @@ struct DualPaneApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainWindowView(provider: localProvider, sidebar: places.sidebar)
+            MainWindowView(provider: localProvider, sidebar: places.sidebar, remote: remote)
         }
         .commands {
             CommandGroup(after: .appInfo) {

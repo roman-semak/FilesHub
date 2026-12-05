@@ -66,6 +66,8 @@ public final class PaneViewModel {
     /// A local file URL Quick Look can show for an item, or `nil` if it can't be previewed.
     /// The app provides it, because only the app knows which providers are local disks.
     @ObservationIgnored public var previewURL: (@MainActor (FileItem) -> URL?)?
+    /// Shown before the path for a remote location, e.g. `sftp://roman@example.com`. Never a secret.
+    @ObservationIgnored public var locationName: String?
     /// Called when a folder has been listed successfully (used for the sidebar's Recent list).
     @ObservationIgnored public var onDidNavigate: (@MainActor (VFSPath) -> Void)?
 
@@ -353,6 +355,7 @@ public extension PaneViewModel {
         sibling.onOpenFile = onOpenFile
         sibling.previewURL = previewURL
         sibling.onDidNavigate = onDidNavigate
+        sibling.locationName = locationName
         return sibling
     }
 }

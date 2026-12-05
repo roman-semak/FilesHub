@@ -1,8 +1,9 @@
+import Connections
 import Foundation
 
 /// Connection-level failures of remote providers. Carried inside `VFSError.underlying` for file
 /// operations, or thrown directly while connecting. Never contains secrets.
-public enum RemoteError: Error, Sendable, Hashable, LocalizedError {
+public enum RemoteError: Error, Sendable, Hashable, LocalizedError, CancellableConnectionError {
     /// The server could not be reached (DNS, refused, timeout). Holds the system's message.
     case unreachable(String)
     /// The server rejected every login attempt.
@@ -46,6 +47,10 @@ public enum RemoteError: Error, Sendable, Hashable, LocalizedError {
         case .serverFailure:
             String(localized: "The server couldn’t complete the request.", bundle: .module)
         }
+    }
+
+    public var isCancelledByUser: Bool {
+        self == .cancelledByUser
     }
 
     public var failureReason: String? {

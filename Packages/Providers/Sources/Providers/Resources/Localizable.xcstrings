@@ -1,5 +1,96 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {},
-  "version" : "1.0"
+  "sourceLanguage": "en",
+  "strings": {
+    "Connecting was cancelled.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підключення скасовано."
+          }
+        }
+      }
+    },
+    "The connection to the server was lost.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З’єднання з сервером втрачено."
+          }
+        }
+      }
+    },
+    "The key “%@” can’t be used.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ «%@» не можна використати."
+          }
+        }
+      }
+    },
+    "The server can’t be reached.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер недоступний."
+          }
+        }
+      }
+    },
+    "The server couldn’t complete the request.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не зміг виконати запит."
+          }
+        }
+      }
+    },
+    "The server rejected the login.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер відхилив вхід."
+          }
+        }
+      }
+    },
+    "The server sent an unexpected response.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер надіслав неочікувану відповідь."
+          }
+        }
+      }
+    },
+    "The server’s identity has changed. Someone may be intercepting the connection.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Справжність сервера змінилася. Можливо, хтось перехоплює з’єднання."
+          }
+        }
+      }
+    },
+    "The server’s identity was not accepted.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Справжність сервера не підтверджено."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
 }

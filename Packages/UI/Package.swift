@@ -13,6 +13,7 @@ let package = Package(
         .package(path: "../VFS"),
         .package(path: "../Operations"),
         .package(path: "../Features"),
+        .package(path: "../Connections"),
     ],
     targets: [
         // UI must never depend on Providers: panes only see the FileSystemProvider protocol.
@@ -23,6 +24,7 @@ let package = Package(
                 .product(name: "VFS", package: "VFS"),
                 .product(name: "Operations", package: "Operations"),
                 .product(name: "Features", package: "Features"),
+                .product(name: "Connections", package: "Connections"),
             ],
             resources: [.process("Resources")]
         ),
@@ -34,6 +36,8 @@ let package = Package(
                 .product(name: "VFS", package: "VFS"),
                 .product(name: "VFSTestSupport", package: "VFS"),
                 .product(name: "Operations", package: "Operations"),
+                .product(name: "Connections", package: "Connections"),
+                .product(name: "ConnectionsTestSupport", package: "Connections"),
             ]
         ),
     ]

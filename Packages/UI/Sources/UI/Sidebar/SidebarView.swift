@@ -1,3 +1,4 @@
+import Connections
 import Core
 import SwiftUI
 
@@ -7,11 +8,24 @@ struct SidebarView: View {
     /// The active pane's folder, highlighted when it matches an item.
     let currentPath: VFSPath
     let onOpen: @MainActor (VFSPath) -> Void
+    /// Saved servers, if the app supports them.
+    var servers: ServersModel?
+    /// The server shown in the active pane, highlighted.
+    var activeServer: ConnectionProfile.ID?
+    var onServer: @MainActor (ServerAction) -> Void = { _ in }
+
+    /// What the user did with a server row.
+    enum ServerAction {
+        case connect(ConnectionProfile), edit(ConnectionProfile), disconnect(ConnectionProfile), add
+    }
 
     var body: some View {
         List {
             section(String(localized: "Favorites", bundle: .module), sidebar.favorites)
             section(String(localized: "Locations", bundle: .module), sidebar.volumes)
+            if let servers {
+                serversSection(servers)
+            }
             if !sidebar.recents.isEmpty {
                 section(
                     String(localized: "Recent", bundle: .module),
@@ -22,6 +36,41 @@ struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
+    }
+
+    private func serversSection(_ servers: ServersModel) -> some View {
+        Section(String(localized: "Servers", bundle: .module)) {
+            ForEach(servers.profiles) { profile in
+                Button {
+                    onServer(.connect(profile))
+                } label: {
+                    HStack {
+                        Label(profile.name, systemImage: "server.rack")
+                        Spacer()
+                        if servers.connecting.contains(profile.id) {
+                            ProgressView().controlSize(.mini)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .fontWeight(profile.id == activeServer ? .semibold : .regular)
+                .help(profile.displayAddress)
+                .contextMenu {
+                    Button(String(localized: "Connect", bundle: .module)) { onServer(.connect(profile)) }
+                    Button(String(localized: "Edit…", bundle: .module)) { onServer(.edit(profile)) }
+                    Button(String(localized: "Disconnect", bundle: .module)) { onServer(.disconnect(profile)) }
+                }
+            }
+            Button {
+                onServer(.add)
+            } label: {
+                Label(String(localized: "Add Server…", bundle: .module), systemImage: "plus")
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     @ViewBuilder

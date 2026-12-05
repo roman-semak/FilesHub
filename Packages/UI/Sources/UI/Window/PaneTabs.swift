@@ -55,6 +55,13 @@ public final class PaneTabs {
         select(((selectedIndex + offset) % count + count) % count)
     }
 
+    /// Puts `pane` in place of the visible tab (e.g. after connecting to a server) and loads it.
+    public func replaceSelected(with pane: PaneViewModel) {
+        tabs[selectedIndex].stop()
+        tabs[selectedIndex] = pane
+        pane.start()
+    }
+
     /// Loads the visible tab. Other tabs load when they're created.
     public func start() {
         selected.start()

@@ -1,0 +1,77 @@
+import Connections
+import Core
+import Providers
+import UI
+import VFS
+
+/// Maps saved servers to live providers: one provider (and connection) per server, shared by
+/// all panes and operations that use it. This is the only place that knows SFTP from FTP.
+@MainActor
+final class ProviderRegistry: ServerConnector {
+    /// A live provider of either kind, with the two calls the registry needs beyond the VFS protocol.
+    private enum Live {
+        case sftp(SFTPProvider)
+        case ftp(FTPProvider)
+
+        var provider: any FileSystemProvider {
+            switch self {
+            case let .sftp(provider): provider
+            case let .ftp(provider): provider
+            }
+        }
+
+        func connect() async throws -> VFSPath {
+            switch self {
+            case let .sftp(provider): try await provider.connect()
+            case let .ftp(provider): try await provider.connect()
+            }
+        }
+
+        func disconnect() async {
+            switch self {
+            case let .sftp(provider): await provider.disconnect()
+            case let .ftp(provider): await provider.disconnect()
+            }
+        }
+    }
+
+    private let sftp: SFTPConnectionContext
+    private let ftp: FTPConnectionContext
+    private var live: [ConnectionProfile.ID: Live] = [:]
+
+    init(sftp: SFTPConnectionContext, ftp: FTPConnectionContext) {
+        self.sftp = sftp
+        self.ftp = ftp
+    }
+
+    func open(_ profile: ConnectionProfile) async throws -> (provider: any FileSystemProvider, startFolder: VFSPath) {
+        let entry = live[profile.id] ?? make(profile)
+        live[profile.id] = entry
+        do {
+            return try await (entry.provider, entry.connect())
+        } catch {
+            // A failed first connection leaves nothing behind; the next attempt starts fresh.
+            live[profile.id] = nil
+            await entry.disconnect()
+            throw error
+        }
+    }
+
+    func close(_ profileID: ConnectionProfile.ID) async {
+        guard let entry = live.removeValue(forKey: profileID) else { return }
+        await entry.disconnect()
+    }
+
+    func test(_ profile: ConnectionProfile) async throws {
+        let entry = make(profile)
+        defer { Task { await entry.disconnect() } }
+        _ = try await entry.connect()
+    }
+
+    private func make(_ profile: ConnectionProfile) -> Live {
+        switch profile.kind {
+        case .sftp: .sftp(SFTPProvider(profile: profile, context: sftp))
+        case .ftp, .ftps, .ftpsImplicit: .ftp(FTPProvider(profile: profile, context: ftp))
+        }
+    }
+}

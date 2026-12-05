@@ -5,6 +5,8 @@ import SwiftUI
 /// cursor on the child we came from, like Backspace does.
 struct PathBar: View {
     let path: VFSPath
+    /// Shown for the root folder of a remote location (e.g. `sftp://roman@host`) instead of "/".
+    var locationName: String?
     let isActive: Bool
     let onNavigate: @MainActor (_ folder: VFSPath, _ selecting: VFSPath?) -> Void
 
@@ -44,7 +46,7 @@ struct PathBar: View {
     }
 
     private func label(_ folder: VFSPath) -> some View {
-        Text(folder.isRoot ? "/" : folder.name)
+        Text(folder.isRoot ? locationName.map { "\($0)/" } ?? "/" : folder.name)
             .lineLimit(1)
             .padding(.horizontal, 3)
             .padding(.vertical, 1)
@@ -58,6 +60,7 @@ struct PathBar: View {
         }
         .buttonStyle(.plain)
         .help(folder.string)
-        .accessibilityLabel(folder.isRoot ? String(localized: "Root folder", bundle: .module) : folder.name)
+        .accessibilityLabel(folder.isRoot ? locationName ?? String(localized: "Root folder", bundle: .module) : folder
+            .name)
     }
 }

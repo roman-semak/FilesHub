@@ -39,6 +39,18 @@ public final class DualPaneViewModel {
     @ObservationIgnored public var fileURLProvider: (any FileSystemProvider)?
     /// Where ⌘C / ⌘V go. Tests use a private pasteboard.
     @ObservationIgnored public var pasteboard: NSPasteboard = .general
+    /// Saved servers (shared by all windows). The app sets it.
+    @ObservationIgnored public var servers: ServersModel?
+    /// Why the last "connect to server" failed, shown as an alert.
+    public var connectionError: ConnectionFailure?
+    /// The Connect to Server sheet or the server editor, when shown.
+    public var serverSheet: ServerSheet?
+    /// Asks for passwords and server trust while connecting (shared by all windows). The app sets it.
+    @ObservationIgnored public var authPrompts: AuthPromptCenter?
+    /// "Open file" and Quick Look for local panes, kept to build local panes again later
+    /// (e.g. when the sidebar sends a remote tab back to a local folder).
+    @ObservationIgnored let localOpenFile: (@MainActor (FileItem) -> Void)?
+    @ObservationIgnored let localPreviewURL: (@MainActor (FileItem) -> URL?)?
 
     /// Creates a window model with one tab per side.
     public init(
@@ -52,6 +64,8 @@ public final class DualPaneViewModel {
         self.sidebar = sidebar
         self.operations = operations
         history = OperationHistory(center: operations)
+        localOpenFile = left.onOpenFile
+        localPreviewURL = left.previewURL
         for pane in [left, right] {
             // `weak`: the sidebar is owned by this model; panes must not keep it alive.
             pane.onDidNavigate = { [weak sidebar] in sidebar?.noteVisit($0) }
@@ -66,9 +80,14 @@ public final class DualPaneViewModel {
         }
     }
 
-    /// Opens `folder` in the active pane (sidebar click or Go menu).
+    /// Opens local `folder` in the active pane (sidebar click or Go menu). A tab showing a server
+    /// goes back to the local disk.
     public func open(_ folder: VFSPath) {
-        activePane.navigate(to: folder)
+        if let local = fileURLProvider, activePane.provider.id != local.id {
+            tabs(activeSide).replaceSelected(with: makeLocalPane(local, at: folder))
+        } else {
+            activePane.navigate(to: folder)
+        }
     }
 
     /// The visible left pane.

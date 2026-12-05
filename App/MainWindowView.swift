@@ -10,8 +10,11 @@ struct MainWindowView: View {
     /// first time, so each window gets its own pair of panes.
     @State private var panes: DualPaneViewModel
 
-    init(provider: any FileSystemProvider, sidebar: SidebarModel) {
-        _panes = State(initialValue: Self.makePanes(provider: provider, sidebar: sidebar))
+    init(provider: any FileSystemProvider, sidebar: SidebarModel, remote: RemoteServices?) {
+        let panes = Self.makePanes(provider: provider, sidebar: sidebar)
+        panes.servers = remote?.servers
+        panes.authPrompts = remote?.prompts
+        _panes = State(initialValue: panes)
     }
 
     var body: some View {
