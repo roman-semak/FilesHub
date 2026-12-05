@@ -4,6 +4,7 @@
     "allow": [
       "Read",
       "Edit(./**)",
+      "Bash",
       "Bash(swift *)",
       "Bash(xcodebuild *)",
       "Bash(xcrun *)",
