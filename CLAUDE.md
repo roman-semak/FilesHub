@@ -41,16 +41,17 @@ App/                      # app target: entry point, windows, menus, DI wiring
 Packages/
   Core/                   # models (FileItem, FileURL/VFSPath), errors, utilities
   VFS/                    # FileSystemProvider protocol + contract test suite
+  Connections/            # saved servers, Keychain secrets, ssh config, auth prompts (ADR 0009)
   Providers/              # Local, SFTP, FTP, SMB, WebDAV, S3, GDrive, Dropbox, Archive
   Operations/             # operation engine: queue, copy/move/delete/sync, conflicts
   Features/               # BatchRename, FolderCompare, Search, Preview, Git status
   UI/                     # pane views, table controllers, sidebar, palette, theming
-Tests/Integration/        # docker-compose backed provider tests
+Tests/Integration/        # local sshd + pyftpdlib provider tests (servers.sh)
 docs/                     # ADRs (docs/adr/NNNN-title.md), ROADMAP.md
 project.yml
 ```
 
-Dependency direction: `Core ← VFS ← Providers`, `VFS ← Operations ← Features ← UI ← App`.
+Dependency direction: `Core ← VFS ← Providers`, `Core ← Connections ← Providers/UI`, `VFS ← Operations ← Features ← UI ← App`.
 Lower layers must never import higher ones. `UI` never talks to a concrete provider.
 
 ## Commands
@@ -61,7 +62,7 @@ xcodebuild -scheme DualPane -destination 'platform=macOS' build
 xcodebuild -scheme DualPane -destination 'platform=macOS' test
 swift test --package-path Packages/VFS              # fast package-level tests
 swift test --package-path Packages/Operations
-docker compose -f Tests/Integration/docker-compose.yml up -d   # sshd, vsftpd, minio, webdav
+Tests/Integration/servers.sh start                  # local sshd + FTP/FTPS for integration tests
 swiftformat . && swiftlint --strict
 ```
 

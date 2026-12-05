@@ -1,0 +1,46 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Keychain error: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Помилка Keychain: %@"
+          }
+        }
+      }
+    },
+    "Saved servers can’t be read.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається прочитати збережені сервери."
+          }
+        }
+      }
+    },
+    "Saved servers can’t be saved.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається зберегти сервери."
+          }
+        }
+      }
+    },
+    "Saved servers were written by a newer version of DualPane.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збережені сервери записані новішою версією DualPane."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
