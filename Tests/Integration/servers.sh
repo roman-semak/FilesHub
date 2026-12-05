@@ -41,6 +41,8 @@ KbdInteractiveAuthentication no
 UsePAM no
 StrictModes no
 Subsystem sftp internal-sftp
+# Tests open many connections in parallel; the default (10) drops some.
+MaxStartups 200
 CONF
     if [ ! -x "$VENV/bin/python" ]; then
         python3 -m venv "$VENV"

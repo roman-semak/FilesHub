@@ -158,8 +158,8 @@ public struct SSHConfig: Sendable {
         return words
     }
 
-    /// Expands `~` and the `%d %u %h %r %%` tokens.
-    static func expand(_ value: String, host: String, user: String?, _ environment: Environment) -> String {
+    /// Expands `~` and the `%d %u %h %r %%` tokens, as OpenSSH does for paths in its config.
+    public static func expand(_ value: String, host: String, user: String?, _ environment: Environment) -> String {
         var text = value
         if text == "~" || text.hasPrefix("~/") {
             text = environment.home + text.dropFirst()

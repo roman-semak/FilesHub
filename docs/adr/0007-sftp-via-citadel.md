@@ -36,3 +36,28 @@ as the intended SFTP dependency in CLAUDE.md.
   (Apple and community).
 - Must pass the VFS contract suite against a real `sshd` (integration tests).
 - Keys held only in an agent (1Password, Secure Enclave) won't work until agent support lands.
+
+## Implementation notes (2026-12-05, Citadel 0.12.1)
+- **Transitive fork.** Citadel depends on `Wellz26/swift-nio-ssh`, not Apple's repo. The fork belongs to
+  Citadel's maintainer and adds certificate auth and fixes on top of upstream. Its 0.3.8 is a backported
+  upstream security fix (ECDSA signature bounds). We pin both Citadel (`exact: 0.12.1`) and the fork
+  (`exact: 0.3.8`) in `Packages/Providers/Package.swift`, so an update only happens after review.
+- **Keys:** OpenSSH-format ed25519 and RSA keys, with or without a passphrase. **ECDSA and old PEM keys
+  are not supported**: Citadel can't parse them. The user gets an error naming the key; for PEM it
+  suggests `ssh-keygen -p` to convert.
+- **Login** uses our own NIOSSH auth delegate (`SFTPAuthSequence`):
+  - keys come first, then the password;
+  - a saved secret is tried once, then the user is asked, at most 3 times;
+  - secrets are saved to the Keychain only after a successful login.
+- **Overwrite:** Citadel can't send `posix-rename@openssh.com` (no SFTP extension requests), so a
+  replace parks the old file, renames the new one in, and removes the parked one. If that fails, the
+  old file is put back.
+- **Listing** arrives in one piece (Citadel reads the whole directory), then is cut into batches.
+- **Reads** are sequential, 256 KiB per request. Pipelining for speed over high-latency links is a later
+  optimisation.
+- `stat` follows symlinks (Citadel has no `lstat`). Listings show symlinks correctly, and delete
+  never follows them.
+- swift-log, used by Citadel, is bridged to `os.Logger` (`RemoteLogging.bootstrap()`) at warning
+  level with private messages. Its default handler would otherwise print remote paths to stdout.
+- **Integration tests** run against a user-level `sshd` with key auth only. Password login is covered
+  by unit tests of `SFTPAuthSequence`, not end to end.
