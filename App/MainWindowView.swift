@@ -27,8 +27,11 @@ struct MainWindowView: View {
         let openLocally: @MainActor (FileItem) -> Void = { item in
             NSWorkspace.shared.open(URL(fileURLWithPath: item.path.string))
         }
-        left.onOpenFile = openLocally
-        right.onOpenFile = openLocally
+        let localURL: @MainActor (FileItem) -> URL? = { URL(fileURLWithPath: $0.path.string) }
+        for pane in [left, right] {
+            pane.onOpenFile = openLocally
+            pane.previewURL = localURL
+        }
         return DualPaneViewModel(left: left, right: right)
     }
 }

@@ -42,10 +42,26 @@ struct PaneTableViewTests {
                     onSelect: { [unowned self] paths, _ in selections.append(paths) },
                     onSort: { [unowned self] in sorts.append($0) },
                     onCommand: { [unowned self] in commands.append($0) },
-                    onFocus: { [unowned self] in focused += 1 }
+                    onFocus: { [unowned self] in focused += 1 },
+                    previewURL: { $0.name == "skip" ? nil : URL(fileURLWithPath: $0.path.string) }
                 )
             ))
         }
+    }
+
+    @Test func quickLookShowsSelectedPreviewableRowsCursorFirst() throws {
+        let harness = Harness()
+        let rows = try items(["a", "b", "skip", "d"])
+        let paths = Set(rows.map(\.path))
+        harness.render(
+            PaneSnapshot(version: 1, rows: rows, diff: .reloadAll),
+            selected: paths,
+            cursor: rows[3].path,
+            request: 1
+        )
+        #expect(harness.coordinator.previewItems.map(\.path) == ["/d", "/a", "/b"])
+        // Without a window the toggle must be a harmless no-op.
+        harness.coordinator.toggleQuickLook()
     }
 
     @Test func incrementalDiffUpdatesRowsWithoutFullReload() throws {

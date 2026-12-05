@@ -17,6 +17,8 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     case toggleHidden
     /// Re-list the current folder.
     case reload
+    /// Show or hide Quick Look for the selected files.
+    case quickLook
 }
 
 /// Default key bindings (Total Commander + Finder conventions). It's a table, so the M7 keymap editor can replace it.
@@ -44,6 +46,8 @@ public enum PaneKeymap {
         Binding(keyCode: 48, modifiers: [.shift], command: .switchPane), // ⇧Tab
         Binding(keyCode: 47, modifiers: [.command, .shift], command: .toggleHidden), // ⌘⇧.
         Binding(keyCode: 15, modifiers: [.command], command: .reload), // ⌘R
+        Binding(keyCode: 49, modifiers: [], command: .quickLook), // Space (Finder)
+        Binding(keyCode: 16, modifiers: [.command], command: .quickLook), // ⌘Y (Finder)
     ]
 
     /// The command bound to a key press, if any.

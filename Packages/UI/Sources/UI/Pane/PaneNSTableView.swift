@@ -1,4 +1,5 @@
 import AppKit
+import Quartz
 
 /// `NSTableView` with pane-specific keyboard handling and focus reporting.
 ///
@@ -12,6 +13,8 @@ final class PaneNSTableView: NSTableView {
     var onFocus: (() -> Void)?
     /// Whether this pane should own keyboard focus. Applied once the table is in a window.
     var wantsFocus = false
+    /// Feeds the Quick Look panel while this table controls it.
+    weak var previewController: (any QLPreviewPanelDataSource & QLPreviewPanelDelegate)?
 
     override func keyDown(with event: NSEvent) {
         if let command = PaneKeymap.command(keyCode: event.keyCode, modifiers: event.modifierFlags) {
@@ -57,6 +60,29 @@ final class PaneNSTableView: NSTableView {
         let overflow = rect(ofColumn: numberOfColumns - 1).maxX - clipWidth
         guard abs(overflow) >= 0.5 else { return }
         nameColumn.width = max(nameColumn.minWidth, nameColumn.width - overflow)
+    }
+
+    // MARK: Quick Look
+
+    /// The Quick Look panel walks the responder chain asking "who wants to control me?".
+    /// Answering yes here makes the focused table the panel's controller. These methods come from
+    /// an Objective-C category, so Swift sees them as nonisolated; AppKit calls them on the main thread.
+    override func acceptsPreviewPanelControl(_: QLPreviewPanel?) -> Bool {
+        MainActor.assumeIsolated { previewController != nil }
+    }
+
+    override func beginPreviewPanelControl(_ panel: QLPreviewPanel?) {
+        MainActor.assumeIsolated {
+            panel?.dataSource = previewController
+            panel?.delegate = previewController
+        }
+    }
+
+    override func endPreviewPanelControl(_ panel: QLPreviewPanel?) {
+        MainActor.assumeIsolated {
+            panel?.dataSource = nil
+            panel?.delegate = nil
+        }
     }
 
     private var widthObserver: (any NSObjectProtocol)?

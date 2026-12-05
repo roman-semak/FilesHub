@@ -19,6 +19,7 @@ struct PaneView: View {
                     selectedPaths: model.selectedPaths,
                     cursor: model.cursor,
                     selectionRequest: model.selectionRequest,
+                    quickLookRequest: model.quickLookRequest,
                     sortOrder: model.sortOrder,
                     isActive: isActive,
                     accessibilityLabel: title,
@@ -27,7 +28,8 @@ struct PaneView: View {
                         onOpen: { model.open($0) },
                         onSort: { model.sortOrder = $0 },
                         onCommand: onCommand,
-                        onFocus: onActivate
+                        onFocus: onActivate,
+                        previewURL: { model.previewURL?($0) }
                     )
                 )
                 if let error = model.error {

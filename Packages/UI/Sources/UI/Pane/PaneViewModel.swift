@@ -32,6 +32,8 @@ public final class PaneViewModel {
     /// Increases when the model, not the user, changes the selection. The table then re-applies it
     /// and scrolls to the cursor.
     public private(set) var selectionRequest = 0
+    /// Increases when the user asks to toggle Quick Look; the table owns the panel and reacts.
+    public private(set) var quickLookRequest = 0
 
     /// Current sort. Changing it re-sorts in the background.
     public var sortOrder: FileSortOrder {
@@ -55,6 +57,9 @@ public final class PaneViewModel {
     @ObservationIgnored public let provider: any FileSystemProvider
     /// Called when the user opens a file (not a folder). The app decides what "open" means.
     @ObservationIgnored public var onOpenFile: (@MainActor (FileItem) -> Void)?
+    /// A local file URL Quick Look can show for an item, or `nil` if it can't be previewed.
+    /// The app provides it, because only the app knows which providers are local disks.
+    @ObservationIgnored public var previewURL: (@MainActor (FileItem) -> URL?)?
 
     @ObservationIgnored var pipeline = RowPipeline()
     @ObservationIgnored private var publishedSequence = 0
@@ -178,6 +183,7 @@ public final class PaneViewModel {
         case .forward: goForward()
         case .toggleHidden: showsHidden.toggle()
         case .reload: reload()
+        case .quickLook: quickLookRequest += 1
         case .switchPane: break
         }
     }

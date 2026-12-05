@@ -193,6 +193,16 @@
         }
       }
     },
+    "Quick Look": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Швидкий перегляд"
+          }
+        }
+      }
+    },
     "Reload": {
       "localizations": {
         "uk": {

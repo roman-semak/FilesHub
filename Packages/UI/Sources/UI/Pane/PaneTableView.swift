@@ -9,6 +9,7 @@ struct PaneTableActions {
     var onSort: @MainActor (FileSortOrder) -> Void = { _ in }
     var onCommand: @MainActor (PaneCommand) -> Void = { _ in }
     var onFocus: @MainActor () -> Void = {}
+    var previewURL: @MainActor (FileItem) -> URL? = { _ in nil }
 }
 
 /// A file pane's table: an AppKit `NSTableView` embedded in SwiftUI.
@@ -23,6 +24,7 @@ struct PaneTableView: NSViewRepresentable {
     let selectedPaths: Set<VFSPath>
     let cursor: VFSPath?
     let selectionRequest: Int
+    var quickLookRequest = 0
     let sortOrder: FileSortOrder
     let isActive: Bool
     let accessibilityLabel: String
@@ -56,8 +58,9 @@ struct PaneTableView: NSViewRepresentable {
         private(set) var fullReloadCount = 0
         private(set) var incrementalUpdateCount = 0
 
-        private weak var tableView: PaneNSTableView?
-        private var actions = PaneTableActions()
+        weak var tableView: PaneNSTableView?
+        var actions = PaneTableActions()
+        private var lastQuickLookRequest = 0
         private var sortOrder: FileSortOrder?
         private var lastSelectionRequest = 0
         /// Set while the coordinator changes the table itself, so delegate callbacks don't echo back.
@@ -94,6 +97,7 @@ struct PaneTableView: NSViewRepresentable {
             tableView.doubleAction = #selector(doubleClicked(_:))
             tableView.onCommand = { [weak self] in self?.actions.onCommand($0) }
             tableView.onFocus = { [weak self] in self?.actions.onFocus() }
+            tableView.previewController = self
         }
 
         func update(from view: PaneTableView) {
@@ -116,6 +120,10 @@ struct PaneTableView: NSViewRepresentable {
             }
             tableView.wantsFocus = view.isActive
             tableView.focusIfNeeded()
+            if view.quickLookRequest != lastQuickLookRequest {
+                lastQuickLookRequest = view.quickLookRequest
+                toggleQuickLook()
+            }
         }
 
         // MARK: Applying snapshots
@@ -213,6 +221,7 @@ struct PaneTableView: NSViewRepresentable {
         }
 
         func tableViewSelectionDidChange(_: Notification) {
+            refreshQuickLook()
             guard !isUpdating else { return }
             reportSelection()
         }

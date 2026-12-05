@@ -83,6 +83,13 @@ struct PaneViewModelTests {
         #expect(model.path.string == "/dir")
     }
 
+    @Test func quickLookCommandBumpsRequest() {
+        let model = PaneViewModel(provider: ScriptedProvider(), path: .root)
+        model.perform(.quickLook)
+        model.perform(.quickLook)
+        #expect(model.quickLookRequest == 2)
+    }
+
     @Test func hiddenToggleAndSortChangeRepublish() async throws {
         let provider = ScriptedProvider()
         try await provider.makeFile("/small", size: 1)
@@ -231,6 +238,8 @@ struct PaneKeymapTests {
         #expect(PaneKeymap.command(keyCode: 33, modifiers: .command) == .back)
         #expect(PaneKeymap.command(keyCode: 48, modifiers: .shift) == .switchPane)
         #expect(PaneKeymap.command(keyCode: 47, modifiers: [.command, .shift]) == .toggleHidden)
+        #expect(PaneKeymap.command(keyCode: 49, modifiers: []) == .quickLook)
+        #expect(PaneKeymap.command(keyCode: 16, modifiers: .command) == .quickLook)
         // Irrelevant flags (caps lock, function) are ignored; extra real modifiers are not.
         #expect(PaneKeymap.command(keyCode: 36, modifiers: [.capsLock]) == .open)
         #expect(PaneKeymap.command(keyCode: 36, modifiers: [.option]) == nil)
