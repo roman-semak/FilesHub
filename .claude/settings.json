@@ -77,5 +77,19 @@
       "Read(./**/*.p12)",
       "Read(./**/*.pem)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r \".tool_input.command // empty\" | grep -q \"git push\" && echo \"{\\\"systemMessage\\\": \\\"Крок запушено — можна зробити /compact\\\"}\" || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
   }
 }
