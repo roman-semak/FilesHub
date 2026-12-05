@@ -96,10 +96,13 @@ struct OAuthSessionTests {
             let text = String(bytes: body, encoding: .utf8) ?? ""
             if request.url?.path() == "/api" {
                 let token = request.value(forHTTPHeaderField: "Authorization") ?? ""
-                return (apiStatus(token), #"{"ok":true}"#)
+                return StubResponse(status: apiStatus(token), body: #"{"ok":true}"#)
             }
             if text.contains("grant_type=refresh_token"), let refreshError {
-                return (400, #"{"error":"\#(refreshError)","error_description":"Token has been expired or revoked."}"#)
+                return StubResponse(
+                    status: 400,
+                    body: #"{"error":"\#(refreshError)","error_description":"Token has been expired or revoked."}"#
+                )
             }
             let number = issued.withLock { count in
                 count += 1
@@ -107,12 +110,15 @@ struct OAuthSessionTests {
             }
             let refresh = text
                 .contains("grant_type=authorization_code") || rotate ? #","refresh_token":"refresh-\#(number)""# : ""
-            return (200, #"{"access_token":"access-\#(number)","expires_in":3600,"token_type":"Bearer"\#(refresh)}"#)
+            return StubResponse(
+                status: 200,
+                body: #"{"access_token":"access-\#(number)","expires_in":3600,"token_type":"Bearer"\#(refresh)}"#
+            )
         }
     }
 
     @Test func authorizationURLCarriesPKCEAndState() throws {
-        let server = StubHTTP { _, _ in (500, "") }
+        let server = StubHTTP { _, _ in StubResponse(status: 500) }
         let pkce = PKCE(verifier: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")
         let url = try #require(configuration(server).authorizationURL(state: "s1", pkce: pkce))
         let items = Dictionary(

@@ -21,6 +21,36 @@
         }
       }
     },
+    "Dropbox doesn’t allow this name.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dropbox не дозволяє таке ім’я."
+          }
+        }
+      }
+    },
+    "Dropbox is busy. Try again in a few minutes.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dropbox перевантажений. Спробуйте за кілька хвилин."
+          }
+        }
+      }
+    },
+    "Dropbox stored different bytes than were sent. The upload was not kept.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dropbox зберіг не ті байти, що були надіслані. Завантаження не збережено."
+          }
+        }
+      }
+    },
     "Move": {
       "localizations": {
         "uk": {
@@ -147,6 +177,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Справжність сервера не підтверджено."
+          }
+        }
+      }
+    },
+    "Your Dropbox is full.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш Dropbox заповнений."
           }
         }
       }

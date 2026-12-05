@@ -15,9 +15,7 @@ final class RemoteServices {
     let prompts: AuthPromptCenter
     let edits: RemoteEditsModel
     /// This build's OAuth client ids (Config/Secrets.xcconfig); cloud kinds without one are hidden.
-    let cloud = CloudService.ClientIDs(infoDictionary: Bundle.main.infoDictionary)
-    /// Shows Google and Dropbox sign-in pages.
-    let oauthBrowser = WebAuthenticationBrowser()
+    let cloud: CloudService.ClientIDs
 
     /// `nil` if Application Support can't be used; the app then runs without servers.
     /// - Parameter local: the local disk, where copies of edited remote files are kept.
@@ -39,15 +37,25 @@ final class RemoteServices {
             let webDAV = WebDAVConnectionContext(secrets: secrets, prompter: prompts, certificates: certificates)
             let s3 = S3ConnectionContext(secrets: secrets, prompter: prompts)
             let smb = SMBConnectionContext(secrets: secrets, prompter: prompts)
+            // Cloud kinds need this build's OAuth client ids (Config/Secrets.xcconfig); without one
+            // the service is unavailable.
+            let cloud = CloudService.ClientIDs(infoDictionary: Bundle.main.infoDictionary)
+            let browser = WebAuthenticationBrowser()
+            let dropbox = cloud.configuration(for: .dropbox).map {
+                DropboxConnectionContext(oauth: $0, secrets: secrets, browser: browser)
+            }
             let store = try ConnectionStore(fileURL: ConnectionStore.defaultFileURL())
             edits = try RemoteEditsModel(local: local, cacheFolder: Self.editCacheFolder()) {
                 NSWorkspace.shared.open($0)
             }
             edits.trashLeftovers()
             self.prompts = prompts
+            self.cloud = cloud
             servers = ServersModel(
                 store: store, secrets: secrets,
-                connector: ProviderRegistry(sftp: sftp, ftp: ftp, s3: s3, webDAV: webDAV, smb: smb)
+                connector: ProviderRegistry(
+                    sftp: sftp, ftp: ftp, s3: s3, webDAV: webDAV, smb: smb, dropbox: dropbox
+                )
             )
         } catch {
             Logger.app.error("Servers are unavailable: \(error.localizedDescription, privacy: .public)")

@@ -33,7 +33,7 @@ Approvals needed besides the ADRs:
 | 4 ✅ | `WebDAVProvider`: PROPFIND parser (Apache, nginx, Nextcloud fixtures), `.dpart` + MOVE `Overwrite: F/T`, cert trust reusing the FTPS store, redirects | Providers | contract vs wsgidav (http + https); parser fixtures; 401 → password prompt |
 | 5 ✅ | `SMBProvider`: NetFS mount (`smb://user@host/share`), password from Keychain, mount under the system's default location, unmount on disconnect; everything else delegated to `LocalProvider` | Providers | unit tests with a fake mounter; manual check against a Mac's File Sharing (no SMB test server without root) |
 | 6 ✅ | OAuth core: `OAuthClient` (PKCE, `ASWebAuthenticationSession`, token refresh, 401 → refresh → retry once), token store in Keychain, `dualpane://oauth` handling | Connections + App | PKCE vectors (RFC 7636); refresh flow with a stub URLProtocol; expired refresh token → re-login prompt |
-| 7 | `DropboxProvider`: path-based API, `list_folder` + `continue`, upload sessions for > 150 MB, `content_hash`, rate-limit `Retry-After` | Providers | stub-server tests (URLProtocol) incl. 429; manual against a real account |
+| 7 ✅ | `DropboxProvider`: path-based API, `list_folder` + `continue`, upload sessions for > 150 MB, `content_hash`, rate-limit `Retry-After` | Providers | stub-server tests (URLProtocol) incl. 429; manual against a real account |
 | 8 | `GoogleDriveProvider`: id-based, path → id cache, **duplicate names shown as `name (2)` with a warning badge** (quirk modelled, not hidden), Google Docs listed as exports (`.docx`/`.xlsx`/`.pdf`, read-only), shortcuts, trash = Drive trash | Providers | stub tests for duplicates, exports, paging; manual against a test account |
 | 9 | UI: per-kind editor fields (endpoint/region/bucket, "Sign in with Google/Dropbox" button), capability-aware commands (e.g. no rename where not supported), cloud badges in the sidebar | UI + App | view-model tests; editor validation per kind |
 
@@ -75,6 +75,33 @@ Step 6 notes:
 - `WebAuthenticationBrowser` (UI) wraps `ASWebAuthenticationSession`.
 - Client ids: `Config/Base.xcconfig` pulls in `Config/Secrets.xcconfig` (gitignored) with `#include?`, and the ids reach Info.plist from there.
 - No URL-scheme registration is needed: the session catches the redirect itself.
+
+Step 7 notes:
+- `DropboxProvider` (Providers/Dropbox) runs on `OAuthSession` with the API v2 over URLSession.
+- Listing is `list_folder` followed by `list_folder/continue`, one batch per page.
+- Reads are ranged requests pinned to `rev:…`, so a file changed mid-read can't come back mixed.
+- Uploads:
+  - Up to one chunk (16 MiB) a file goes up with a single `files/upload`.
+  - Above that it goes through an upload session.
+  - Memory holds at most one chunk.
+  - Each call carries the `content_hash` of its bytes, and the whole file's hash is compared after commit.
+  - No `.dpart`, because Dropbox commits atomically.
+- Server-side copy is `copy_v2`. Overwriting goes through `.<name>.dpart`, then the old file is deleted, then the copy is renamed. A failed rename keeps the `.dpart`.
+- Move is atomic (`move_v2`).
+- Paths are case-insensitive, so a case-only rename is allowed.
+- Dropbox creates missing parents itself. The provider checks the parent first anyway.
+- 429/503 wait for `Retry-After` (at most 60 s, otherwise 1-2-4 s) and retry up to 5 times. Other errors are not retried, so a write is never done twice.
+- `Dropbox-API-Arg` is ASCII-escaped (`\uXXXX`).
+- Tests run against `FakeDropbox`, an in-memory Dropbox on `StubHTTP` (now public in ConnectionsTestSupport). They cover:
+  - the full contract suite;
+  - 429/503;
+  - token refresh;
+  - sessions;
+  - cancellation;
+  - errors mid-way;
+  - integrity checks.
+- The test against a real account is still pending: it needs an app key in `Config/Secrets.xcconfig`.
+- There is no Trash (deleted files can be restored on dropbox.com) and no watch.
 
 Then: tick M4 in ROADMAP and CLAUDE.md.
 
