@@ -22,9 +22,12 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-log.git", from: "1.17.0"),
     ],
     targets: [
+        // System libcurl for FTP/FTPS (ADR 0008).
+        .systemLibrary(name: "CCurl"),
         .target(
             name: "Providers",
             dependencies: [
+                "CCurl",
                 .product(name: "Core", package: "Core"),
                 .product(name: "VFS", package: "VFS"),
                 .product(name: "Connections", package: "Connections"),

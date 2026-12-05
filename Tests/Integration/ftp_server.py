@@ -22,10 +22,11 @@ def main() -> None:
     # Plain FTP stays allowed so one server covers both FTP and explicit FTPS.
     handler.tls_control_required = False
     handler.tls_data_required = False
-    handler.passive_ports = range(22100, 22150)
+    # Wide range: parallel tests open many data connections and ports linger in TIME_WAIT.
+    handler.passive_ports = range(22100, 23100)
     handler.permit_foreign_addresses = False
 
-    server = FTPServer(("127.0.0.1", int(port)), handler)
+    server = FTPServer(("127.0.0.1", int(port)), handler, backlog=512)
     server.serve_forever()
 
 

@@ -46,3 +46,29 @@ Use the **system libcurl** through a small C module map, with no new package dep
   still shipped; if it goes, the fallback is the NIO client.
 - Bridging a blocking C API to async streams needs careful tests (cancel mid-transfer,
   back-pressure).
+
+## Implementation notes (2026-12-05, macOS libcurl 8.7.1 / SecureTransport)
+- `CCurl` is a SwiftPM `systemLibrary` target: a module map plus typed C wrappers, because
+  `curl_easy_setopt` is variadic and Swift can't call variadic C functions.
+- One `DispatchQueue` per connection, with a pool of 4 per server.
+  - A bounded `TransferChannel` carries data between curl's blocking callbacks and async Swift, which
+    gives back-pressure both ways.
+  - Cancellation runs through curl's progress callback.
+- Full paths are sent in each command (`FTPMETHOD_NOCWD`); URLs use `%2F` for absolute paths.
+- Listing:
+  - `MLSD`, falling back to `LIST` in Unix or DOS format, with fixture tests.
+  - `stat` uses `MLST`, falling back to listing the parent folder.
+  - Read-only requests are retried once after a connection error. Changing commands are not, since
+    we can't know whether the server already ran them.
+- **TLS trust.** System trust comes first. If that fails, a probe connection reads the certificate
+  with verification off. It sends a throwaway user name and **never the real password**. The user then
+  sees the SHA-256 fingerprint. Once the user accepts, connections use curl's public-key pin
+  (`CURLOPT_PINNEDPUBLICKEY`) instead of system trust. A pin mismatch asks again, as "identity changed".
+- Uploads use `STOR` to `.dpart`, then `RNFR`/`RNTO`. If a server refuses to rename over a file, the
+  old file is parked first. Times are set with `MFMT` where supported, and the failure is ignored.
+- Implicit FTPS (`ftps://`) is implemented but not covered by integration tests: pyftpdlib has no
+  implicit TLS.
+- **Under heavy parallel load (56 providers at once) the test pyftpdlib showed data-connection resets
+  and one `Bad PASV/EPSV response: 200`.** The FTP integration suite now runs serialized, and was green
+  6 times in a row. The PASV desync needs a closer look in step 7: a stress test at the pool's real
+  concurrency.

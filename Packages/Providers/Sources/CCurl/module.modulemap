@@ -1,0 +1,6 @@
+// The macOS SDK's libcurl (ADR 0008). No package dependency: libcurl ships with the OS.
+module CCurl [system] {
+    header "shim.h"
+    link "curl"
+    export *
+}

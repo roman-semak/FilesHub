@@ -1,0 +1,137 @@
+import Core
+import Foundation
+import VFS
+
+/// Uploads with `STOR` to `.<name>.<random>.dpart` while the caller writes chunks, then renames
+/// it into place (CLAUDE.md: never leave a half-written destination).
+///
+/// Replacing: many servers rename over an existing file, some refuse. If the plain rename fails
+/// while the destination exists, the old file is parked under a temp name, the new one renamed
+/// in, and the parked one deleted; on failure the old file is put back.
+actor FTPFileWriter: FileWriter {
+    private let provider: FTPProvider
+    private let destination: VFSPath
+    private let tempPath: VFSPath
+    private let options: WriteOptions
+    private let channel: TransferChannel
+    private let upload: Task<Void, any Error>
+    private var isClosed = false
+
+    private init(
+        provider: FTPProvider, destination: VFSPath, tempPath: VFSPath, options: WriteOptions,
+        channel: TransferChannel, upload: Task<Void, any Error>
+    ) {
+        self.provider = provider
+        self.destination = destination
+        self.tempPath = tempPath
+        self.options = options
+        self.channel = channel
+        self.upload = upload
+    }
+
+    static func start(
+        provider: FTPProvider, pool: FTPConnectionPool, server: FTPServer, destination: VFSPath, options: WriteOptions
+    ) async throws -> FTPFileWriter {
+        guard let parent = destination.parent else { throw VFSError.alreadyExists(destination) }
+        let tempPath = try VFSPath(LocalFileWriter.temporaryPath(for: destination, in: parent))
+        let channel = TransferChannel()
+        // The upload runs for the writer's whole life, pulling chunks as `write` adds them.
+        let upload = Task {
+            do {
+                try await pool.with { try await $0.store(server, path: tempPath, from: channel) }
+            } catch let failure as FTPFailure {
+                let error = failure.vfsError(path: destination)
+                channel.finish(throwing: error)
+                throw error
+            } catch {
+                channel.finish(throwing: error)
+                throw error
+            }
+        }
+        return FTPFileWriter(
+            provider: provider, destination: destination, tempPath: tempPath, options: options,
+            channel: channel, upload: upload
+        )
+    }
+
+    deinit {
+        // Dropped without commit/abort: stop the upload and delete the temp file in the background.
+        guard !isClosed else { return }
+        channel.cancel()
+        upload.cancel()
+        let provider = provider, tempPath = tempPath, upload = upload
+        Task {
+            _ = await upload.result
+            try? await provider.deleteFile(tempPath, quietly: true)
+        }
+    }
+
+    func write(_ data: Data) async throws {
+        guard !isClosed else { throw VFSError.writerClosed }
+        do {
+            try await channel.put(data)
+        } catch {
+            if let uploadError = await upload.result.error {
+                throw FTPProvider.vfs(uploadError, destination)
+            }
+            throw FTPProvider.vfs(error, destination)
+        }
+    }
+
+    func commit() async throws {
+        guard !isClosed else { throw VFSError.writerClosed }
+        isClosed = true
+        channel.finish()
+        do {
+            try await upload.value
+            if let modified = options.modified {
+                await provider.setModified(modified, of: tempPath)
+            }
+            try await publish()
+        } catch {
+            try? await provider.deleteFile(tempPath, quietly: true)
+            throw FTPProvider.vfs(error, destination)
+        }
+    }
+
+    func abort() async {
+        guard !isClosed else { return }
+        isClosed = true
+        channel.cancel()
+        upload.cancel()
+        _ = await upload.result
+        try? await provider.deleteFile(tempPath, quietly: true)
+    }
+
+    private func publish() async throws {
+        let exists = await (try? provider.stat(destination)) != nil
+        if exists, !options.overwrite {
+            throw VFSError.alreadyExists(destination)
+        }
+        do {
+            try await provider.rename(tempPath, destination)
+            return
+        } catch {
+            guard exists, let parent = destination.parent else { throw error }
+            // The server won't rename over a file: park the old one first.
+            let parked = try VFSPath(LocalFileWriter.temporaryPath(for: destination, in: parent) + "-old")
+            try await provider.rename(destination, parked)
+            do {
+                try await provider.rename(tempPath, destination)
+            } catch {
+                try? await provider.rename(parked, destination)
+                throw error
+            }
+            try? await provider.deleteFile(parked, quietly: true)
+        }
+    }
+}
+
+private extension Result {
+    var error: Failure? {
+        if case let .failure(error) = self {
+            return error
+        }
+        return nil
+    }
+}
