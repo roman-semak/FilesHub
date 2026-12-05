@@ -5,7 +5,7 @@ One commit per step, tests in the same commit, push after `check` passes.
 
 | # | Step | Where | Key tests |
 |---|------|-------|-----------|
-| 1 | Test servers: `Tests/Integration/docker-compose.yml` (OpenSSH sftp, vsftpd with explicit and implicit TLS on a self-signed cert), scripts, `DUALPANE_INTEGRATION=1` gate | Tests/Integration | servers start and accept the test user |
+| 1 | Test servers without Docker: `Tests/Integration/servers.sh` runs the system `sshd` as the current user (key auth) and pyftpdlib in a local venv (FTP + explicit TLS, self-signed cert); `DUALPANE_INTEGRATION=1` gate | Tests/Integration | servers start and accept the test user |
 | 2 | `Connections` package: `ConnectionProfile`, `ConnectionStore` (JSON, atomic), `SecretStore` + Keychain + fake, `AuthPrompter` | Connections | round trip, no secret in JSON, Keychain add/read/delete (temp service) |
 | 3 | `SSHConfig` and `KnownHosts` parsers | Connections | patterns `*`/`?`/`!`, first match wins, `~` expansion, hashed hosts, `[host]:port` |
 | 4 | `SFTPProvider`: connect, auth (password, keys + passphrase), host-key check, list/stat/read/write/move/delete/mkdir, reconnect | Providers | VFS contract against sshd; wrong password; changed host key refused; cancel mid-upload leaves only `.dpart`-free state |
@@ -21,8 +21,9 @@ Then: tick M3 in ROADMAP.
 - **FTP servers**: listing formats, renames that can't overwrite, TLS session reuse. Mitigated by
   fixtures and the contract suite on vsftpd.
 - **libcurl TLS backend** (SecureTransport) is deprecated by Apple; fallback is a NIO client.
-- **Integration tests need Docker.** It isn't installed on this Mac. GitHub's macOS runners have
-  no Docker either, so CI runs unit tests and the contract suite against fakes; integration runs locally.
+- **Integration servers are local, not Docker** (decided 2026-12-05): the user-level `sshd` can't do
+  password auth (needs root/PAM), so password login is covered by unit tests with a fake transport;
+  pyftpdlib has no implicit TLS out of the box. Integration runs locally; CI runs unit tests only.
 - **Keychain prompts** in ad-hoc-signed dev builds.
 
 ## Not in M3

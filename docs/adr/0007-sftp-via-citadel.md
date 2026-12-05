@@ -1,6 +1,6 @@
 # 0007. SFTP through Citadel (swift-nio-ssh)
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 
 ## Context

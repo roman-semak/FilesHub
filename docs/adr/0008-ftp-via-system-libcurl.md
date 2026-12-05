@@ -1,6 +1,6 @@
 # 0008. FTP and FTPS through the system libcurl
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 
 ## Context

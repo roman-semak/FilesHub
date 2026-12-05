@@ -19,3 +19,6 @@ Package.resolved
 *.cer
 *.mobileprovision
 .env
+
+# Integration test tooling (local venv, generated keys live in $TMPDIR)
+Tests/Integration/.venv/

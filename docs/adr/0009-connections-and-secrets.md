@@ -1,6 +1,6 @@
 # 0009. Connections package: saved servers, Keychain secrets, interactive auth
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 
 ## Context
