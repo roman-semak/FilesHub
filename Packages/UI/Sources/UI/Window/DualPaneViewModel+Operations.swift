@@ -152,10 +152,27 @@ extension DualPaneViewModel {
     }
 
     private func paste(into pane: PaneViewModel, isMove: Bool) {
-        guard let content = FilePasteboard.read(from: pasteboard) else {
+        guard let content = FilePasteboard.read(from: pasteboard),
+              start(content, into: pane.path, of: pane, isMove: isMove)
+        else {
             NSSound.beep()
             return
         }
+    }
+
+    /// Files dropped on the pane at `side`, into `folder` (the pane's folder or a folder row).
+    func drop(_ content: FilePasteboard.Content, into folder: VFSPath, on side: Side, isMove: Bool) -> Bool {
+        activate(side)
+        return start(content, into: folder, of: pane(side), isMove: isMove)
+    }
+
+    /// Copies or moves pasted or dropped items. Returns `false` if their provider isn't known here.
+    private func start(
+        _ content: FilePasteboard.Content,
+        into folder: VFSPath,
+        of pane: PaneViewModel,
+        isMove: Bool
+    ) -> Bool {
         let source: (any FileSystemProvider)?
         let paths: [VFSPath]
         switch content {
@@ -167,12 +184,10 @@ extension DualPaneViewModel {
             source = fileURLProvider
             paths = items
         }
-        guard let source else {
-            NSSound.beep()
-            return
-        }
-        let transfer = Transfer(from: source, items: paths, to: pane.provider, folder: pane.path)
+        guard let source else { return false }
+        let transfer = Transfer(from: source, items: paths, to: pane.provider, folder: folder)
         let request: OperationRequest = isMove ? .move(transfer) : .copy(transfer)
         Task { await history.run(request) }
+        return true
     }
 }

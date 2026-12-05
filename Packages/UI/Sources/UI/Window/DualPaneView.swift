@@ -52,7 +52,10 @@ public struct DualPaneView: View {
                 isActive: model.activeSide == side,
                 title: title,
                 onCommand: { model.perform($0, from: side) },
-                onActivate: { model.activate(side) }
+                onActivate: { model.activate(side) },
+                onDrop: { content, folder, decision in
+                    model.drop(content, into: folder, on: side, isMove: decision == .move)
+                }
             )
             // A fresh table per tab: each tab has its own snapshot versions and selection requests.
             .id(ObjectIdentifier(tabs.selected))

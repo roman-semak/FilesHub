@@ -11,6 +11,10 @@ struct PaneTableActions {
     var onFocus: @MainActor () -> Void = {}
     var previewURL: @MainActor (FileItem) -> URL? = { _ in nil }
     var onToggleExpanded: @MainActor (VFSPath) -> Void = { _ in }
+    /// The pane's provider, to tag dragged items.
+    var providerID = ProviderID("none")
+    /// Items were dropped into a folder. Returns whether an operation was started.
+    var onDrop: @MainActor (FilePasteboard.Content, VFSPath, DropDecision) -> Bool = { _, _, _ in false }
 }
 
 /// A file pane's table: an AppKit `NSTableView` embedded in SwiftUI.
@@ -65,7 +69,7 @@ struct PaneTableView: NSViewRepresentable {
         weak var tableView: PaneNSTableView?
         var actions = PaneTableActions()
         private var lastQuickLookRequest = 0
-        private var root = VFSPath.root
+        private(set) var root = VFSPath.root
         private var expandedPaths: Set<VFSPath> = []
         private var sortOrder: FileSortOrder?
         private var lastSelectionRequest = 0
@@ -104,6 +108,10 @@ struct PaneTableView: NSViewRepresentable {
             tableView.onCommand = { [weak self] in self?.actions.onCommand($0) }
             tableView.onFocus = { [weak self] in self?.actions.onFocus() }
             tableView.previewController = self
+            tableView.registerForDraggedTypes([.fileURL, FilePasteboard.itemType])
+            // Inside the app: copy or move. To other apps (Finder) as well, so they can move files.
+            tableView.setDraggingSourceOperationMask([.copy, .move, .generic], forLocal: true)
+            tableView.setDraggingSourceOperationMask([.copy, .move, .generic], forLocal: false)
         }
 
         func update(from view: PaneTableView) {

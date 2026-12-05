@@ -1,4 +1,5 @@
 import AppKit
+import Core
 import SwiftUI
 
 /// One pane: current path, the file table, a status bar and an error overlay.
@@ -8,6 +9,7 @@ struct PaneView: View {
     let title: String
     let onCommand: @MainActor (PaneCommand) -> Void
     let onActivate: @MainActor () -> Void
+    var onDrop: @MainActor (FilePasteboard.Content, VFSPath, DropDecision) -> Bool = { _, _, _ in false }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -32,7 +34,9 @@ struct PaneView: View {
                         onCommand: onCommand,
                         onFocus: onActivate,
                         previewURL: { model.previewURL?($0) },
-                        onToggleExpanded: { model.toggleExpanded($0) }
+                        onToggleExpanded: { model.toggleExpanded($0) },
+                        providerID: model.provider.id,
+                        onDrop: onDrop
                     )
                 )
                 if let error = model.error {
