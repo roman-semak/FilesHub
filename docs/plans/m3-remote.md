@@ -1,0 +1,29 @@
+# M3 plan: remote I (SFTP, FTP/FTPS, connections, remote editing)
+
+Design: ADR 0007 (SFTP/Citadel), 0008 (FTP via system libcurl), 0009 (Connections package).
+One commit per step, tests in the same commit, push after `check` passes.
+
+| # | Step | Where | Key tests |
+|---|------|-------|-----------|
+| 1 | Test servers: `Tests/Integration/docker-compose.yml` (OpenSSH sftp, vsftpd with explicit and implicit TLS on a self-signed cert), scripts, `DUALPANE_INTEGRATION=1` gate | Tests/Integration | servers start and accept the test user |
+| 2 | `Connections` package: `ConnectionProfile`, `ConnectionStore` (JSON, atomic), `SecretStore` + Keychain + fake, `AuthPrompter` | Connections | round trip, no secret in JSON, Keychain add/read/delete (temp service) |
+| 3 | `SSHConfig` and `KnownHosts` parsers | Connections | patterns `*`/`?`/`!`, first match wins, `~` expansion, hashed hosts, `[host]:port` |
+| 4 | `SFTPProvider`: connect, auth (password, keys + passphrase), host-key check, list/stat/read/write/move/delete/mkdir, reconnect | Providers | VFS contract against sshd; wrong password; changed host key refused; cancel mid-upload leaves only `.dpart`-free state |
+| 5 | `FTPProvider` on libcurl: connection pool, FEAT/MLSD/LIST, passive, FTPS explicit/implicit, cert trust, replace without atomic rename | Providers | listing parsers on fixtures (vsftpd, ProFTPD, Pure-FTPd, IIS, FileZilla); VFS contract against vsftpd plain + TLS; back-pressure and cancel |
+| 6 | Connect UI: "Connect to Server…" (⇧⌘K), profile editor with "Test connection", sidebar "Servers", open in active pane (the tab gets a pane on the new provider), path bar `sftp://user@host`, password / passphrase / host key / certificate sheets, "Save in Keychain" | UI + App | view-model tests with a scripted prompter; provider ids never contain secrets |
+| 7 | Remote operations polish: per-server concurrency, network errors → retry dialog, reconnect after a dropped connection, refresh panes without watch | Providers + UI | kill the connection mid-copy → retry succeeds |
+| 8 | Edit remote file locally (F4 on a remote file): download to a temp folder, open in the default app, watch, upload on save; if the remote changed meanwhile → conflict dialog; sessions list with "Stop" | Features + UI | save → upload; remote changed → asked; stop cleans the temp copy |
+
+Then: tick M3 in ROADMAP.
+
+## Risks
+- **Citadel**: SFTP edge cases and throughput (pipelined reads may be needed); no ssh-agent.
+- **FTP servers**: listing formats, renames that can't overwrite, TLS session reuse. Mitigated by
+  fixtures and the contract suite on vsftpd.
+- **libcurl TLS backend** (SecureTransport) is deprecated by Apple; fallback is a NIO client.
+- **Integration tests need Docker.** It isn't installed on this Mac. GitHub's macOS runners have
+  no Docker either, so CI runs unit tests and the contract suite against fakes; integration runs locally.
+- **Keychain prompts** in ad-hoc-signed dev builds.
+
+## Not in M3
+ssh-agent, ProxyJump, SCP, SMB/WebDAV/S3/cloud (M4), mounting as a disk (M7).
