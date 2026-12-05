@@ -45,7 +45,7 @@ struct SidebarView: View {
                     onServer(.connect(profile))
                 } label: {
                     HStack {
-                        Label(profile.name, systemImage: "server.rack")
+                        Label(profile.name, systemImage: profile.kind.systemImage)
                         Spacer()
                         if servers.connecting.contains(profile.id) {
                             ProgressView().controlSize(.mini)
@@ -55,6 +55,8 @@ struct SidebarView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                // The icon tells the service apart; VoiceOver hears it as text instead.
+                .accessibilityLabel(Self.accessibilityLabel(profile, configured: servers.isConfigured(profile.kind)))
                 .fontWeight(profile.id == activeServer ? .semibold : .regular)
                 .help(profile.displayAddress)
                 .contextMenu {
@@ -71,6 +73,13 @@ struct SidebarView: View {
             }
             .buttonStyle(.plain)
         }
+    }
+
+    /// "Name, Dropbox", plus a note when this build can't connect to the service.
+    static func accessibilityLabel(_ profile: ConnectionProfile, configured: Bool) -> String {
+        let label = "\(profile.name), \(profile.kind.displayName)"
+        guard !configured else { return label }
+        return label + ", " + String(localized: "not available in this version", bundle: .module)
     }
 
     @ViewBuilder

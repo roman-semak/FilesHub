@@ -103,12 +103,62 @@
         }
       }
     },
+    "Access key ID": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ідентифікатор ключа доступу"
+          }
+        }
+      }
+    },
+    "Account": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обліковий запис"
+          }
+        }
+      }
+    },
     "Add Server…": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Додати сервер…"
+          }
+        }
+      }
+    },
+    "All buckets": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Усі бакети"
+          }
+        }
+      }
+    },
+    "Amazon S3": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazon S3"
+          }
+        }
+      }
+    },
+    "Amazon S3 or compatible": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazon S3 або сумісний"
           }
         }
       }
@@ -143,12 +193,32 @@
         }
       }
     },
+    "Ask when connecting": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитати під час підключення"
+          }
+        }
+      }
+    },
     "Back": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Назад"
+          }
+        }
+      }
+    },
+    "Bucket": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бакет"
           }
         }
       }
@@ -613,6 +683,16 @@
         }
       }
     },
+    "Endpoint": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адреса сервісу"
+          }
+        }
+      }
+    },
     "Existing:": {
       "localizations": {
         "uk": {
@@ -713,12 +793,32 @@
         }
       }
     },
+    "Guest": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гість"
+          }
+        }
+      }
+    },
     "Hide Hidden Files": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Сховати приховані файли"
+          }
+        }
+      }
+    },
+    "If it stops midway, some items can be in both places.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо операція зупиниться посередині, деякі елементи можуть опинитися в обох місцях."
           }
         }
       }
@@ -843,6 +943,16 @@
         }
       }
     },
+    "Move %lld items?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемістити елементів (%lld)?"
+          }
+        }
+      }
+    },
     "Move Item Here": {
       "localizations": {
         "uk": {
@@ -899,6 +1009,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перемістити «%@» до:"
+          }
+        }
+      }
+    },
+    "Move “%@”?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемістити «%@»?"
           }
         }
       }
@@ -1113,6 +1233,26 @@
         }
       }
     },
+    "Path": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шлях"
+          }
+        }
+      }
+    },
+    "Path-style addresses (MinIO and most self-hosted servers)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адреси у стилі шляху (MinIO і більшість власних серверів)"
+          }
+        }
+      }
+    },
     "Pause": {
       "localizations": {
         "uk": {
@@ -1139,6 +1279,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Звичайний FTP передає пароль і файли без шифрування."
+          }
+        }
+      }
+    },
+    "Plain HTTP sends your files unencrypted.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звичайний HTTP передає ваші файли без шифрування."
           }
         }
       }
@@ -1229,6 +1379,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Повторити: %@"
+          }
+        }
+      }
+    },
+    "Region": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Регіон"
           }
         }
       }
@@ -1353,6 +1513,16 @@
         }
       }
     },
+    "SMB (Windows/Mac file sharing)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMB (спільний доступ Windows/Mac)"
+          }
+        }
+      }
+    },
     "SSH config and default keys": {
       "localizations": {
         "uk": {
@@ -1373,12 +1543,32 @@
         }
       }
     },
+    "Saved in the Keychain": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збережено у Зв’язці ключів"
+          }
+        }
+      }
+    },
     "Saves are uploaded automatically": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Збереження закачуються автоматично"
+          }
+        }
+      }
+    },
+    "Secret access key": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Секретний ключ доступу"
           }
         }
       }
@@ -1413,6 +1603,16 @@
         }
       }
     },
+    "Share": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спільна папка"
+          }
+        }
+      }
+    },
     "Show Hidden Files": {
       "localizations": {
         "uk": {
@@ -1439,6 +1639,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Попередня вкладка"
+          }
+        }
+      }
+    },
+    "Sign In": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увійти"
+          }
+        }
+      }
+    },
+    "Sign Out": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вийти"
+          }
+        }
+      }
+    },
+    "Sign in with Dropbox": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увійти через Dropbox"
+          }
+        }
+      }
+    },
+    "Sign in with Google": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увійти через Google"
+          }
+        }
+      }
+    },
+    "Signed in": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вхід виконано"
+          }
+        }
+      }
+    },
+    "Signed in as %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вхід виконано як %@"
           }
         }
       }
@@ -1603,6 +1863,16 @@
         }
       }
     },
+    "The port must be a number.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Порт має бути числом."
+          }
+        }
+      }
+    },
     "The saved password is removed from the Keychain too.": {
       "localizations": {
         "uk": {
@@ -1639,6 +1909,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Тут немає Кошика. Елементи буде видалено одразу. Цю дію не можна скасувати."
+          }
+        }
+      }
+    },
+    "This server can’t move files directly: they are copied, then deleted.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей сервер не вміє переміщувати файли напряму: їх буде скопійовано, а потім видалено."
+          }
+        }
+      }
+    },
+    "This version of DualPane isn’t set up for %@.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця версія DualPane не налаштована для %@."
           }
         }
       }
@@ -1763,6 +2053,16 @@
         }
       }
     },
+    "Waiting for the browser…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очікування браузера…"
+          }
+        }
+      }
+    },
     "Waiting…": {
       "localizations": {
         "uk": {
@@ -1773,12 +2073,42 @@
         }
       }
     },
+    "WebDAV (HTTPS)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WebDAV (HTTPS)"
+          }
+        }
+      }
+    },
+    "You can still edit or delete this server.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей сервер усе ще можна змінити або видалити."
+          }
+        }
+      }
+    },
     "macOS doesn’t trust the server’s certificate (%@). Connect only if you know the server uses its own certificate.": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "macOS не довіряє сертифікату сервера (%@). Підключайтеся, лише якщо знаєте, що сервер використовує власний сертифікат."
+          }
+        }
+      }
+    },
+    "not available in this version": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "недоступно в цій версії"
           }
         }
       }

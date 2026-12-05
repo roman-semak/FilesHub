@@ -7,6 +7,15 @@ import VFS
 extension DualPaneViewModel {
     /// Runs a file command from the pane at `side`. Returns `false` if it isn't a file command.
     func performFileCommand(_ command: PaneCommand, from side: Side) -> Bool {
+        guard canPerform(command, from: side) else {
+            // The menu item is disabled too; the keyboard gets the usual "can't do that" sound.
+            NSSound.beep()
+            return true
+        }
+        return runFileCommand(command, from: side)
+    }
+
+    private func runFileCommand(_ command: PaneCommand, from side: Side) -> Bool {
         let pane = pane(side)
         switch command {
         case .copyToOtherPane, .moveToOtherPane:
@@ -186,8 +195,19 @@ extension DualPaneViewModel {
         }
         guard let source else { return false }
         let transfer = Transfer(from: source, items: paths, to: pane.provider, folder: folder)
+        if isMove, MoveSafety.isCopyThenDelete(from: source, to: pane.provider) {
+            // Paste and drop have no dialog of their own, so this one asks before the move starts.
+            prompt = .moveWarning(MoveWarningDraft(transfer: transfer))
+            return true
+        }
         let request: OperationRequest = isMove ? .move(transfer) : .copy(transfer)
         Task { await history.run(request) }
         return true
+    }
+
+    /// Starts a move the user confirmed after being told it is a copy and a delete.
+    public func confirmMoveWarning(_ draft: MoveWarningDraft) async {
+        prompt = nil
+        await history.run(.move(draft.transfer))
     }
 }

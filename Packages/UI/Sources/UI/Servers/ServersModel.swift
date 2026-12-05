@@ -18,15 +18,24 @@ public final class ServersModel {
     public private(set) var loadError: String?
 
     @ObservationIgnored private let store: ConnectionStore
-    @ObservationIgnored private let secrets: any SecretStore
+    @ObservationIgnored let secrets: any SecretStore
     @ObservationIgnored let connector: any ServerConnector
-    private static let logger = Logger(subsystem: "app.dualpane", category: "servers")
+    /// Sign-in for cloud kinds; `nil` hides them (e.g. in tests or a build without client ids).
+    @ObservationIgnored let cloud: (any CloudAccounts)?
+    static let logger = Logger(subsystem: "app.dualpane", category: "servers")
 
     /// Creates the model. Call ``load()`` to read the saved servers.
-    public init(store: ConnectionStore, secrets: any SecretStore, connector: any ServerConnector) {
+    /// - Parameter cloud: signs in to Google Drive and Dropbox; without it those kinds are hidden.
+    public init(
+        store: ConnectionStore,
+        secrets: any SecretStore,
+        connector: any ServerConnector,
+        cloud: (any CloudAccounts)? = nil
+    ) {
         self.store = store
         self.secrets = secrets
         self.connector = connector
+        self.cloud = cloud
     }
 
     /// Reads the saved servers.

@@ -28,10 +28,10 @@ public struct DualPaneCommands: Commands {
             Divider()
             Button(String(localized: "New Folder", bundle: .module)) { perform(.newFolder) }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
-                .disabled(!isIdle)
+                .disabled(!isIdle || !supports(.newFolder))
             Button(String(localized: "New File", bundle: .module)) { perform(.newFile) }
                 .keyboardShortcut("n", modifiers: [.command, .option])
-                .disabled(!isIdle)
+                .disabled(!isIdle || !supports(.newFile))
             // ⇧⌘K (⌘K is kept for the command palette, M6).
             Button(String(localized: "Connect to Server…", bundle: .module)) { model?.showConnectToServer() }
                 .keyboardShortcut("k", modifiers: [.command, .shift])
@@ -42,20 +42,20 @@ public struct DualPaneCommands: Commands {
                 .disabled(!isIdle || model?.activePane.cursorItem.map { $0.kind == .directory } ?? true)
             Button(String(localized: "Copy to Other Pane", bundle: .module)) { perform(.copyToOtherPane) }
                 .keyboardShortcut(Self.functionKey(NSF5FunctionKey), modifiers: [])
-                .disabled(!hasTargets)
+                .disabled(!hasTargets || !supports(.copyToOtherPane))
             Button(String(localized: "Move to Other Pane", bundle: .module)) { perform(.moveToOtherPane) }
                 .keyboardShortcut(Self.functionKey(NSF6FunctionKey), modifiers: [])
-                .disabled(!hasTargets)
+                .disabled(!hasTargets || !supports(.moveToOtherPane))
             Button(String(localized: "Rename…", bundle: .module)) { perform(.rename) }
                 .keyboardShortcut(Self.functionKey(NSF6FunctionKey), modifiers: .shift)
-                .disabled(!isIdle || model?.activePane.cursor == nil)
+                .disabled(!isIdle || model?.activePane.cursor == nil || !supports(.rename))
             Divider()
             Button(String(localized: "Move to Trash", bundle: .module)) { perform(.trash) }
                 .keyboardShortcut(.delete)
-                .disabled(!hasTargets)
+                .disabled(!hasTargets || !supports(.trash))
             Button(String(localized: "Delete Immediately…", bundle: .module)) { perform(.deletePermanently) }
                 .keyboardShortcut(.delete, modifiers: [.command, .option])
-                .disabled(!hasTargets)
+                .disabled(!hasTargets || !supports(.deletePermanently))
         }
         CommandGroup(replacing: .undoRedo) {
             Button(undoTitle) { undoOrRedo(isUndo: true) }
@@ -70,7 +70,7 @@ public struct DualPaneCommands: Commands {
         CommandGroup(after: .pasteboard) {
             Button(String(localized: "Move Item Here", bundle: .module)) { perform(.moveHere) }
                 .keyboardShortcut("v", modifiers: [.command, .option])
-                .disabled(!isIdle)
+                .disabled(!isIdle || !supports(.moveHere))
         }
         CommandGroup(after: .sidebar) {
             Button(hiddenFilesTitle) { perform(.toggleHidden) }
@@ -137,6 +137,11 @@ public struct DualPaneCommands: Commands {
     /// The window is showing panes, not a dialog (whose text field owns the keyboard).
     private var isIdle: Bool {
         model.map { $0.prompt == nil && $0.operations.questions.isEmpty } ?? false
+    }
+
+    /// The active pane's file systems can do `command` (e.g. no rename where the provider has none).
+    private func supports(_ command: PaneCommand) -> Bool {
+        model.map { $0.canPerform(command, from: $0.activeSide) } ?? false
     }
 
     private var hasTargets: Bool {

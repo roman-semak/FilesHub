@@ -1,143 +1,90 @@
-import AppKit
 import Connections
 import SwiftUI
 
 /// Form for a saved server. Holds a draft; nothing is saved until "Save".
+/// The rules (which fields a protocol has, validation, sign-in) live in ``ServerEditorModel``.
 struct ServerEditorView: View {
-    let servers: ServersModel
-    let isNew: Bool
     let onDone: () -> Void
-    @State private var draft: ConnectionProfile
-    @State private var portText: String
-    @State private var testState: TestState = .idle
-    @State private var saveError: String?
-
-    private enum TestState: Equatable {
-        case idle, running, succeeded
-        case failed(String)
-    }
+    @State private var model: ServerEditorModel
 
     init(servers: ServersModel, profile: ConnectionProfile, isNew: Bool, onDone: @escaping () -> Void) {
-        self.servers = servers
-        self.isNew = isNew
         self.onDone = onDone
-        _draft = State(initialValue: profile)
-        _portText = State(initialValue: profile.port.map(String.init) ?? "")
+        _model = State(initialValue: ServerEditorModel(servers: servers, profile: profile, isNew: isNew))
     }
 
     var body: some View {
+        // `@Bindable` turns the @Observable model into `$model.x` bindings for the text fields.
+        @Bindable var model = model
         VStack(alignment: .leading, spacing: 14) {
-            Text(isNew ? String(localized: "New Server", bundle: .module) : String(
-                localized: "Edit Server",
-                bundle: .module
-            ))
-            .font(.headline)
+            Text(model.isNew
+                ? String(localized: "New Server", bundle: .module)
+                : String(localized: "Edit Server", bundle: .module))
+                .font(.headline)
             Form {
-                TextField(String(localized: "Name", bundle: .module), text: $draft.name)
-                Picker(String(localized: "Protocol", bundle: .module), selection: $draft.kind) {
-                    Text(verbatim: "SFTP").tag(ConnectionKind.sftp)
-                    Text(verbatim: "FTP").tag(ConnectionKind.ftp)
-                    Text(String(localized: "FTPS (explicit TLS)", bundle: .module)).tag(ConnectionKind.ftps)
-                    Text(String(localized: "FTPS (implicit TLS)", bundle: .module)).tag(ConnectionKind.ftpsImplicit)
+                TextField(
+                    String(localized: "Name", bundle: .module), text: $model.draft.name,
+                    prompt: Text(model.draft.kind.serviceName)
+                )
+                Picker(String(localized: "Protocol", bundle: .module), selection: kindBinding) {
+                    ForEach(model.kinds, id: \.self) { kind in
+                        Text(kind.displayName).tag(kind)
+                    }
                 }
-                TextField(
-                    String(localized: "Server", bundle: .module),
-                    text: $draft.host,
-                    prompt: Text(verbatim: "example.com")
-                )
-                TextField(
-                    String(localized: "Port", bundle: .module), text: $portText,
-                    prompt: Text(verbatim: String(draft.kind.defaultPort))
-                )
-                TextField(String(localized: "User", bundle: .module), text: userBinding, prompt: Text(userPrompt))
-                if draft.kind == .sftp {
-                    authPicker
-                }
-                TextField(
-                    String(localized: "Start folder", bundle: .module), text: startPathBinding,
-                    prompt: Text(String(localized: "Server default", bundle: .module))
-                )
+                ServerEditorFields(model: model)
             }
-            if draft.kind == .ftp {
-                Label(
-                    String(localized: "Plain FTP sends your password and files unencrypted.", bundle: .module),
-                    systemImage: "exclamationmark.triangle"
-                )
+            notes
+            if !model.problems.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(model.problems, id: \.self) { Text($0) }
+                }
                 .font(.callout)
-                .foregroundStyle(.orange)
+                .foregroundStyle(.secondary)
             }
             testStatus
-            if let saveError {
+            if let saveError = model.saveError {
                 Text(saveError).foregroundStyle(.red).font(.callout)
             }
-            HStack {
-                Button(String(localized: "Test Connection", bundle: .module)) { test() }
-                    .disabled(!isValid || testState == .running)
-                Spacer()
-                Button(String(localized: "Cancel", bundle: .module), role: .cancel) { onDone() }
-                    .keyboardShortcut(.cancelAction)
-                Button(String(localized: "Save", bundle: .module)) { save() }
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(!isValid)
-            }
+            buttons
         }
         .padding(20)
-        .frame(width: 460)
+        .frame(width: 480)
+        // Re-read the Keychain whenever the protocol changes (secret kind, cloud sign-in).
+        .task(id: model.draft.kind) { await model.refreshSavedState() }
     }
 
-    // MARK: Fields
+    private var kindBinding: Binding<ConnectionKind> {
+        Binding { model.draft.kind } set: { model.setKind($0) }
+    }
 
     @ViewBuilder
-    private var authPicker: some View {
-        Picker(String(localized: "Log in with", bundle: .module), selection: authKind) {
-            Text(String(localized: "Password", bundle: .module)).tag(AuthMethod.Kind.password)
-            Text(String(localized: "Key file", bundle: .module)).tag(AuthMethod.Kind.privateKey)
-            Text(String(localized: "SSH config and default keys", bundle: .module)).tag(AuthMethod.Kind.sshConfig)
-        }
-        if case let .privateKey(path) = draft.auth {
-            HStack {
-                Text(path.isEmpty ? String(localized: "No key chosen", bundle: .module) : path)
-                    .lineLimit(1).truncationMode(.middle)
-                    .foregroundStyle(path.isEmpty ? .secondary : .primary)
-                Spacer()
-                Button(String(localized: "Choose…", bundle: .module)) { chooseKey() }
+    private var notes: some View {
+        switch model.draft.kind {
+        case .ftp:
+            warning(String(localized: "Plain FTP sends your password and files unencrypted.", bundle: .module))
+        case .webdav:
+            warning(String(localized: "Plain HTTP sends your files unencrypted.", bundle: .module))
+        case .googleDrive, .dropbox:
+            if model.isUnconfiguredCloud {
+                let service = model.draft.kind.serviceName
+                warning(
+                    String(localized: "This version of DualPane isn’t set up for \(service).", bundle: .module)
+                        + " " + String(localized: "You can still edit or delete this server.", bundle: .module)
+                )
             }
+        default:
+            EmptyView()
         }
     }
 
-    private var authKind: Binding<AuthMethod.Kind> {
-        Binding {
-            draft.auth.kind
-        } set: { kind in
-            switch kind {
-            case .password: draft.auth = .password
-            case .privateKey: if case .privateKey = draft.auth {} else {
-                    draft.auth = .privateKey(path: "")
-                }
-            case .sshConfig: draft.auth = .sshConfig
-            case .accessKey: draft.auth = .accessKey
-            case .oauth: draft.auth = .oauth
-            }
-        }
-    }
-
-    private var userBinding: Binding<String> {
-        Binding { draft.user ?? "" } set: { draft.user = $0.isEmpty ? nil : $0 }
-    }
-
-    private var startPathBinding: Binding<String> {
-        Binding { draft.startPath ?? "" } set: { draft.startPath = $0.isEmpty ? nil : $0 }
-    }
-
-    private var userPrompt: String {
-        draft.kind == .sftp
-            ? String(localized: "From SSH config or your Mac user name", bundle: .module)
-            : String(localized: "Anonymous", bundle: .module)
+    private func warning(_ text: String) -> some View {
+        Label(text, systemImage: "exclamationmark.triangle")
+            .font(.callout)
+            .foregroundStyle(.orange)
     }
 
     @ViewBuilder
     private var testStatus: some View {
-        switch testState {
+        switch model.testState {
         case .idle:
             EmptyView()
         case .running:
@@ -150,65 +97,29 @@ struct ServerEditorView: View {
         }
     }
 
-    // MARK: Actions
-
-    private var profile: ConnectionProfile {
-        var profile = draft
-        profile.name = profile.name.trimmingCharacters(in: .whitespaces)
-        profile.host = profile.host.trimmingCharacters(in: .whitespaces)
-        if profile.name.isEmpty {
-            profile.name = profile.host
-        }
-        profile.port = Int(portText)
-        if !profile.kind.supportedAuth.contains(profile.auth.kind) {
-            profile.auth = profile.kind.defaultAuth
-        }
-        return profile
-    }
-
-    private var isValid: Bool {
-        // A port that isn't a number would silently become "default"; refuse it instead.
-        let portOK = portText.isEmpty || Int(portText) != nil
-        return portOK && profile.issues.isEmpty
-    }
-
-    private func test() {
-        testState = .running
-        let profile = profile
-        Task {
-            do {
-                try await servers.test(profile)
-                testState = .succeeded
-            } catch {
-                let localized = error as? LocalizedError
-                let message = [localized?.errorDescription ?? error.localizedDescription, localized?.failureReason]
-                    .compactMap(\.self).joined(separator: " ")
-                testState = .failed(message)
+    private var buttons: some View {
+        HStack {
+            Button(String(localized: "Test Connection", bundle: .module)) {
+                Task { await model.test() }
             }
-        }
-    }
-
-    private func save() {
-        let profile = profile
-        Task {
-            do {
-                try await servers.save(profile)
-                onDone()
-            } catch {
-                saveError = error.localizedDescription
+            .disabled(!model.canTest)
+            Spacer()
+            Button(String(localized: "Cancel", bundle: .module), role: .cancel) {
+                Task {
+                    await model.cancel()
+                    onDone()
+                }
             }
-        }
-    }
-
-    private func chooseKey() {
-        let panel = NSOpenPanel()
-        panel.canChooseFiles = true
-        panel.canChooseDirectories = false
-        panel.showsHiddenFiles = true
-        panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser.appending(path: ".ssh")
-        panel.message = String(localized: "Choose the private key (not the .pub file).", bundle: .module)
-        if panel.runModal() == .OK, let url = panel.url {
-            draft.auth = .privateKey(path: url.path)
+            .keyboardShortcut(.cancelAction)
+            Button(String(localized: "Save", bundle: .module)) {
+                Task {
+                    if await model.save() {
+                        onDone()
+                    }
+                }
+            }
+            .keyboardShortcut(.defaultAction)
+            .disabled(!model.canSave)
         }
     }
 }
