@@ -783,6 +783,26 @@
         }
       }
     },
+    "Redo": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторити"
+          }
+        }
+      }
+    },
+    "Redo %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторити: %@"
+          }
+        }
+      }
+    },
     "Reload": {
       "localizations": {
         "uk": {
@@ -979,6 +999,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Спробувати знову"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скасувати дію"
+          }
+        }
+      }
+    },
+    "Undo %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скасувати: %@"
           }
         }
       }

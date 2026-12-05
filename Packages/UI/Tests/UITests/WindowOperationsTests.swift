@@ -180,6 +180,35 @@ struct WindowOperationsTests {
         #expect(try await memory.readAll(VFSPath("/left/a.txt")) == Data("a".utf8), "skipped: the source stays")
     }
 
+    @Test func undoAndRedoAMoveAndANewFolder() async throws {
+        let window = try await makeWindow()
+        try select(["a.txt"], in: window.left)
+        window.perform(.moveToOtherPane, from: .left)
+        guard case let .transfer(draft) = window.prompt else {
+            Issue.record("expected a transfer prompt")
+            return
+        }
+        await window.confirmTransfer(draft, destination: "/right")
+        #expect(window.history.undoTitle == "Move “a.txt” to “right”")
+        await window.history.undo()
+        #expect(try await memory.readAll(VFSPath("/left/a.txt")) == Data("a".utf8))
+        await #expect(throws: VFSError.self) { _ = try await memory.stat(VFSPath("/right/a.txt")) }
+        #expect(window.history.redoTitle != nil)
+        await window.history.redo()
+        #expect(try await memory.readAll(VFSPath("/right/a.txt")) == Data("a".utf8))
+
+        window.perform(.newFolder, from: .left)
+        guard case let .name(name) = window.prompt else {
+            Issue.record("expected a name prompt")
+            return
+        }
+        await window.confirmName(name, name: "Made")
+        #expect(window.history.redoTitle == nil, "a new operation clears redo")
+        await window.history.undo()
+        await #expect(throws: VFSError.self) { _ = try await memory.stat(VFSPath("/left/Made")) }
+        #expect(try await memory.stat(VFSPath("/.Trash/Made")).kind == .directory, "undo trashes, never deletes")
+    }
+
     @Test func fileURLsFromOtherAppsUseTheFileURLProvider() throws {
         let pasteboard = NSPasteboard(name: NSPasteboard.Name("DualPaneTests-\(UUID().uuidString)"))
         pasteboard.clearContents()

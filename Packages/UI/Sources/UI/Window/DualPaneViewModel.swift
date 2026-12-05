@@ -30,6 +30,8 @@ public final class DualPaneViewModel {
     public let sidebar: SidebarModel
     /// File operations started from this window.
     public let operations: OperationsCenter
+    /// Undo and redo of this window's file operations.
+    public let history: OperationHistory
     /// The dialog a file command is waiting on (F5 destination, a name, a delete confirmation).
     public internal(set) var prompt: OperationPrompt?
     /// The provider that owns file URLs pasted or dropped from other apps (the local disk).
@@ -49,6 +51,7 @@ public final class DualPaneViewModel {
         rightTabs = PaneTabs(right)
         self.sidebar = sidebar
         self.operations = operations
+        history = OperationHistory(center: operations)
         for pane in [left, right] {
             // `weak`: the sidebar is owned by this model; panes must not keep it alive.
             pane.onDidNavigate = { [weak sidebar] in sidebar?.noteVisit($0) }

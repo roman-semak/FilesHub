@@ -67,7 +67,7 @@ extension DualPaneViewModel {
             )
             let request: OperationRequest = draft.isMove ? .move(transfer) : .copy(transfer)
             prompt = nil
-            await operations.run(request, title: OperationTitle.make(for: request))
+            await history.run(request)
             return true
         } catch {
             draft.error = error.localizedDescription
@@ -111,10 +111,9 @@ extension DualPaneViewModel {
         case let .rename(item): .rename(Location(draft.provider, item.path), newName: trimmed)
         }
         let pane = activePane
-        let id = await operations.run(request, title: OperationTitle.make(for: request))
-        if case .completed = await operations.result(of: id).state {
-            pane.reveal(target)
-        }
+        await history.run(request)
+        // Reveal it once it is listed; harmless if the operation failed.
+        pane.reveal(target)
         return true
     }
 
@@ -129,14 +128,14 @@ extension DualPaneViewModel {
             return
         }
         let request = OperationRequest.trash(pane.provider, items.map(\.path))
-        Task { await operations.run(request, title: OperationTitle.make(for: request)) }
+        Task { await history.run(request) }
     }
 
     /// Deletes permanently after the user confirmed.
     public func confirmDeletion(_ draft: DeletionDraft) async {
         prompt = nil
         let request = OperationRequest.delete(draft.provider, draft.items.map(\.path))
-        await operations.run(request, title: OperationTitle.make(for: request))
+        await history.run(request)
     }
 
     /// Closes the dialog without doing anything.
@@ -174,6 +173,6 @@ extension DualPaneViewModel {
         }
         let transfer = Transfer(from: source, items: paths, to: pane.provider, folder: pane.path)
         let request: OperationRequest = isMove ? .move(transfer) : .copy(transfer)
-        Task { await operations.run(request, title: OperationTitle.make(for: request)) }
+        Task { await history.run(request) }
     }
 }

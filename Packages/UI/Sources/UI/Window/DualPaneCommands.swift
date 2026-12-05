@@ -50,6 +50,14 @@ public struct DualPaneCommands: Commands {
                 .keyboardShortcut(.delete, modifiers: [.command, .option])
                 .disabled(!hasTargets)
         }
+        CommandGroup(replacing: .undoRedo) {
+            Button(undoTitle) { undoOrRedo(isUndo: true) }
+                .keyboardShortcut("z")
+                .disabled(model != nil && isIdle && model?.history.undoTitle == nil)
+            Button(redoTitle) { undoOrRedo(isUndo: false) }
+                .keyboardShortcut("z", modifiers: [.command, .shift])
+                .disabled(model != nil && isIdle && model?.history.redoTitle == nil)
+        }
         // ⌘C / ⌘V stay the system's Copy / Paste: the table answers them (PaneNSTableView), and text
         // fields in dialogs keep working.
         CommandGroup(after: .pasteboard) {
@@ -89,6 +97,32 @@ public struct DualPaneCommands: Commands {
             ForEach(model?.sidebar.favorites ?? []) { item in
                 Button(item.title) { model?.open(item.path) }
                     .keyboardShortcut(item.shortcut)
+            }
+        }
+    }
+
+    private var undoTitle: String {
+        guard isIdle, let title = model?.history.undoTitle else { return String(localized: "Undo", bundle: .module) }
+        return String(localized: "Undo \(title)", bundle: .module)
+    }
+
+    private var redoTitle: String {
+        guard isIdle, let title = model?.history.redoTitle else { return String(localized: "Redo", bundle: .module) }
+        return String(localized: "Redo \(title)", bundle: .module)
+    }
+
+    /// File operations when the panes have the keyboard; otherwise the usual text undo of the
+    /// dialog's field, sent through the responder chain like the standard menu item would.
+    private func undoOrRedo(isUndo: Bool) {
+        guard let model, isIdle else {
+            NSApp.sendAction(Selector(isUndo ? "undo:" : "redo:"), to: nil, from: nil)
+            return
+        }
+        Task {
+            if isUndo {
+                await model.history.undo()
+            } else {
+                await model.history.redo()
             }
         }
     }
