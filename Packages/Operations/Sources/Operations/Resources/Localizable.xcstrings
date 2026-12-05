@@ -1,0 +1,18 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "“%@” can’t be copied or moved into itself." : {
+      "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» не можна скопіювати чи перемістити в саму себе." } } }
+    },
+    "“%@” is already in this folder." : {
+      "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» вже є в цій папці." } } }
+    },
+    "“%@” is not a valid name." : {
+      "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» — недопустима назва." } } }
+    },
+    "A new name can only be given to a single item." : {
+      "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Нову назву можна задати лише для одного елемента." } } }
+    }
+  },
+  "version" : "1.0"
+}
