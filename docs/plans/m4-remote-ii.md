@@ -32,7 +32,7 @@ Approvals needed besides the ADRs:
 | 3 ✅ | `S3Provider` (Soto): buckets as root folders (or one bucket), prefixes as folders, "folder" = `name/` marker on mkdir, list with delimiter + pagination, multipart upload (≥ 8 MB parts) with abort on cancel, server-side copy behind `.nativeCopy`, move = copy + delete (not atomic, said so in capabilities) | Providers | contract vs moto; empty-folder marker; 10k keys paginated; cancel aborts multipart (no orphan parts) |
 | 4 ✅ | `WebDAVProvider`: PROPFIND parser (Apache, nginx, Nextcloud fixtures), `.dpart` + MOVE `Overwrite: F/T`, cert trust reusing the FTPS store, redirects | Providers | contract vs wsgidav (http + https); parser fixtures; 401 → password prompt |
 | 5 ✅ | `SMBProvider`: NetFS mount (`smb://user@host/share`), password from Keychain, mount under the system's default location, unmount on disconnect; everything else delegated to `LocalProvider` | Providers | unit tests with a fake mounter; manual check against a Mac's File Sharing (no SMB test server without root) |
-| 6 | OAuth core: `OAuthClient` (PKCE, `ASWebAuthenticationSession`, token refresh, 401 → refresh → retry once), token store in Keychain, `dualpane://oauth` handling | Connections + App | PKCE vectors (RFC 7636); refresh flow with a stub URLProtocol; expired refresh token → re-login prompt |
+| 6 ✅ | OAuth core: `OAuthClient` (PKCE, `ASWebAuthenticationSession`, token refresh, 401 → refresh → retry once), token store in Keychain, `dualpane://oauth` handling | Connections + App | PKCE vectors (RFC 7636); refresh flow with a stub URLProtocol; expired refresh token → re-login prompt |
 | 7 | `DropboxProvider`: path-based API, `list_folder` + `continue`, upload sessions for > 150 MB, `content_hash`, rate-limit `Retry-After` | Providers | stub-server tests (URLProtocol) incl. 429; manual against a real account |
 | 8 | `GoogleDriveProvider`: id-based, path → id cache, **duplicate names shown as `name (2)` with a warning badge** (quirk modelled, not hidden), Google Docs listed as exports (`.docx`/`.xlsx`/`.pdf`, read-only), shortcuts, trash = Drive trash | Providers | stub tests for duplicates, exports, paging; manual against a test account |
 | 9 | UI: per-kind editor fields (endpoint/region/bucket, "Sign in with Google/Dropbox" button), capability-aware commands (e.g. no rename where not supported), cloud badges in the sidebar | UI + App | view-model tests; editor validation per kind |
@@ -64,6 +64,17 @@ Step 5 notes:
 - No `.trash` (the UI asks before a permanent delete) and no `.watch` (FSEvents doesn't report remote changes).
 - Errors carry share paths, not `/Volumes/...`.
 - **Not checked by hand yet:** a mount against a Mac with File Sharing turned on (needs Roman's machine settings).
+
+Step 6 notes:
+- `OAuthSession` (Connections) does the sign-in with PKCE and state checking.
+- Concurrent requests share a single refresh.
+- A 401 triggers one refresh and one retry.
+- `invalid_grant` means the user has to sign in again, through the browser if one is available.
+- Rotated refresh tokens are saved.
+- `CloudService` holds the Google and Dropbox endpoints.
+- `WebAuthenticationBrowser` (UI) wraps `ASWebAuthenticationSession`.
+- Client ids: `Config/Base.xcconfig` pulls in `Config/Secrets.xcconfig` (gitignored) with `#include?`, and the ids reach Info.plist from there.
+- No URL-scheme registration is needed: the session catches the redirect itself.
 
 Then: tick M4 in ROADMAP and CLAUDE.md.
 

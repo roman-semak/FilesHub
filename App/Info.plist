@@ -25,6 +25,10 @@
 	<string>0.1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>DualPaneDropboxAppKey</key>
+	<string>$(DUALPANE_DROPBOX_APP_KEY)</string>
+	<key>DualPaneGoogleClientID</key>
+	<string>$(DUALPANE_GOOGLE_CLIENT_ID)</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 	<key>LSMinimumSystemVersion</key>

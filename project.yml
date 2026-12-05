@@ -48,6 +48,12 @@ targets:
         CFBundleLocalizations: [en, uk]
         LSApplicationCategoryType: public.app-category.productivity
         LSMinimumSystemVersion: "14.0"
+        # Public OAuth client ids from Config/Secrets.xcconfig (git-ignored); empty hides the service.
+        DualPaneGoogleClientID: $(DUALPANE_GOOGLE_CLIENT_ID)
+        DualPaneDropboxAppKey: $(DUALPANE_DROPBOX_APP_KEY)
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
     entitlements:
       path: App/DualPane.entitlements
       # Intentionally empty: NO App Sandbox (a file manager needs Full Disk Access). See ADR 0002.

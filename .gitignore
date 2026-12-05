@@ -25,3 +25,6 @@ Tests/Integration/.venv/
 
 # LLVM coverage output from running instrumented binaries
 *.profraw
+
+# OAuth client ids (Config/Secrets.example.xcconfig shows the format)
+Config/Secrets.xcconfig

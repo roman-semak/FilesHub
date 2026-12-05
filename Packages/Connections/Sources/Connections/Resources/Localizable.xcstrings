@@ -81,6 +81,16 @@
         }
       }
     },
+    "Signing in was cancelled.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вхід скасовано."
+          }
+        }
+      }
+    },
     "The endpoint must be an http:// or https:// address without a password.": {
       "localizations": {
         "uk": {
@@ -97,6 +107,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Порт має бути від 1 до 65535."
+          }
+        }
+      }
+    },
+    "The service refused the sign-in.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервіс відхилив вхід."
+          }
+        }
+      }
+    },
+    "The service sent an unexpected answer.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервіс надіслав неочікувану відповідь."
+          }
+        }
+      }
+    },
+    "The sign-in answer didn’t match the request and was ignored.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповідь на вхід не відповідає запиту, тому її проігноровано."
           }
         }
       }
@@ -127,6 +167,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ця версія DualPane поки не вміє підключатися до такого сервера."
+          }
+        }
+      }
+    },
+    "This version of DualPane isn’t set up for this service.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця версія DualPane не налаштована для цього сервісу."
+          }
+        }
+      }
+    },
+    "You need to sign in again.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потрібно увійти знову."
           }
         }
       }

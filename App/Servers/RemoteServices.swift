@@ -14,6 +14,10 @@ final class RemoteServices {
     let servers: ServersModel
     let prompts: AuthPromptCenter
     let edits: RemoteEditsModel
+    /// This build's OAuth client ids (Config/Secrets.xcconfig); cloud kinds without one are hidden.
+    let cloud = CloudService.ClientIDs(infoDictionary: Bundle.main.infoDictionary)
+    /// Shows Google and Dropbox sign-in pages.
+    let oauthBrowser = WebAuthenticationBrowser()
 
     /// `nil` if Application Support can't be used; the app then runs without servers.
     /// - Parameter local: the local disk, where copies of edited remote files are kept.

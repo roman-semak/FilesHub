@@ -1,0 +1,9 @@
+// Build settings shared by every configuration of the app target.
+//
+// OAuth client ids for Google Drive and Dropbox (ADR 0013) come from Secrets.xcconfig, which is
+// git-ignored. Without it (CI, a fresh clone) the ids are empty and those connection kinds are hidden.
+// Copy Secrets.example.xcconfig to Secrets.xcconfig and fill it in to enable them.
+DUALPANE_GOOGLE_CLIENT_ID =
+DUALPANE_DROPBOX_APP_KEY =
+
+#include? "Secrets.xcconfig"
