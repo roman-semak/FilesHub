@@ -32,8 +32,7 @@ actor LocalFileWriter: FileWriter {
             }
         }
 
-        let tempName = ".\(Self.truncated(destination.name)).\(UUID().uuidString.prefix(8)).dpart"
-        tempPath = parent.string == "/" ? "/\(tempName)" : "\(parent.string)/\(tempName)"
+        tempPath = Self.temporaryPath(for: destination, in: parent)
         fd = open(tempPath, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0o644)
         guard fd >= 0 else {
             throw errno == ENOENT ? VFSError.notFound(parent) : VFSError.lastPOSIX(path: parent)
@@ -109,6 +108,12 @@ actor LocalFileWriter: FileWriter {
         let mtime = timespec(tv_sec: Int(seconds), tv_nsec: Int((date.timeIntervalSince1970 - seconds) * 1e9))
         var times = [timespec(tv_sec: 0, tv_nsec: Int(UTIME_OMIT)), mtime]
         guard futimens(fd, &times) == 0 else { throw VFSError.lastPOSIX(path: destination) }
+    }
+
+    /// `.<name>.<random>.dpart` next to the destination. Shared with `LocalProvider.copy`.
+    static func temporaryPath(for destination: VFSPath, in parent: VFSPath) -> String {
+        let tempName = ".\(truncated(destination.name)).\(UUID().uuidString.prefix(8)).dpart"
+        return parent.string == "/" ? "/\(tempName)" : "\(parent.string)/\(tempName)"
     }
 
     /// Keeps the temp name under NAME_MAX (255 bytes) even for very long destination names.

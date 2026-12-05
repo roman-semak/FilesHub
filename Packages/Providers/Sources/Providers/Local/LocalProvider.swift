@@ -13,7 +13,7 @@ import VFS
 /// actor. Slow network volumes may need a dedicated executor later (see ROADMAP risks).
 public struct LocalProvider: FileSystemProvider {
     public let id: ProviderID
-    public let capabilities: ProviderCapabilities = [.readWrite, .watch, .randomAccess]
+    public let capabilities: ProviderCapabilities = [.readWrite, .watch, .randomAccess, .trash, .nativeCopy]
 
     private let batchSize: Int
     private let chunkSize: Int
