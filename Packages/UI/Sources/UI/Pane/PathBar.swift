@@ -9,22 +9,12 @@ struct PathBar: View {
     let onNavigate: @MainActor (_ folder: VFSPath, _ selecting: VFSPath?) -> Void
 
     var body: some View {
-        let lineage = path.lineage
-        // Horizontal scrolling keeps deep paths usable; the default anchor shows the current folder.
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 2) {
-                ForEach(Array(lineage.enumerated()), id: \.offset) { index, folder in
-                    if index > 0 {
-                        Image(systemName: "chevron.compact.right")
-                            .foregroundStyle(.tertiary)
-                            .accessibilityHidden(true)
-                    }
-                    segment(folder, child: lineage.indices.contains(index + 1) ? lineage[index + 1] : nil)
-                }
-            }
-            .padding(.horizontal, 6)
+        // Fits → left-aligned row; too deep → horizontal scroll that starts at the current folder.
+        ViewThatFits(in: .horizontal) {
+            segments.frame(maxWidth: .infinity, alignment: .leading)
+            ScrollView(.horizontal, showsIndicators: false) { segments }
+                .defaultScrollAnchor(.trailing)
         }
-        .defaultScrollAnchor(.trailing)
         .font(.callout.weight(isActive ? .semibold : .regular))
         .foregroundStyle(isActive ? .primary : .secondary)
         .padding(.vertical, 3)
@@ -33,18 +23,40 @@ struct PathBar: View {
         .accessibilityLabel(String(localized: "Current folder: \(path.string)", bundle: .module))
     }
 
-    private func segment(_ folder: VFSPath, child: VFSPath?) -> some View {
+    private var segments: some View {
+        let lineage = path.lineage
+        return HStack(spacing: 2) {
+            ForEach(Array(lineage.enumerated()), id: \.offset) { index, folder in
+                if index > 0 {
+                    Image(systemName: "chevron.compact.right")
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                }
+                if lineage.indices.contains(index + 1) {
+                    segment(folder, child: lineage[index + 1])
+                } else {
+                    label(folder) // the current folder: nothing to navigate to
+                }
+            }
+        }
+        .padding(.horizontal, 6)
+        .fixedSize()
+    }
+
+    private func label(_ folder: VFSPath) -> some View {
+        Text(folder.isRoot ? "/" : folder.name)
+            .lineLimit(1)
+            .padding(.horizontal, 3)
+            .padding(.vertical, 1)
+    }
+
+    private func segment(_ folder: VFSPath, child: VFSPath) -> some View {
         Button {
             onNavigate(folder, child)
         } label: {
-            Text(folder.isRoot ? "/" : folder.name)
-                .lineLimit(1)
-                .padding(.horizontal, 3)
-                .padding(.vertical, 1)
-                .contentShape(Rectangle())
+            label(folder).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(child == nil)
         .help(folder.string)
         .accessibilityLabel(folder.isRoot ? String(localized: "Root folder", bundle: .module) : folder.name)
     }
