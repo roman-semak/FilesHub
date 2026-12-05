@@ -22,3 +22,6 @@ Package.resolved
 
 # Integration test tooling (local venv, generated keys live in $TMPDIR)
 Tests/Integration/.venv/
+
+# LLVM coverage output from running instrumented binaries
+*.profraw
