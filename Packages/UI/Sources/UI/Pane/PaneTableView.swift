@@ -39,6 +39,7 @@ struct PaneTableView: NSViewRepresentable {
         scrollView.documentView = tableView
         scrollView.hasVerticalScroller = true
         scrollView.autohidesScrollers = true
+        tableView.trackWidth(of: scrollView.contentView)
         return scrollView
     }
 
@@ -70,10 +71,14 @@ struct PaneTableView: NSViewRepresentable {
             tableView.usesAlternatingRowBackgroundColors = true
             tableView.allowsMultipleSelection = true
             tableView.allowsTypeSelect = true
+            // Spare width goes to the Name column only, so Size and Modified keep their widths (Finder behaviour).
+            tableView.columnAutoresizingStyle = .firstColumnOnlyAutoresizingStyle
             for column in PaneColumn.allCases {
                 let tableColumn = NSTableColumn(identifier: column.identifier)
                 tableColumn.title = column.title
                 tableColumn.width = column.initialWidth
+                tableColumn.minWidth = column.minWidth
+                tableColumn.resizingMask = column == .name ? [.autoresizingMask, .userResizingMask] : .userResizingMask
                 tableColumn.headerCell.alignment = column.alignment
                 tableColumn.sortDescriptorPrototype = NSSortDescriptor(key: column.sortKey.rawValue, ascending: true)
                 tableView.addTableColumn(tableColumn)

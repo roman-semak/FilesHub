@@ -34,6 +34,33 @@ final class PaneNSTableView: NSTableView {
         focusIfNeeded()
     }
 
+    /// Keeps the Name column sized so all columns fit the visible width (like Finder). AppKit's
+    /// column autoresizing doesn't reliably kick in for a table created in code inside SwiftUI,
+    /// so we listen for the clip view's frame changes and adjust the first column ourselves.
+    func trackWidth(of clipView: NSClipView) {
+        clipView.postsFrameChangedNotifications = true
+        widthObserver = NotificationCenter.default.addObserver(
+            forName: NSView.frameDidChangeNotification,
+            object: clipView,
+            queue: .main
+        ) { [weak self] _ in
+            // `queue: .main` guarantees the main thread, but the compiler can't see that through the closure.
+            MainActor.assumeIsolated { self?.fitNameColumn() }
+        }
+    }
+
+    /// Resizes the Name column so the last column ends at the clip view's right edge.
+    func fitNameColumn() {
+        guard let clipWidth = enclosingScrollView?.contentView.bounds.width, clipWidth > 0,
+              let nameColumn = tableColumns.first, numberOfColumns > 0
+        else { return }
+        let overflow = rect(ofColumn: numberOfColumns - 1).maxX - clipWidth
+        guard abs(overflow) >= 0.5 else { return }
+        nameColumn.width = max(nameColumn.minWidth, nameColumn.width - overflow)
+    }
+
+    private var widthObserver: (any NSObjectProtocol)?
+
     /// Takes keyboard focus if this is the active pane and it doesn't have focus yet.
     func focusIfNeeded() {
         guard wantsFocus, let window, window.firstResponder !== self else { return }

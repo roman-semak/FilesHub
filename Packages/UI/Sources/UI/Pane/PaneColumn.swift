@@ -30,7 +30,15 @@ enum PaneColumn: String, CaseIterable {
         switch self {
         case .name: 280
         case .size: 80
-        case .modified: 150
+        case .modified: 160
+        }
+    }
+
+    var minWidth: CGFloat {
+        switch self {
+        case .name: 120
+        case .size: 60
+        case .modified: 110
         }
     }
 
