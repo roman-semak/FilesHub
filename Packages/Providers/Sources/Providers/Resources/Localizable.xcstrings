@@ -81,6 +81,26 @@
         }
       }
     },
+    "The server didn’t answer.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не відповідає."
+          }
+        }
+      }
+    },
+    "The server has no such share.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На сервері немає такої спільної папки."
+          }
+        }
+      }
+    },
     "The server rejected the login.": {
       "localizations": {
         "uk": {

@@ -39,7 +39,9 @@ let package = Package(
                 .product(name: "Logging", package: "swift-log"),
                 .product(name: "SotoS3", package: "soto"),
             ],
-            resources: [.process("Resources")]
+            resources: [.process("Resources")],
+            // SMB shares are mounted by the system (ADR 0012).
+            linkerSettings: [.linkedFramework("NetFS")]
         ),
         .testTarget(
             name: "ProvidersTests",

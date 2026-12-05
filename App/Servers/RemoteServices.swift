@@ -34,6 +34,7 @@ final class RemoteServices {
             let ftp = FTPConnectionContext(secrets: secrets, prompter: prompts, certificates: certificates)
             let webDAV = WebDAVConnectionContext(secrets: secrets, prompter: prompts, certificates: certificates)
             let s3 = S3ConnectionContext(secrets: secrets, prompter: prompts)
+            let smb = SMBConnectionContext(secrets: secrets, prompter: prompts)
             let store = try ConnectionStore(fileURL: ConnectionStore.defaultFileURL())
             edits = try RemoteEditsModel(local: local, cacheFolder: Self.editCacheFolder()) {
                 NSWorkspace.shared.open($0)
@@ -41,12 +42,8 @@ final class RemoteServices {
             edits.trashLeftovers()
             self.prompts = prompts
             servers = ServersModel(
-                store: store, secrets: secrets, connector: ProviderRegistry(
-                    sftp: sftp,
-                    ftp: ftp,
-                    s3: s3,
-                    webDAV: webDAV
-                )
+                store: store, secrets: secrets,
+                connector: ProviderRegistry(sftp: sftp, ftp: ftp, s3: s3, webDAV: webDAV, smb: smb)
             )
         } catch {
             Logger.app.error("Servers are unavailable: \(error.localizedDescription, privacy: .public)")

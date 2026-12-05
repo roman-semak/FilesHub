@@ -31,7 +31,7 @@ Approvals needed besides the ADRs:
 | 2 ✅ | Connections: kinds `s3`, `webdav`, `webdavs`, `smb`, `gdrive`, `dropbox`; `AuthMethod.accessKey` (key id + secret in Keychain) and `.oauth`; profile fields `endpoint`, `region`, `bucket`, `pathStyle`; JSON store v2 with migration from v1 | Connections | v1 → v2 migration, no secret in JSON, per-kind validation |
 | 3 ✅ | `S3Provider` (Soto): buckets as root folders (or one bucket), prefixes as folders, "folder" = `name/` marker on mkdir, list with delimiter + pagination, multipart upload (≥ 8 MB parts) with abort on cancel, server-side copy behind `.nativeCopy`, move = copy + delete (not atomic, said so in capabilities) | Providers | contract vs moto; empty-folder marker; 10k keys paginated; cancel aborts multipart (no orphan parts) |
 | 4 ✅ | `WebDAVProvider`: PROPFIND parser (Apache, nginx, Nextcloud fixtures), `.dpart` + MOVE `Overwrite: F/T`, cert trust reusing the FTPS store, redirects | Providers | contract vs wsgidav (http + https); parser fixtures; 401 → password prompt |
-| 5 | `SMBProvider`: NetFS mount (`smb://user@host/share`), password from Keychain, mount under the system's default location, unmount on disconnect; everything else delegated to `LocalProvider` | Providers | unit tests with a fake mounter; manual check against a Mac's File Sharing (no SMB test server without root) |
+| 5 ✅ | `SMBProvider`: NetFS mount (`smb://user@host/share`), password from Keychain, mount under the system's default location, unmount on disconnect; everything else delegated to `LocalProvider` | Providers | unit tests with a fake mounter; manual check against a Mac's File Sharing (no SMB test server without root) |
 | 6 | OAuth core: `OAuthClient` (PKCE, `ASWebAuthenticationSession`, token refresh, 401 → refresh → retry once), token store in Keychain, `dualpane://oauth` handling | Connections + App | PKCE vectors (RFC 7636); refresh flow with a stub URLProtocol; expired refresh token → re-login prompt |
 | 7 | `DropboxProvider`: path-based API, `list_folder` + `continue`, upload sessions for > 150 MB, `content_hash`, rate-limit `Retry-After` | Providers | stub-server tests (URLProtocol) incl. 429; manual against a real account |
 | 8 | `GoogleDriveProvider`: id-based, path → id cache, **duplicate names shown as `name (2)` with a warning badge** (quirk modelled, not hidden), Google Docs listed as exports (`.docx`/`.xlsx`/`.pdf`, read-only), shortcuts, trash = Drive trash | Providers | stub tests for duplicates, exports, paging; manual against a test account |
@@ -57,6 +57,13 @@ Step 4 notes:
 - Copy and move happen on the server (`COPY`/`MOVE`), and the target is checked afterwards. wsgidav decodes `Destination` before splitting it, so `a?b` turns into `a`; that is now an error instead of a silent success.
 - Redirects keep their method, but only on the same host.
 - The test servers needed a larger cheroot queue (`request_queue_size` 256), because parallel TLS handshakes were being dropped.
+
+Step 5 notes:
+- `SMBMounter` protocol. The real one is `NetFSMounter`: no system UI, guest login when there is no user, and a share that is already mounted is reused and never unmounted.
+- A share that disappears (ejected in Finder, or the server dropped it) is mounted again on the next call.
+- No `.trash` (the UI asks before a permanent delete) and no `.watch` (FSEvents doesn't report remote changes).
+- Errors carry share paths, not `/Volumes/...`.
+- **Not checked by hand yet:** a mount against a Mac with File Sharing turned on (needs Roman's machine settings).
 
 Then: tick M4 in ROADMAP and CLAUDE.md.
 
