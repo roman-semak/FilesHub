@@ -28,6 +28,9 @@
       "Bash(git checkout *)",
       "Bash(git rev-parse *)",
       "Bash(git ls-files*)",
+      "Bash(git push)",
+      "Bash(git push origin *)",
+      "Bash(git push -q origin *)",
       "Bash(brew list*)",
       "Bash(brew info *)",
       "Bash(ls *)",
@@ -45,7 +48,12 @@
       "Bash(sw_vers*)"
     ],
     "ask": [
-      "Bash(git push*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push --delete*)",
+      "Bash(git push * --delete*)",
       "Bash(git reset --hard*)",
       "Bash(git clean*)",
       "Bash(git rebase*)",
