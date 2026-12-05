@@ -54,6 +54,9 @@ struct PaneView: View {
             if model.isLoading {
                 ProgressView().controlSize(.mini)
                 Text(String(localized: "Loading…", bundle: .module))
+            } else if model.isCalculatingSizes {
+                ProgressView().controlSize(.mini)
+                Text(String(localized: "Calculating sizes…", bundle: .module))
             }
             Spacer()
         }

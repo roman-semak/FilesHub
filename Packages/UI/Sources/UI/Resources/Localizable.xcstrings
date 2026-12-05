@@ -63,6 +63,26 @@
         }
       }
     },
+    "Calculate Folder Sizes": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обчислити розміри папок"
+          }
+        }
+      }
+    },
+    "Calculating sizes…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обчислення розмірів…"
+          }
+        }
+      }
+    },
     "Close Tab": {
       "localizations": {
         "uk": {

@@ -83,6 +83,59 @@ struct PaneViewModelTests {
         #expect(model.path.string == "/dir")
     }
 
+    @Test func folderSizesForSelectionOrAllAndSurviveRefresh() async throws {
+        let provider = ScriptedProvider()
+        try await provider.makeFolder("/a")
+        try await provider.makeFile("/a/x", size: 10)
+        try await provider.makeFolder("/a/sub")
+        try await provider.makeFile("/a/sub/y", size: 5)
+        try await provider.makeFolder("/b")
+        try await provider.makeFile("/b/z", size: 7)
+        try await provider.makeFile("/file", size: 1)
+        let model = PaneViewModel(provider: provider, path: .root, debounce: .milliseconds(20))
+        model.start()
+        await model.settle()
+        func size(_ name: String) -> Int64? {
+            model.snapshot.rows.first { $0.name == name }?.size
+        }
+
+        try model.userDidSelect([VFSPath("/b")], cursor: VFSPath("/b"))
+        model.perform(.calculateSizes)
+        #expect(model.isCalculatingSizes)
+        await model.sizeTask?.value
+        #expect(!model.isCalculatingSizes)
+        #expect(size("b") == 7)
+        #expect(size("a") == nil, "only the selected folder")
+
+        model.userDidSelect([], cursor: nil)
+        model.perform(.calculateSizes)
+        await model.sizeTask?.value
+        #expect(size("a") == 15)
+        #expect(size("file") == 1)
+
+        // A watcher refresh re-stats the folder, which reports no size; the computed one stays.
+        try provider.watchers.emit(.modified(VFSPath("/a")), in: .root)
+        try await model.waitForFlush()
+        #expect(size("a") == 15)
+        model.sortOrder = FileSortOrder(key: .size, ascending: false, foldersFirst: false)
+        await model.settle()
+        #expect(model.names == ["a", "b", "file"])
+    }
+
+    @Test func navigatingAwayCancelsSizeCalculation() async throws {
+        let provider = ScriptedProvider()
+        try await provider.makeFolder("/a")
+        let model = PaneViewModel(provider: provider, path: .root)
+        model.start()
+        await model.settle()
+        model.perform(.calculateSizes)
+        try model.navigate(to: VFSPath("/a"))
+        #expect(!model.isCalculatingSizes)
+        await model.sizeTask?.value
+        await model.settle()
+        #expect(!model.isCalculatingSizes)
+    }
+
     @Test func quickLookCommandBumpsRequest() {
         let model = PaneViewModel(provider: ScriptedProvider(), path: .root)
         model.perform(.quickLook)

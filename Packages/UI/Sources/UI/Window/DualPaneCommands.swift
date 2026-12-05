@@ -30,6 +30,9 @@ public struct DualPaneCommands: Commands {
             Button(String(localized: "Reload", bundle: .module)) { perform(.reload) }
                 .keyboardShortcut("r")
                 .disabled(model == nil)
+            Button(String(localized: "Calculate Folder Sizes", bundle: .module)) { perform(.calculateSizes) }
+                .keyboardShortcut("s", modifiers: [.command, .option])
+                .disabled(model == nil)
             Button(String(localized: "Quick Look", bundle: .module)) { perform(.quickLook) }
                 .keyboardShortcut("y")
                 .disabled(model?.activePane.cursor == nil)

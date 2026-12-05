@@ -19,6 +19,8 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     case reload
     /// Show or hide Quick Look for the selected files.
     case quickLook
+    /// Compute the size of the selected folders (all folders if none are selected).
+    case calculateSizes
     /// Open a new tab on the current folder.
     case newTab
     /// Close the current tab (never the last one).
@@ -64,6 +66,8 @@ public enum PaneKeymap {
         Binding(keyCode: 15, modifiers: [.command], command: .reload), // ⌘R
         Binding(keyCode: 49, modifiers: [], command: .quickLook), // Space (Finder)
         Binding(keyCode: 16, modifiers: [.command], command: .quickLook), // ⌘Y (Finder)
+        Binding(keyCode: 49, modifiers: [.option], command: .calculateSizes), // ⌥Space
+        Binding(keyCode: 1, modifiers: [.command, .option], command: .calculateSizes), // ⌥⌘S
         Binding(keyCode: 17, modifiers: [.command], command: .newTab), // ⌘T
         Binding(keyCode: 13, modifiers: [.control], command: .closeTab), // ⌃W (Total Commander)
         Binding(keyCode: 48, modifiers: [.control], command: .nextTab), // ⌃Tab

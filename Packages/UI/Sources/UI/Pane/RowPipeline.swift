@@ -18,10 +18,16 @@ actor RowPipeline {
     private var pending: [VFSPath: FileItem] = [:]
     /// Paths whose old version must leave `rows` (removed or replaced).
     private var stale: Set<VFSPath> = []
+    /// Computed folder sizes. Kept separately so a watcher refresh of a folder doesn't drop its size.
+    private var folderSizes: [VFSPath: Int64] = [:]
 
     /// Adds or replaces entries (a `list` batch).
     func add(_ batch: [FileItem]) {
-        for item in batch {
+        for listed in batch {
+            // Most panes never compute sizes; skip the lookup then (it would hash 100k paths per load).
+            let item = folderSizes.isEmpty || listed.kind != .directory
+                ? listed
+                : folderSizes[listed.path].map { listed.withFolderSize($0) } ?? listed
             if items.updateValue(item, forKey: item.path) != nil {
                 stale.insert(item.path)
             }
@@ -29,9 +35,18 @@ actor RowPipeline {
         }
     }
 
+    /// Shows `bytes` as the size of the folder at `path` from now on.
+    func setFolderSize(_ bytes: Int64, for path: VFSPath) {
+        folderSizes[path] = bytes
+        if let item = items[path] {
+            add([item])
+        }
+    }
+
     /// Replaces all entries (a full re-list after a rescan).
     func replaceAll(_ all: [FileItem]) {
-        items = Dictionary(all.map { ($0.path, $0) }, uniquingKeysWith: { _, last in last })
+        let sized = all.map { item in folderSizes[item.path].map { item.withFolderSize($0) } ?? item }
+        items = Dictionary(sized.map { ($0.path, $0) }, uniquingKeysWith: { _, last in last })
         invalidate()
     }
 
@@ -87,4 +102,21 @@ struct SortedRows: Sendable {
     let rows: [FileItem]
     /// Difference from the pipeline's previous result.
     let diff: RowDiff
+}
+
+private extension FileItem {
+    /// A copy with `bytes` as its size, if this is a folder.
+    func withFolderSize(_ bytes: Int64) -> FileItem {
+        guard kind == .directory else { return self }
+        return FileItem(
+            path: path,
+            kind: kind,
+            size: bytes,
+            modified: modified,
+            created: created,
+            permissions: permissions,
+            isHidden: isHidden,
+            symlinkTarget: symlinkTarget
+        )
+    }
 }

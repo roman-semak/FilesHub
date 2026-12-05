@@ -32,6 +32,8 @@ public final class PaneViewModel {
     /// Increases when the model, not the user, changes the selection. The table then re-applies it
     /// and scrolls to the cursor.
     public private(set) var selectionRequest = 0
+    /// `true` while folder sizes are being computed.
+    public internal(set) var isCalculatingSizes = false
     /// Increases when the user asks to toggle Quick Look; the table owns the panel and reacts.
     public private(set) var quickLookRequest = 0
 
@@ -69,6 +71,7 @@ public final class PaneViewModel {
     @ObservationIgnored private(set) var loadTask: Task<Void, Never>?
     @ObservationIgnored var watchTask: Task<Void, Never>?
     @ObservationIgnored var flushTask: Task<Void, Never>?
+    @ObservationIgnored var sizeTask: Task<Void, Never>?
     @ObservationIgnored private(set) var republishTask: Task<Void, Never>?
     /// Partial publish running while a folder is still listing; see `runLoad`.
     @ObservationIgnored private var interimTask: Task<Void, Never>?
@@ -186,6 +189,7 @@ public final class PaneViewModel {
         case .toggleHidden: showsHidden.toggle()
         case .reload: reload()
         case .quickLook: quickLookRequest += 1
+        case .calculateSizes: calculateFolderSizes()
         case .switchPane, .newTab, .closeTab, .nextTab, .previousTab: break // window commands
         }
     }
@@ -325,6 +329,9 @@ public final class PaneViewModel {
         interimTask?.cancel()
         interimTask = nil
         interimInFlight = false
+        sizeTask?.cancel()
+        sizeTask = nil
+        isCalculatingSizes = false
         watchTask?.cancel()
         flushTask?.cancel()
         loadTask = nil
