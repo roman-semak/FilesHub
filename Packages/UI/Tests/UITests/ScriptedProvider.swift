@@ -8,11 +8,14 @@ import VFSTestSupport
 struct ScriptedProvider: FileSystemProvider {
     let base: InMemoryProvider
     let listDelays: [VFSPath: Duration]
+    /// Pause before each batch, to simulate a provider that streams over time.
+    let batchDelay: Duration?
     let watchers = WatchHub()
 
-    init(batchSize: Int = 100, listDelays: [VFSPath: Duration] = [:]) {
+    init(batchSize: Int = 100, listDelays: [VFSPath: Duration] = [:], batchDelay: Duration? = nil) {
         base = InMemoryProvider(batchSize: batchSize)
         self.listDelays = listDelays
+        self.batchDelay = batchDelay
     }
 
     var id: ProviderID {
@@ -24,13 +27,20 @@ struct ScriptedProvider: FileSystemProvider {
     }
 
     func list(_ path: VFSPath) -> AsyncThrowingStream<[FileItem], Error> {
-        guard let delay = listDelays[path] else { return base.list(path) }
+        let delay = listDelays[path]
+        let batchDelay = batchDelay
+        guard delay != nil || batchDelay != nil else { return base.list(path) }
         let base = base
         return AsyncThrowingStream { continuation in
             let task = Task {
                 do {
-                    try await Task.sleep(for: delay)
+                    if let delay {
+                        try await Task.sleep(for: delay)
+                    }
                     for try await batch in base.list(path) {
+                        if let batchDelay {
+                            try await Task.sleep(for: batchDelay)
+                        }
                         continuation.yield(batch)
                     }
                     continuation.finish()

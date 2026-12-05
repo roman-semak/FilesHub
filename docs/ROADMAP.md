@@ -15,13 +15,16 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 ## M1 Local dual-pane MVP (4–6 weeks)
 - [x] Local provider (passes contract suite), FSEvents watch
 - [x] Benchmark: `LocalProvider.list` of 100k entries, first batch ~3 ms, full ~0.35 s (release)
-- [ ] Two panes with virtualized `NSTableView`, diffed updates, columns, sorting
+- [x] Two panes with virtualized `NSTableView`, diffed updates, columns, sorting
 - [ ] List and tree modes
-- [ ] Keyboard navigation: Tab between panes, Enter, Backspace, TC-style F-keys; history back/forward
+- [x] Keyboard navigation: Tab between panes, Enter, Backspace; history back/forward
+- [ ] TC-style F-keys (F3–F8 need M2 operations)
 - [ ] Tabs, sidebar (Favorites, volumes, recent), path bar
-- [ ] Live refresh via FSEvents (debounced), Quick Look on Space
-- [ ] Hidden files toggle, folder sizes on demand
-- [ ] Benchmark: 100k entries in the pane UI, first rows < 300 ms, full list < 2 s
+- [x] Live refresh via FSEvents (debounced)
+- [ ] Quick Look on Space
+- [x] Hidden files toggle
+- [ ] Folder sizes on demand
+- [x] Benchmark: 100k entries through the pane pipeline: first rows ~0.11 s, full ~1.7–1.8 s (release, `PaneBenchmarkTests`)
 
 ## M2 File operations (3–4 weeks)
 - [ ] Copy / move / delete (Trash by default) / rename, new folder and file
