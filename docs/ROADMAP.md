@@ -16,14 +16,14 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 - [x] Local provider (passes contract suite), FSEvents watch
 - [x] Benchmark: `LocalProvider.list` of 100k entries, first batch ~3 ms, full ~0.35 s (release)
 - [x] Two panes with virtualized `NSTableView`, diffed updates, columns, sorting
-- [ ] List and tree modes
+- [x] List and tree modes (tree = Finder-style in-place expansion, → / ←)
 - [x] Keyboard navigation: Tab between panes, Enter, Backspace; history back/forward
 - [ ] TC-style F-keys (F3–F8 need M2 operations)
-- [ ] Tabs, sidebar (Favorites, volumes, recent), path bar
+- [x] Tabs, sidebar (Favorites, volumes, recent), path bar. *Recent folders are in memory until persistence (GRDB) lands.*
 - [x] Live refresh via FSEvents (debounced)
-- [ ] Quick Look on Space
+- [x] Quick Look on Space / ⌘Y
 - [x] Hidden files toggle
-- [ ] Folder sizes on demand
+- [x] Folder sizes on demand (⌥Space / ⌥⌘S)
 - [x] Benchmark: 100k entries through the pane pipeline: first rows ~0.11 s, full ~1.7–1.8 s (release, `PaneBenchmarkTests`)
 
 ## M2 File operations (3–4 weeks)
