@@ -34,7 +34,7 @@ Approvals needed besides the ADRs:
 | 5 ✅ | `SMBProvider`: NetFS mount (`smb://user@host/share`), password from Keychain, mount under the system's default location, unmount on disconnect; everything else delegated to `LocalProvider` | Providers | unit tests with a fake mounter; manual check against a Mac's File Sharing (no SMB test server without root) |
 | 6 ✅ | OAuth core: `OAuthClient` (PKCE, `ASWebAuthenticationSession`, token refresh, 401 → refresh → retry once), token store in Keychain, `dualpane://oauth` handling | Connections + App | PKCE vectors (RFC 7636); refresh flow with a stub URLProtocol; expired refresh token → re-login prompt |
 | 7 ✅ | `DropboxProvider`: path-based API, `list_folder` + `continue`, upload sessions for > 150 MB, `content_hash`, rate-limit `Retry-After` | Providers | stub-server tests (URLProtocol) incl. 429; manual against a real account |
-| 8 | `GoogleDriveProvider`: id-based, path → id cache, **duplicate names shown as `name (2)` with a warning badge** (quirk modelled, not hidden), Google Docs listed as exports (`.docx`/`.xlsx`/`.pdf`, read-only), shortcuts, trash = Drive trash | Providers | stub tests for duplicates, exports, paging; manual against a test account |
+| 8 ✅ | `GoogleDriveProvider`: id-based, path → id cache, **duplicate names shown as `name (2)` with a warning badge** (quirk modelled, not hidden), Google Docs listed as exports (`.docx`/`.xlsx`/`.pdf`, read-only), shortcuts, trash = Drive trash | Providers | stub tests for duplicates, exports, paging; manual against a test account |
 | 9 | UI: per-kind editor fields (endpoint/region/bucket, "Sign in with Google/Dropbox" button), capability-aware commands (e.g. no rename where not supported), cloud badges in the sidebar | UI + App | view-model tests; editor validation per kind |
 
 Step 2 notes:
@@ -102,6 +102,61 @@ Step 7 notes:
   - integrity checks.
 - The test against a real account is still pending: it needs an app key in `Config/Secrets.xcconfig`.
 - There is no Trash (deleted files can be restored on dropbox.com) and no watch.
+
+Step 8 notes:
+- `GoogleDriveProvider` (Providers/GoogleDrive) runs on `OAuthSession` with the Drive API v3 over URLSession. Only My Drive (`root`) is shown. Shared drives and "Shared with me" are not listed yet, although every call sends `supportsAllDrives=true`.
+- Paths become ids by listing each folder (`'<id>' in parents and trashed = false`, ordered `name,createdTime`, with page tokens). The listings are cached in the actor:
+  - The provider's own changes update the cache right away.
+  - A `404` drops the parent's listing.
+  - Listings expire after 30 s (`listingLifetime`) to catch changes made elsewhere.
+  - `list()` always fetches fresh.
+- Duplicate names are listed, not hidden:
+  - In Drive order, the oldest item keeps the name and the next ones become `a (2).txt`, `a (3).txt`.
+  - A number that's already taken by a real name is skipped.
+  - `GoogleDriveProvider.isDuplicate(_:)` tells the UI which items to badge (step 9).
+  - Reading, renaming, trashing and deleting a duplicate are allowed, since they work by id. Renaming one is how the user fixes it.
+  - Writing or copying onto a duplicated name is refused with `GoogleDriveError.ambiguousName`.
+- Google Workspace files:
+  - Docs, Sheets, Slides and Drawings are listed as `.docx`, `.xlsx`, `.pptx` and `.pdf` with no size.
+  - Reads go through `files/{id}/export`. It has no Range, so the whole export is fetched (Drive caps it at 10 MB) and then sliced.
+  - Overwriting one is refused (`readOnlyExport`). Renaming, server-side copy, trash and delete are allowed, but a new name must keep the extension (`exportExtensionRequired`).
+  - Forms, Sites, My Maps, Jamboards and Apps Script have no useful export and are not listed. A recursive delete of a folder still removes them, which is why Trash is the default.
+- Shortcuts show as their target:
+  - A folder shortcut lists the target folder, and a file shortcut reads the target.
+  - Move, trash and delete act on the shortcut itself.
+  - Writing through a shortcut is refused (`shortcutIsReadOnly`).
+- `/` in Drive names is shown as `／`, and names that can't be path components are skipped (logged).
+- Uploads are resumable sessions in 8 MiB chunks (multiples of 256 KiB), and memory holds one chunk:
+  - Every chunk but the last is answered with `308`. If Drive confirms fewer bytes than were sent, the rest is sent again.
+  - The file appears only when the last chunk is in, so there's no `.dpart`.
+  - Overwriting sends new content to the existing id (`PATCH …?uploadType=resumable`), so the id and Drive's revisions are kept.
+  - `modifiedTime` comes from `WriteOptions.modified`.
+  - Right before the last chunk of a new file, the folder is searched for the name again, so a file made elsewhere in the meantime doesn't get a silent twin.
+  - `md5Checksum` is compared after the commit. A new file that doesn't match is deleted; an overwritten one can't be rolled back and is reported.
+  - A failed or cancelled upload discards its session (`DELETE` on the session URL).
+- Reads are ranged `alt=media` requests in 16 MiB chunks after a fresh `files.get`. Unlike Dropbox's `rev:`, they aren't pinned to a revision, so a file replaced mid-read could come back mixed.
+- Move and rename are one atomic `files.update` with `addParents`/`removeParents`.
+- Server-side copy is `files/{id}/copy`. Overwriting goes through `.<name>.dpart`, as on Dropbox.
+- `delete` is permanent (`files.delete`). `trash` sets `trashed: true` and returns no location, because items are restored on drive.google.com.
+- Rate limits:
+  - `429`, and `403` with `userRateLimitExceeded` or `rateLimitExceeded`, wait for `Retry-After`, otherwise 1-2-4 s (at most 60 s).
+  - They're retried up to 5 times. Other errors are not retried.
+- Errors map as `404` → notFound, other `403` → permissionDenied and `storageQuotaExceeded` → "Drive is full".
+- Wired in the app the same way as Dropbox: a context only when `DualPaneGoogleClientID` is set.
+- Tests run against `FakeGoogleDrive`, an in-memory Drive on `StubHTTP` (ids, multiple parents, duplicate names, `q` parsing, paging, exports, shortcuts, resumable sessions, trash). They cover:
+  - the full contract suite;
+  - duplicates, exports, shortcuts and paging;
+  - 429 and 403 rate limits;
+  - token refresh;
+  - chunking, including partly confirmed chunks;
+  - cancellation and errors mid-upload;
+  - md5 mismatch;
+  - trash and the `.dpart` copy.
+- Not verified: no run against a real Google account (this build has no OAuth client id). In particular untested against the real API:
+  - the `308`/`Range` handling;
+  - `orderBy=name,createdTime` collation;
+  - the 10 MB export cap;
+  - shortcut fields.
 
 Then: tick M4 in ROADMAP and CLAUDE.md.
 

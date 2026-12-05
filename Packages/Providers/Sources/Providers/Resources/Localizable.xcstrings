@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "A Google Docs, Sheets or Slides file keeps its type: the name must end in “.%@”.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл Google Документів, Таблиць або Презентацій зберігає свій тип: назва має закінчуватися на «.%@»."
+          }
+        }
+      }
+    },
     "Connecting was cancelled.": {
       "localizations": {
         "uk": {
@@ -51,12 +61,52 @@
         }
       }
     },
+    "Google Drive is busy. Try again in a few minutes.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Диск перевантажений. Спробуйте за кілька хвилин."
+          }
+        }
+      }
+    },
+    "Google Drive stored different bytes than were sent.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Диск зберіг не ті байти, що були надіслані."
+          }
+        }
+      }
+    },
     "Move": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Переміщення"
+          }
+        }
+      }
+    },
+    "Move to Trash": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переміщення в Смітник"
+          }
+        }
+      }
+    },
+    "Several items in this folder are named “%@”. Rename one of them first.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У цій папці кілька елементів з назвою «%@». Спершу перейменуйте один із них."
           }
         }
       }
@@ -187,6 +237,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваш Dropbox заповнений."
+          }
+        }
+      }
+    },
+    "Your Google Drive is full.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш Google Диск заповнений."
+          }
+        }
+      }
+    },
+    "“%@” is a Google Docs, Sheets or Slides file. It can be copied out, but not replaced.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — файл Google Документів, Таблиць або Презентацій. Його можна скопіювати, але не замінити."
+          }
+        }
+      }
+    },
+    "“%@” is a shortcut. Change the original file instead.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — це ярлик. Змініть оригінальний файл."
           }
         }
       }
