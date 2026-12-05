@@ -29,6 +29,11 @@ struct SFTPTestServer {
     }()
 
     var profile: ConnectionProfile {
+        profile(port: port)
+    }
+
+    /// The profile pointed at another port (a ``TCPRelay`` in front of the server).
+    func profile(port: Int) -> ConnectionProfile {
         ConnectionProfile(
             name: "test",
             kind: .sftp,
@@ -47,11 +52,12 @@ struct SFTPTestServer {
     func context(
         folder: URL,
         trusted: Bool,
+        trustedPort: Int? = nil,
         prompter: ScriptedPrompter = ScriptedPrompter()
     ) async throws -> SFTPConnectionContext {
         let store = TrustedHostKeyStore(fileURL: folder.appending(path: "known_hosts"), systemFiles: [])
         if trusted, let hostKey {
-            try await store.trust(hostKey, host: host, port: port)
+            try await store.trust(hostKey, host: host, port: trustedPort ?? port)
         }
         return SFTPConnectionContext(
             secrets: InMemorySecretStore(), prompter: prompter, hostKeys: store, sshConfig: SSHConfig(text: ""),

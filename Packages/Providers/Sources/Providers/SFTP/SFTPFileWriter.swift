@@ -12,7 +12,12 @@ import VFS
 /// renames the new one in, then removes the parked file. If the second rename fails, the old file
 /// is put back. The destination is briefly missing, but never half-written.
 actor SFTPFileWriter: FileWriter {
+    /// Hands out a live client, reconnecting if needed. Used only to delete the temp file after
+    /// the connection dropped, so an interrupted upload doesn't leave a `.dpart` on the server.
+    typealias Reconnect = @Sendable () async throws -> SFTPClient
+
     private let sftp: SFTPClient
+    private let reconnect: Reconnect
     private let destination: VFSPath
     private let tempPath: String
     private let options: WriteOptions
@@ -20,15 +25,28 @@ actor SFTPFileWriter: FileWriter {
     private var offset: UInt64 = 0
     private var isClosed = false
 
-    private init(sftp: SFTPClient, destination: VFSPath, tempPath: String, options: WriteOptions, file: SFTPFile) {
+    private init(
+        sftp: SFTPClient,
+        reconnect: @escaping Reconnect,
+        destination: VFSPath,
+        tempPath: String,
+        options: WriteOptions,
+        file: SFTPFile
+    ) {
         self.sftp = sftp
+        self.reconnect = reconnect
         self.destination = destination
         self.tempPath = tempPath
         self.options = options
         self.file = UncheckedBox(value: file)
     }
 
-    static func open(sftp: SFTPClient, destination: VFSPath, options: WriteOptions) async throws -> SFTPFileWriter {
+    static func open(
+        sftp: SFTPClient,
+        reconnect: @escaping Reconnect,
+        destination: VFSPath,
+        options: WriteOptions
+    ) async throws -> SFTPFileWriter {
         guard let parent = destination.parent else { throw VFSError.alreadyExists(destination) }
         if let existing = try? await sftp.getAttributes(at: destination.string) {
             if FileItem(path: destination, sftp: existing)
@@ -45,6 +63,7 @@ actor SFTPFileWriter: FileWriter {
             let file = try await sftp.openFile(filePath: tempPath, flags: [.write, .create, .forceCreate])
             return SFTPFileWriter(
                 sftp: sftp,
+                reconnect: reconnect,
                 destination: destination,
                 tempPath: tempPath,
                 options: options,
@@ -60,10 +79,10 @@ actor SFTPFileWriter: FileWriter {
         // Safety net for a writer dropped without commit/abort: close and delete the temp file.
         // deinit can't await, so the cleanup runs in a new Task with copies of what it needs.
         guard !isClosed else { return }
-        let sftp = sftp, tempPath = tempPath, file = file
+        let sftp = sftp, reconnect = reconnect, tempPath = tempPath, file = file
         Task {
             try? await file?.value.close()
-            try? await sftp.remove(at: tempPath)
+            await Self.removeTemp(tempPath, sftp: sftp, reconnect: reconnect)
         }
     }
 
@@ -94,7 +113,7 @@ actor SFTPFileWriter: FileWriter {
             }
             try await publish()
         } catch {
-            try? await sftp.remove(at: tempPath)
+            await Self.removeTemp(tempPath, sftp: sftp, reconnect: reconnect)
             throw VFSError.sftp(error, path: destination)
         }
     }
@@ -104,7 +123,17 @@ actor SFTPFileWriter: FileWriter {
         isClosed = true
         try? await file?.value.close()
         file = nil
-        try? await sftp.remove(at: tempPath)
+        await Self.removeTemp(tempPath, sftp: sftp, reconnect: reconnect)
+    }
+
+    /// Deletes the temp file; if the connection it was written over is gone, over a new one.
+    private static func removeTemp(_ tempPath: String, sftp: SFTPClient, reconnect: Reconnect) async {
+        do {
+            try await sftp.remove(at: tempPath)
+        } catch {
+            guard !sftp.isActive else { return }
+            try? await reconnect().remove(at: tempPath)
+        }
     }
 
     private func publish() async throws {

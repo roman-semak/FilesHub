@@ -69,9 +69,10 @@ public actor FTPProvider: FileSystemProvider {
 
     /// Runs a request on a pooled connection, mapping curl failures for `path`.
     ///
-    /// `idempotent` requests (listings, `MLST`, downloads) are retried once if the connection
+    /// `idempotent` requests (listings, `MLST`) are retried once if the connection
     /// broke: a server may have dropped an idle pooled connection. Commands that change something
-    /// are not retried, since we can't know whether the server already ran them.
+    /// are not retried, since we can't know whether the server already ran them; nor are downloads,
+    /// which may have streamed part of the file already (the user retries those).
     func request<T: Sendable>(
         _ path: VFSPath,
         idempotent: Bool = false,

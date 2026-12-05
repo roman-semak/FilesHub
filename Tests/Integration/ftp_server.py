@@ -3,15 +3,21 @@
 Serves one user on 127.0.0.1. Plain FTP and explicit TLS (AUTH TLS) on the same port.
 Usage: ftp_server.py <port> <root> <user> <password> <cert> <key>
 """
+import logging
+import os
 import sys
 
 from pyftpdlib.authorizers import DummyAuthorizer
 from pyftpdlib.handlers import TLS_FTPHandler
+from pyftpdlib.log import config_logging
 from pyftpdlib.servers import FTPServer
 
 
 def main() -> None:
     port, root, user, password, cert, key = sys.argv[1:7]
+    # DUALPANE_FTP_DEBUG=1 logs every command and reply (ftp.log), to debug protocol issues.
+    if os.environ.get("DUALPANE_FTP_DEBUG") == "1":
+        config_logging(level=logging.DEBUG)
     authorizer = DummyAuthorizer()
     authorizer.add_user(user, password, root, perm="elradfmwMT")
 

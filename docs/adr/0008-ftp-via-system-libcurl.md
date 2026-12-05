@@ -68,7 +68,19 @@ Use the **system libcurl** through a small C module map, with no new package dep
   old file is parked first. Times are set with `MFMT` where supported, and the failure is ignored.
 - Implicit FTPS (`ftps://`) is implemented but not covered by integration tests: pyftpdlib has no
   implicit TLS.
-- **Under heavy parallel load (56 providers at once) the test pyftpdlib showed data-connection resets
-  and one `Bad PASV/EPSV response: 200`.** The FTP integration suite now runs serialized, and was green
-  6 times in a row. The PASV desync needs a closer look in step 7: a stress test at the pool's real
-  concurrency.
+- **`Bad PASV/EPSV response: 200` — found and fixed (step 7).** A reply left unread on a pooled
+  control connection shifted every later reply by one: the next request read a stale `226` as the
+  answer to `TYPE A`, then `TYPE`'s `200` as the answer to `EPSV`. Sources of unread replies:
+  - range reads that end before the file does: curl sends `ABOR`, and servers answer with two or
+    three replies depending on timing. Such requests now set `CURLOPT_FORBID_REUSE`;
+  - transfers we stopped or that broke (cancel, write error, reset, timeout). After any failure
+    other than a refused command (`FTPFailure.leavesConnectionInSync`), the next request on that
+    handle uses `CURLOPT_FRESH_CONNECT`, and `CURLOPT_MAXCONNECTS = 1` closes the old connection.
+
+  A weird PASV/server reply is reported as "connection lost": idempotent requests retry once on a
+  fresh connection, others go to the user's "Try Again". Covered by `FTPStressTests` (40 mixed
+  operations over one provider's 4-connection pool; range read + listing on a single connection,
+  25 times; plain and TLS).
+- **Test-server limit:** with dozens of providers at once, pyftpdlib on loopback mixes up passive
+  data connections (e.g. `226` arrives without its `150`). All FTP suites therefore run serialized
+  under `FTPServerSuite`. `DUALPANE_FTP_DEBUG=1 servers.sh start` logs every command and reply.

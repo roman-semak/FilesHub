@@ -47,6 +47,8 @@ struct FTPServer: Sendable {
         easy.set(CURLOPT_LOW_SPEED_LIMIT, 1)
         easy.set(CURLOPT_LOW_SPEED_TIME, 60)
         easy.set(CURLOPT_TCP_KEEPALIVE, 1)
+        // One cached connection per handle: a fresh connection (after a failure) closes the old one.
+        easy.set(CURLOPT_MAXCONNECTS, 1)
         // NOCWD: send full paths in each command instead of walking folders with CWD.
         easy.set(CURLOPT_FTP_FILEMETHOD, Int(CURLFTPMETHOD_NOCWD.rawValue))
         if let user {

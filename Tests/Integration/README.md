@@ -15,3 +15,7 @@ Tests/Integration/servers.sh stop
   `$TMPDIR/dualpane-integration` (override with `DUALPANE_IT_DIR`). They are test-only and never committed.
 - The `sshd` can reach your whole disk as you. The tests must only work under `DUALPANE_IT_SFTP_ROOT`.
 - Password auth over SSH can't be tested here: it needs root and PAM. Unit tests cover it.
+- Dropped connections are simulated with a `TCPRelay` inside the tests, so only that test's
+  connection breaks.
+- `DUALPANE_FTP_DEBUG=1 Tests/Integration/servers.sh start` makes pyftpdlib log every command and
+  reply to `ftp.log`, for debugging protocol problems.

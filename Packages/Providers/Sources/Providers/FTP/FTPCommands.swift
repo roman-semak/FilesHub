@@ -41,6 +41,10 @@ extension FTPConnection {
         _ = try await perform(server, url: server.url(for: path), configure: { easy in
             if let range {
                 easy.set(CURLOPT_RANGE, "\(range.lowerBound)-\(range.upperBound - 1)")
+                // A range that ends before the file does makes curl send ABOR. Servers answer it with
+                // two or three replies depending on timing, so one may stay unread: don't reuse this
+                // connection, or the next request would take that reply for its own (ADR 0008).
+                easy.set(CURLOPT_FORBID_REUSE, 1)
             }
         }, callbacks: { flag in
             .init(write: { channel.putBlocking($0) }, isCancelled: { flag.isSet || channel.isCancelled })

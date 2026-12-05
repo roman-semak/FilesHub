@@ -10,6 +10,10 @@ import Foundation
 final class FTPConnection: @unchecked Sendable {
     private let queue = DispatchQueue(label: "app.dualpane.ftp.connection")
     private let easy: CurlEasy
+    /// `false` after a request ended in a way that may leave unread replies on the control
+    /// connection (see ``FTPFailure/leavesConnectionInSync``); the next request then opens a new
+    /// one. Only touched on `queue`.
+    private var isInSync = true
 
     init?() {
         guard let easy = CurlEasy() else { return nil }
@@ -36,6 +40,9 @@ final class FTPConnection: @unchecked Sendable {
                     easy.reset()
                     server.configure(easy, url: url, verifyTLS: verifyTLS)
                     configure(easy)
+                    if !self.isInSync {
+                        easy.set(CURLOPT_FRESH_CONNECT, 1)
+                    }
                     var lines: [String] = []
                     var requested = callbacks(flag)
                     let userHeader = requested.header
@@ -44,6 +51,7 @@ final class FTPConnection: @unchecked Sendable {
                         userHeader?(line)
                     }
                     let code = easy.perform(requested)
+                    self.isInSync = code == CURLE_OK || FTPFailure.leavesConnectionInSync(code)
                     if code == CURLE_OK {
                         continuation.resume(returning: FTPReply(lines: lines, certificate: easy.peerCertificate))
                     } else {

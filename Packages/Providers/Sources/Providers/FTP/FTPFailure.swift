@@ -44,6 +44,21 @@ struct FTPFailure: Error, Sendable {
         reply == 550 || reply == 450
     }
 
+    /// Whether the control connection can be used for the next request after a request failed
+    /// with `code`. Yes only when the server refused a command and curl read the whole reply.
+    /// After anything else (a transfer we stopped early, a reset, a timeout) a reply may still be
+    /// unread, and the next request would take it for the answer to its own command: a stale
+    /// `226` read as the reply to `TYPE`, then `TYPE`'s `200` as the reply to `EPSV` —
+    /// "Bad PASV/EPSV response: 200" (ADR 0008).
+    static func leavesConnectionInSync(_ code: CURLcode) -> Bool {
+        switch code {
+        case CURLE_QUOTE_ERROR, CURLE_REMOTE_FILE_NOT_FOUND, CURLE_FTP_COULDNT_RETR_FILE, CURLE_REMOTE_ACCESS_DENIED:
+            true
+        default:
+            false
+        }
+    }
+
     /// The connection-level meaning, if any.
     var remoteError: RemoteError? {
         switch CURLcode(UInt32(curlCode)) {
@@ -55,7 +70,13 @@ struct FTPFailure: Error, Sendable {
             .serverNotTrusted
         case CURLE_SSL_PINNEDPUBKEYNOTMATCH:
             .hostKeyChanged
-        case CURLE_SEND_ERROR, CURLE_RECV_ERROR, CURLE_GOT_NOTHING, CURLE_FTP_ACCEPT_TIMEOUT:
+        case CURLE_SEND_ERROR, CURLE_RECV_ERROR, CURLE_GOT_NOTHING, CURLE_FTP_ACCEPT_TIMEOUT,
+             // "Transfer closed with N bytes remaining": the server dropped the data connection.
+             CURLE_PARTIAL_FILE:
+            .connectionLost
+        case CURLE_FTP_WEIRD_PASV_REPLY, CURLE_WEIRD_SERVER_REPLY:
+            // A reply that doesn't fit the command: the control connection is out of sync. It is
+            // dropped (``leavesConnectionInSync(_:)``); a retry runs on a fresh one.
             .connectionLost
         case CURLE_USE_SSL_FAILED:
             .protocolError("The server doesn’t support TLS")

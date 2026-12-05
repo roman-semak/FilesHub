@@ -19,7 +19,8 @@ extension VFSError {
         case let status as SFTPMessage.Status:
             // Citadel throws most server refusals as the bare status message.
             statusError(status, path: path)
-        case is ChannelError:
+        case is ChannelError, is IOError:
+            // IOError: the socket failed (e.g. "connection reset by peer").
             .underlying(path: path, error: RemoteError.connectionLost)
         default:
             .underlying(path: path, error: RemoteError.protocolError(String(describing: type(of: error))))

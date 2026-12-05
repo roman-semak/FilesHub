@@ -164,7 +164,9 @@ public actor SFTPProvider: FileSystemProvider {
 
     public func write(_ path: VFSPath, options: WriteOptions) async throws -> any FileWriter {
         let sftp = try await client()
-        return try await SFTPFileWriter.open(sftp: sftp, destination: path, options: options)
+        return try await SFTPFileWriter.open(
+            sftp: sftp, reconnect: { try await self.client() }, destination: path, options: options
+        )
     }
 
     public func move(_ from: VFSPath, to: VFSPath) async throws {
