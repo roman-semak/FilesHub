@@ -66,6 +66,19 @@ struct LocalProviderTests {
         }
     }
 
+    @Test func usageSkipsUnreadableSubfoldersButCountsTheRest() async throws {
+        let temp = try TempDirectory()
+        defer { temp.remove() }
+        try await provider.writeAll(temp.path.appending("a"), data: Data(count: 5))
+        let locked = try temp.path.appending("locked")
+        try await provider.makeDirectory(locked)
+        try await provider.writeAll(locked.appending("hidden"), data: Data(count: 100))
+        #expect(chmod(locked.string, 0) == 0)
+
+        let usage = try await provider.usage(of: temp.path)
+        #expect(usage == DirectoryUsage(bytes: 5, files: 1, folders: 1))
+    }
+
     @Test func decomposedUnicodeNameRoundTrips() async throws {
         let temp = try TempDirectory()
         defer { temp.remove() }
