@@ -40,8 +40,8 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 - [x] Edit remote file locally with auto-upload on save (F4; conflict check against the server)
 
 ## M4 Remote II (4–6 weeks)
-- [ ] S3 and compatible stores (B2, R2, MinIO), WebDAV, SMB
-- [ ] Google Drive and Dropbox via OAuth (API quotas, Google app verification)
+- [x] S3 and compatible stores (B2, R2, MinIO), WebDAV, SMB — tested against moto and wsgidav; a manual check against real R2/MinIO and a Mac file share is still pending
+- [x] Google Drive and Dropbox via OAuth (API quotas, Google app verification) — tested against in-memory fakes; a real-account check needs the client ids in `Config/Secrets.xcconfig`, and Google app verification is still open
 
 ## M5 Power tools (3–4 weeks)
 - [ ] Folder compare & sync (size / date / hash; one-way and two-way; dry-run preview)

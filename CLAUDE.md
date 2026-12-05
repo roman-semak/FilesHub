@@ -152,7 +152,7 @@ protocol FileSystemProvider: Sendable {
 - [ ] **M1 Local dual-pane MVP** — virtualized panes, columns/sorting, keyboard nav, history, tabs, sidebar, path bar, FSEvents live refresh, Quick Look, hidden files
 - [x] **M2 File operations** — copy/move/delete/rename/mkdir, operation queue (progress/pause/cancel), conflict dialog, drag & drop (incl. Finder), undo for basic ops
 - [x] **M3 Remote I** — SFTP (password, keys, ssh config), FTP/FTPS, connection manager + Keychain, edit-remote-file-locally with auto upload
-- [ ] **M4 Remote II** — S3-compatible, WebDAV, SMB, Google Drive & Dropbox (OAuth)
+- [x] **M4 Remote II** — S3-compatible, WebDAV, SMB, Google Drive & Dropbox (OAuth); real-account checks pending
 - [ ] **M5 Power tools** — folder compare & sync (dry-run preview), batch rename (patterns, counters, regex, preview), search by name/content
 - [ ] **M6 Viewers & integrations** — archives as folders + create archive, built-in viewer/text editor, open in terminal, Git status column, ⌘K palette, Quick Open, app uninstaller
 - [ ] **M7 Extensibility & polish** — plugin system (JavaScriptCore), themes, keymap editor, mount remote as disk (File Provider extension), onboarding, en/uk localization, licensing
