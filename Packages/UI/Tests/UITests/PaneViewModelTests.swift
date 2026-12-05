@@ -136,11 +136,15 @@ struct PaneViewModelTests {
         await model.settle()
         let before = model.snapshot.version
 
+        // Change the disk first, then emit every event without suspending, so a busy machine can't
+        // stretch the burst past the debounce window.
         for index in 0 ..< 30 {
             try await provider.makeFile("/new\(index)")
-            try provider.watchers.emit(.created(VFSPath("/new\(index)")), in: .root)
         }
         try await provider.base.delete(VFSPath("/gone"), recursive: false)
+        for index in 0 ..< 30 {
+            try provider.watchers.emit(.created(VFSPath("/new\(index)")), in: .root)
+        }
         try provider.watchers.emit(.removed(VFSPath("/gone")), in: .root)
         try await model.waitForFlush()
 
