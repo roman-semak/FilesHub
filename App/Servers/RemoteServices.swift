@@ -44,6 +44,9 @@ final class RemoteServices {
             let dropbox = cloud.configuration(for: .dropbox).map {
                 DropboxConnectionContext(oauth: $0, secrets: secrets, browser: browser)
             }
+            let googleDrive = cloud.configuration(for: .googleDrive).map {
+                GoogleDriveConnectionContext(oauth: $0, secrets: secrets, browser: browser)
+            }
             let store = try ConnectionStore(fileURL: ConnectionStore.defaultFileURL())
             edits = try RemoteEditsModel(local: local, cacheFolder: Self.editCacheFolder()) {
                 NSWorkspace.shared.open($0)
@@ -54,7 +57,8 @@ final class RemoteServices {
             servers = ServersModel(
                 store: store, secrets: secrets,
                 connector: ProviderRegistry(
-                    sftp: sftp, ftp: ftp, s3: s3, webDAV: webDAV, smb: smb, dropbox: dropbox
+                    sftp: sftp, ftp: ftp, s3: s3, webDAV: webDAV, smb: smb, dropbox: dropbox,
+                    googleDrive: googleDrive
                 ),
                 cloud: CloudSignIn(clientIDs: cloud, secrets: secrets, browser: browser)
             )

@@ -16,6 +16,7 @@ final class ProviderRegistry: ServerConnector {
         case webDAV(WebDAVProvider)
         case smb(SMBProvider)
         case dropbox(DropboxProvider)
+        case googleDrive(GoogleDriveProvider)
 
         var provider: any FileSystemProvider {
             switch self {
@@ -25,6 +26,7 @@ final class ProviderRegistry: ServerConnector {
             case let .webDAV(provider): provider
             case let .smb(provider): provider
             case let .dropbox(provider): provider
+            case let .googleDrive(provider): provider
             }
         }
 
@@ -36,6 +38,7 @@ final class ProviderRegistry: ServerConnector {
             case let .webDAV(provider): try await provider.connect()
             case let .smb(provider): try await provider.connect()
             case let .dropbox(provider): try await provider.connect()
+            case let .googleDrive(provider): try await provider.connect()
             }
         }
 
@@ -47,6 +50,7 @@ final class ProviderRegistry: ServerConnector {
             case let .webDAV(provider): await provider.disconnect()
             case let .smb(provider): await provider.disconnect()
             case let .dropbox(provider): await provider.disconnect()
+            case let .googleDrive(provider): await provider.disconnect()
             }
         }
     }
@@ -58,11 +62,14 @@ final class ProviderRegistry: ServerConnector {
     private let smb: SMBConnectionContext
     /// `nil` when this build has no Dropbox app key.
     private let dropbox: DropboxConnectionContext?
+    /// `nil` when this build has no Google OAuth client id.
+    private let googleDrive: GoogleDriveConnectionContext?
     private var live: [ConnectionProfile.ID: Live] = [:]
 
     init(
         sftp: SFTPConnectionContext, ftp: FTPConnectionContext, s3: S3ConnectionContext,
-        webDAV: WebDAVConnectionContext, smb: SMBConnectionContext, dropbox: DropboxConnectionContext?
+        webDAV: WebDAVConnectionContext, smb: SMBConnectionContext, dropbox: DropboxConnectionContext?,
+        googleDrive: GoogleDriveConnectionContext?
     ) {
         self.sftp = sftp
         self.ftp = ftp
@@ -70,6 +77,7 @@ final class ProviderRegistry: ServerConnector {
         self.webDAV = webDAV
         self.smb = smb
         self.dropbox = dropbox
+        self.googleDrive = googleDrive
     }
 
     func open(_ profile: ConnectionProfile) async throws -> (provider: any FileSystemProvider, startFolder: VFSPath) {
@@ -104,9 +112,8 @@ final class ProviderRegistry: ServerConnector {
         case .webdav, .webdavs: .webDAV(WebDAVProvider(profile: profile, context: webDAV))
         case .smb: .smb(SMBProvider(profile: profile, context: smb))
         case .dropbox: try .dropbox(DropboxProvider(profile: profile, context: configured(dropbox)))
-        // Google Drive arrives in the next M4 step (docs/plans/m4-remote-ii.md).
         case .googleDrive:
-            throw ConnectionsError.unsupportedKind(profile.kind)
+            try .googleDrive(GoogleDriveProvider(profile: profile, context: configured(googleDrive)))
         }
     }
 
