@@ -15,11 +15,11 @@ public actor InMemoryProvider: FileSystemProvider {
     }
 
     public nonisolated let id: ProviderID
-    public nonisolated let capabilities: ProviderCapabilities = [.readWrite, .randomAccess]
+    public nonisolated let capabilities: ProviderCapabilities = [.readWrite, .randomAccess, .trash, .nativeCopy]
 
     private let batchSize: Int
-    private let chunkSize: Int
-    private var nodes: [VFSPath: Node] = [.root: .directory(created: .now)]
+    let chunkSize: Int
+    var nodes: [VFSPath: Node] = [.root: .directory(created: .now)]
 
     /// - Parameters:
     ///   - batchSize: items per `list` batch. Keep it small in tests to exercise batching.
@@ -90,6 +90,11 @@ public actor InMemoryProvider: FileSystemProvider {
         guard nodes[to] == nil else { throw VFSError.alreadyExists(to) }
         guard !to.hasPrefix(from) else { throw VFSError.cannotMoveIntoItself(from) }
         try requireDirectory(parentOf: to)
+        relocate(from, to: to)
+    }
+
+    /// Moves `from` and everything under it to `to`, without checks.
+    func relocate(_ from: VFSPath, to: VFSPath) {
         for (path, node) in nodes where path.hasPrefix(from) {
             let suffix = path.components.dropFirst(from.components.count)
             nodes[path] = nil
@@ -120,13 +125,13 @@ public actor InMemoryProvider: FileSystemProvider {
 
     // MARK: Internals
 
-    fileprivate func commit(_ data: Data, to path: VFSPath, options: WriteOptions) throws {
+    func commit(_ data: Data, to path: VFSPath, options: WriteOptions) throws {
         // Check again at commit time: something may have appeared at `path` since `write` was called.
         try checkCanCreateFile(at: path, overwrite: options.overwrite)
         nodes[path] = .file(data, modified: options.modified ?? .now)
     }
 
-    private func checkCanCreateFile(at path: VFSPath, overwrite: Bool) throws {
+    func checkCanCreateFile(at path: VFSPath, overwrite: Bool) throws {
         try requireDirectory(parentOf: path)
         switch nodes[path] {
         case .none: break
@@ -137,7 +142,7 @@ public actor InMemoryProvider: FileSystemProvider {
         }
     }
 
-    private func requireDirectory(parentOf path: VFSPath) throws {
+    func requireDirectory(parentOf path: VFSPath) throws {
         guard let parent = path.parent else { throw VFSError.alreadyExists(path) }
         switch nodes[parent] {
         case .none: throw VFSError.notFound(parent)
@@ -156,7 +161,7 @@ public actor InMemoryProvider: FileSystemProvider {
         return nodes.filter { $0.key.parent == path }.map { Self.item($0.key, $0.value) }
     }
 
-    private func fileData(_ path: VFSPath) throws -> Data {
+    func fileData(_ path: VFSPath) throws -> Data {
         switch nodes[path] {
         case .none: throw VFSError.notFound(path)
         case .directory: throw VFSError.isADirectory(path)
@@ -164,7 +169,7 @@ public actor InMemoryProvider: FileSystemProvider {
         }
     }
 
-    private static func item(_ path: VFSPath, _ node: Node) -> FileItem {
+    static func item(_ path: VFSPath, _ node: Node) -> FileItem {
         switch node {
         case let .directory(created):
             FileItem(path: path, kind: .directory, created: created)
@@ -206,7 +211,7 @@ private actor InMemoryWriter: FileWriter {
     }
 }
 
-private extension VFSPath {
+extension VFSPath {
     /// Joins already-validated components onto `base`. Used only for moves inside this provider.
     init(rebasing suffix: ArraySlice<String>, onto base: VFSPath) {
         var path = base

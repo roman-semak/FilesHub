@@ -37,6 +37,13 @@ public enum ProviderContract {
         case moveIntoItselfThrows
         case deleteFile
         case deleteNonEmptyDirectoryRequiresRecursive
+        case trashRemovesItemAndReportsLocation
+        case trashMissingThrowsNotFound
+        case nativeCopyCopiesFile
+        case nativeCopyExistingWithoutOverwriteThrows
+        case nativeCopyWithOverwriteReplaces
+        case nativeCopyDirectoryThrows
+        case nativeCopyCancelledMidwayLeavesNothing
 
         public var description: String {
             rawValue
@@ -60,6 +67,11 @@ public enum ProviderContract {
                 [.makeDirectory, .write, .move]
             case .deleteFile, .deleteNonEmptyDirectoryRequiresRecursive:
                 [.makeDirectory, .write, .delete]
+            case .trashRemovesItemAndReportsLocation, .trashMissingThrowsNotFound:
+                [.makeDirectory, .write, .trash]
+            case .nativeCopyCopiesFile, .nativeCopyExistingWithoutOverwriteThrows, .nativeCopyWithOverwriteReplaces,
+                 .nativeCopyDirectoryThrows, .nativeCopyCancelledMidwayLeavesNothing:
+                [.makeDirectory, .write, .nativeCopy]
             }
         }
     }
@@ -101,7 +113,7 @@ public struct ContractFailure: Error, CustomStringConvertible, Sendable {
     }
 }
 
-private struct Context {
+struct Context {
     let provider: any FileSystemProvider
     let scratch: VFSPath
     let testCase: ProviderContract.Case
@@ -259,6 +271,11 @@ private struct Context {
             try await provider.delete(file, recursive: false)
             try await expectError("stat of a deleted file", isNotFound) { _ = try await provider.stat(file) }
 
+        case .trashRemovesItemAndReportsLocation, .trashMissingThrowsNotFound, .nativeCopyCopiesFile,
+             .nativeCopyExistingWithoutOverwriteThrows, .nativeCopyWithOverwriteReplaces, .nativeCopyDirectoryThrows,
+             .nativeCopyCancelledMidwayLeavesNothing:
+            try await executeOptional()
+
         case .deleteNonEmptyDirectoryRequiresRecursive:
             let dir = try await makeSandbox()
             let sub = try dir.appending("sub")
@@ -278,19 +295,19 @@ private struct Context {
     // MARK: Helpers
 
     /// A fresh, uniquely named directory for one case.
-    private func makeSandbox() async throws -> VFSPath {
+    func makeSandbox() async throws -> VFSPath {
         let dir = try scratch.appending("\(testCase.rawValue)-\(UUID().uuidString.prefix(8))")
         try await provider.makeDirectory(dir)
         return dir
     }
 
-    private func check(_ condition: Bool, _ message: @autoclosure () -> String) throws {
+    func check(_ condition: Bool, _ message: @autoclosure () -> String) throws {
         if !condition {
             throw ContractFailure(message: message(), testCase: testCase)
         }
     }
 
-    private func expectError(
+    func expectError(
         _ what: String,
         _ matches: (VFSError) -> Bool,
         _ body: () async throws -> Void
@@ -307,40 +324,40 @@ private struct Context {
     }
 
     /// Deterministic, non-repeating-looking bytes.
-    private static func payload(_ count: Int) -> Data {
+    static func payload(_ count: Int) -> Data {
         Data((0 ..< count).map { UInt8(truncatingIfNeeded: $0 &* 31 &+ $0 >> 8) })
     }
 }
 
-private func isNotFound(_ error: VFSError) -> Bool {
+func isNotFound(_ error: VFSError) -> Bool {
     if case .notFound = error {
         return true
     }
     return false
 }
 
-private func isAlreadyExists(_ error: VFSError) -> Bool {
+func isAlreadyExists(_ error: VFSError) -> Bool {
     if case .alreadyExists = error {
         return true
     }
     return false
 }
 
-private func isNotADirectory(_ error: VFSError) -> Bool {
+func isNotADirectory(_ error: VFSError) -> Bool {
     if case .notADirectory = error {
         return true
     }
     return false
 }
 
-private func isDirectoryNotEmpty(_ error: VFSError) -> Bool {
+func isDirectoryNotEmpty(_ error: VFSError) -> Bool {
     if case .directoryNotEmpty = error {
         return true
     }
     return false
 }
 
-private func isWriterClosed(_ error: VFSError) -> Bool {
+func isWriterClosed(_ error: VFSError) -> Bool {
     if case .writerClosed = error {
         return true
     }

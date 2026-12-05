@@ -20,6 +20,10 @@ public struct ProviderCapabilities: OptionSet, Hashable, Sendable {
     public static let watch = ProviderCapabilities(rawValue: 1 << 4)
     /// `read` honours a byte range.
     public static let randomAccess = ProviderCapabilities(rawValue: 1 << 5)
+    /// The provider conforms to ``TrashingProvider`` (items can be moved to a Trash and put back).
+    public static let trash = ProviderCapabilities(rawValue: 1 << 6)
+    /// The provider conforms to ``NativeCopyingProvider`` (copies inside itself without streaming).
+    public static let nativeCopy = ProviderCapabilities(rawValue: 1 << 7)
 
     /// A fully writable file system.
     public static let readWrite: ProviderCapabilities = [.write, .move, .delete, .makeDirectory]

@@ -32,8 +32,8 @@ public protocol FileSystemProvider: Sendable {
     func move(_ from: VFSPath, to: VFSPath) async throws
 
     /// Permanently deletes an entry. A non-empty directory requires `recursive: true`,
-    /// otherwise it throws ``VFSError/directoryNotEmpty(_:)``. Moving to Trash is the
-    /// operation engine's job, not the provider's.
+    /// otherwise it throws ``VFSError/directoryNotEmpty(_:)``. Moving to the Trash is a separate,
+    /// optional ability: see ``TrashingProvider``.
     func delete(_ path: VFSPath, recursive: Bool) async throws
 
     /// Creates one directory. The parent must exist. Throws ``VFSError/alreadyExists(_:)``.

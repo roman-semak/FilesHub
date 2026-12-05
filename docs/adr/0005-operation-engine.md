@@ -1,6 +1,6 @@
 # 0005. Operation engine: planned jobs on a queue, user decisions through a resolver
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 
 ## Context

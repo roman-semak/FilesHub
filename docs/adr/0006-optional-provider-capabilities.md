@@ -1,6 +1,6 @@
 # 0006. Optional provider protocols: Trash and native copy
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 
 ## Context
