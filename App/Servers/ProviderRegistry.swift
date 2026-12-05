@@ -13,12 +13,14 @@ final class ProviderRegistry: ServerConnector {
         case sftp(SFTPProvider)
         case ftp(FTPProvider)
         case s3(S3Provider)
+        case webDAV(WebDAVProvider)
 
         var provider: any FileSystemProvider {
             switch self {
             case let .sftp(provider): provider
             case let .ftp(provider): provider
             case let .s3(provider): provider
+            case let .webDAV(provider): provider
             }
         }
 
@@ -27,6 +29,7 @@ final class ProviderRegistry: ServerConnector {
             case let .sftp(provider): try await provider.connect()
             case let .ftp(provider): try await provider.connect()
             case let .s3(provider): try await provider.connect()
+            case let .webDAV(provider): try await provider.connect()
             }
         }
 
@@ -35,6 +38,7 @@ final class ProviderRegistry: ServerConnector {
             case let .sftp(provider): await provider.disconnect()
             case let .ftp(provider): await provider.disconnect()
             case let .s3(provider): await provider.disconnect()
+            case let .webDAV(provider): await provider.disconnect()
             }
         }
     }
@@ -42,12 +46,17 @@ final class ProviderRegistry: ServerConnector {
     private let sftp: SFTPConnectionContext
     private let ftp: FTPConnectionContext
     private let s3: S3ConnectionContext
+    private let webDAV: WebDAVConnectionContext
     private var live: [ConnectionProfile.ID: Live] = [:]
 
-    init(sftp: SFTPConnectionContext, ftp: FTPConnectionContext, s3: S3ConnectionContext) {
+    init(
+        sftp: SFTPConnectionContext, ftp: FTPConnectionContext, s3: S3ConnectionContext,
+        webDAV: WebDAVConnectionContext
+    ) {
         self.sftp = sftp
         self.ftp = ftp
         self.s3 = s3
+        self.webDAV = webDAV
     }
 
     func open(_ profile: ConnectionProfile) async throws -> (provider: any FileSystemProvider, startFolder: VFSPath) {
@@ -79,8 +88,9 @@ final class ProviderRegistry: ServerConnector {
         case .sftp: .sftp(SFTPProvider(profile: profile, context: sftp))
         case .ftp, .ftps, .ftpsImplicit: .ftp(FTPProvider(profile: profile, context: ftp))
         case .s3: .s3(S3Provider(profile: profile, context: s3))
+        case .webdav, .webdavs: .webDAV(WebDAVProvider(profile: profile, context: webDAV))
         // Providers for these arrive in the next M4 steps (docs/plans/m4-remote-ii.md).
-        case .webdav, .webdavs, .smb, .googleDrive, .dropbox:
+        case .smb, .googleDrive, .dropbox:
             throw ConnectionsError.unsupportedKind(profile.kind)
         }
     }

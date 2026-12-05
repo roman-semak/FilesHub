@@ -31,6 +31,16 @@
         }
       }
     },
+    "The certificate isn’t trusted by macOS.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS не довіряє цьому сертифікату."
+          }
+        }
+      }
+    },
     "The connection to the server was lost.": {
       "localizations": {
         "uk": {
@@ -87,6 +97,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер надіслав неочікувану відповідь."
+          }
+        }
+      }
+    },
+    "The server stored the item under a different name. Avoid “?” in names on this server.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер зберіг об’єкт під іншим ім’ям. Уникайте «?» в іменах на цьому сервері."
           }
         }
       }

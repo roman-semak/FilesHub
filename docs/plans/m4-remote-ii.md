@@ -30,7 +30,7 @@ Approvals needed besides the ADRs:
 | 1 ✅ | ADRs 0010–0013, test servers in the venv (moto, wsgidav), `servers.sh` + env | docs, Tests/Integration | servers start, env file has S3/WebDAV entries |
 | 2 ✅ | Connections: kinds `s3`, `webdav`, `webdavs`, `smb`, `gdrive`, `dropbox`; `AuthMethod.accessKey` (key id + secret in Keychain) and `.oauth`; profile fields `endpoint`, `region`, `bucket`, `pathStyle`; JSON store v2 with migration from v1 | Connections | v1 → v2 migration, no secret in JSON, per-kind validation |
 | 3 ✅ | `S3Provider` (Soto): buckets as root folders (or one bucket), prefixes as folders, "folder" = `name/` marker on mkdir, list with delimiter + pagination, multipart upload (≥ 8 MB parts) with abort on cancel, server-side copy behind `.nativeCopy`, move = copy + delete (not atomic, said so in capabilities) | Providers | contract vs moto; empty-folder marker; 10k keys paginated; cancel aborts multipart (no orphan parts) |
-| 4 | `WebDAVProvider`: PROPFIND parser (Apache, nginx, Nextcloud fixtures), `.dpart` + MOVE `Overwrite: F/T`, cert trust reusing the FTPS store, redirects | Providers | contract vs wsgidav (http + https); parser fixtures; 401 → password prompt |
+| 4 ✅ | `WebDAVProvider`: PROPFIND parser (Apache, nginx, Nextcloud fixtures), `.dpart` + MOVE `Overwrite: F/T`, cert trust reusing the FTPS store, redirects | Providers | contract vs wsgidav (http + https); parser fixtures; 401 → password prompt |
 | 5 | `SMBProvider`: NetFS mount (`smb://user@host/share`), password from Keychain, mount under the system's default location, unmount on disconnect; everything else delegated to `LocalProvider` | Providers | unit tests with a fake mounter; manual check against a Mac's File Sharing (no SMB test server without root) |
 | 6 | OAuth core: `OAuthClient` (PKCE, `ASWebAuthenticationSession`, token refresh, 401 → refresh → retry once), token store in Keychain, `dualpane://oauth` handling | Connections + App | PKCE vectors (RFC 7636); refresh flow with a stub URLProtocol; expired refresh token → re-login prompt |
 | 7 | `DropboxProvider`: path-based API, `list_folder` + `continue`, upload sessions for > 150 MB, `content_hash`, rate-limit `Retry-After` | Providers | stub-server tests (URLProtocol) incl. 429; manual against a real account |
@@ -51,6 +51,12 @@ Step 3 notes:
 - Pagination is tested with 1,050 keys in pages of 100 (the same code path as 10k keys in pages of 1000, but much faster on moto).
 - Large-object copy (over 5 GiB via `UploadPartCopy`) is tested with small limits.
 - Still to do by hand: a run against real R2 or MinIO, and a custom-CA endpoint (self-signed TLS isn't supported yet).
+
+Step 4 notes:
+- Uploads are spooled to a local temp file, then sent with `PUT` to `.dpart` and renamed with `MOVE`. The spool lets URLSession resend the file after a 401.
+- Copy and move happen on the server (`COPY`/`MOVE`), and the target is checked afterwards. wsgidav decodes `Destination` before splitting it, so `a?b` turns into `a`; that is now an error instead of a silent success.
+- Redirects keep their method, but only on the same host.
+- The test servers needed a larger cheroot queue (`request_queue_size` 256), because parallel TLS handshakes were being dropped.
 
 Then: tick M4 in ROADMAP and CLAUDE.md.
 

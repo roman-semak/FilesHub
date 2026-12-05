@@ -65,6 +65,7 @@ CONF
   "provider_mapping": {"/": "$DIR/dav-root"},
   "http_authenticator": {"accept_basic": true, "accept_digest": true, "default_to_digest": false},
   "simple_dc": {"user_mapping": {"*": {"dualpane": {"password": "$(cat "$DIR/ftp-password")"}}}},
+  "server_args": {"request_queue_size": 256, "numthreads": 64},
   "verbose": 1
 }
 CONF

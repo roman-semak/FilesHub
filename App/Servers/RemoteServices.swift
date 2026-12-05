@@ -29,9 +29,10 @@ final class RemoteServices {
                 hostKeys: TrustedHostKeyStore.defaultStore(),
                 sshConfig: SSHConfig.load()
             )
-            let ftp = try FTPConnectionContext(
-                secrets: secrets, prompter: prompts, certificates: TrustedCertificateStore.defaultStore()
-            )
+            // FTPS and WebDAV share the user's trusted certificates.
+            let certificates = try TrustedCertificateStore.defaultStore()
+            let ftp = FTPConnectionContext(secrets: secrets, prompter: prompts, certificates: certificates)
+            let webDAV = WebDAVConnectionContext(secrets: secrets, prompter: prompts, certificates: certificates)
             let s3 = S3ConnectionContext(secrets: secrets, prompter: prompts)
             let store = try ConnectionStore(fileURL: ConnectionStore.defaultFileURL())
             edits = try RemoteEditsModel(local: local, cacheFolder: Self.editCacheFolder()) {
@@ -40,7 +41,12 @@ final class RemoteServices {
             edits.trashLeftovers()
             self.prompts = prompts
             servers = ServersModel(
-                store: store, secrets: secrets, connector: ProviderRegistry(sftp: sftp, ftp: ftp, s3: s3)
+                store: store, secrets: secrets, connector: ProviderRegistry(
+                    sftp: sftp,
+                    ftp: ftp,
+                    s3: s3,
+                    webDAV: webDAV
+                )
             )
         } catch {
             Logger.app.error("Servers are unavailable: \(error.localizedDescription, privacy: .public)")
