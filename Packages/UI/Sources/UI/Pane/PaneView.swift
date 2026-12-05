@@ -40,16 +40,10 @@ struct PaneView: View {
     }
 
     private var header: some View {
-        Text(model.path.string)
-            .font(.callout.weight(isActive ? .semibold : .regular))
-            .foregroundStyle(isActive ? .primary : .secondary)
-            .lineLimit(1)
-            .truncationMode(.head)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .background(isActive ? Color.accentColor.opacity(0.12) : Color.clear)
-            .accessibilityLabel(String(localized: "Current folder: \(model.path.string)", bundle: .module))
+        PathBar(path: model.path, isActive: isActive) { folder, child in
+            onActivate()
+            model.navigate(to: folder, selecting: child)
+        }
     }
 
     private var statusBar: some View {

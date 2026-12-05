@@ -56,6 +56,11 @@ public struct VFSPath: Hashable, Sendable, Codable, CustomStringConvertible {
         return VFSPath(validatedComponents: components + [name])
     }
 
+    /// Every path from the root down to and including this one, e.g. `/`, `/Users`, `/Users/roman`.
+    public var lineage: [VFSPath] {
+        (0 ... components.count).map { VFSPath(validatedComponents: Array(components.prefix($0))) }
+    }
+
     /// `true` if `self` equals `other` or is inside it.
     public func hasPrefix(_ other: VFSPath) -> Bool {
         components.starts(with: other.components)

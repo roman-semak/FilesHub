@@ -9,6 +9,11 @@ struct VFSPathTests {
         #expect(try VFSPath("/../..").isRoot)
     }
 
+    @Test func lineageGoesFromRootToSelf() throws {
+        #expect(try VFSPath("/a/b").lineage.map(\.string) == ["/", "/a", "/a/b"])
+        #expect(VFSPath.root.lineage == [.root])
+    }
+
     @Test func rejectsRelativePaths() {
         #expect(throws: CoreError.notAbsolute("a/b")) { try VFSPath("a/b") }
         #expect(throws: CoreError.notAbsolute("")) { try VFSPath("") }
