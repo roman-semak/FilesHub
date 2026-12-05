@@ -24,6 +24,16 @@ final class PaneNSTableView: NSTableView {
         }
     }
 
+    /// Edit ▸ Copy / Paste send `copy:` / `paste:` to the first responder. Answering them here makes
+    /// the standard menu items (and ⌘C / ⌘V) work on files while the table has focus.
+    @objc func copy(_: Any?) {
+        onCommand?(.copyItems)
+    }
+
+    @objc func paste(_: Any?) {
+        onCommand?(.paste)
+    }
+
     override func becomeFirstResponder() -> Bool {
         let accepted = super.becomeFirstResponder()
         if accepted {

@@ -1,0 +1,179 @@
+import AppKit
+import Core
+import Operations
+import VFS
+
+/// File commands of the window: they need both panes, the clipboard or a dialog.
+extension DualPaneViewModel {
+    /// Runs a file command from the pane at `side`. Returns `false` if it isn't a file command.
+    func performFileCommand(_ command: PaneCommand, from side: Side) -> Bool {
+        let pane = pane(side)
+        switch command {
+        case .copyToOtherPane, .moveToOtherPane:
+            startTransfer(from: side, isMove: command == .moveToOtherPane)
+        case .rename:
+            guard let item = pane.cursorItem, let folder = item.path.parent else { break }
+            prompt = .name(NameDraft(purpose: .rename(item), provider: pane.provider, folder: folder, name: item.name))
+        case .newFolder, .newFile:
+            let isFolder = command == .newFolder
+            prompt = .name(NameDraft(
+                purpose: isFolder ? .newFolder : .newFile, provider: pane.provider, folder: pane.path,
+                name: isFolder
+                    ? String(localized: "New Folder", bundle: .module)
+                    : String(localized: "New File.txt", bundle: .module)
+            ))
+        case .trash:
+            moveToTrash(from: pane)
+        case .deletePermanently:
+            let items = pane.operationTargets
+            if !items.isEmpty {
+                prompt = .deletion(DeletionDraft(provider: pane.provider, items: items, trashUnavailable: false))
+            }
+        case .copyItems:
+            copyToPasteboard(from: pane)
+        case .paste, .moveHere:
+            paste(into: pane, isMove: command == .moveHere)
+        default:
+            return false
+        }
+        return true
+    }
+
+    // MARK: Copy and move
+
+    private func startTransfer(from side: Side, isMove: Bool) {
+        let source = pane(side)
+        let target = pane(side.other)
+        let items = source.operationTargets
+        guard !items.isEmpty else { return }
+        prompt = .transfer(TransferDraft(
+            isMove: isMove, source: source.provider, items: items,
+            destination: target.provider, destinationPath: target.path.string
+        ))
+    }
+
+    /// Starts the copy or move with the destination the user confirmed. An existing folder receives
+    /// the items; for a single item, a path in an existing folder also gives it a new name.
+    /// Returns `false` (and shows why in the dialog) if the destination isn't usable.
+    @discardableResult
+    public func confirmTransfer(_ draft: TransferDraft, destination text: String) async -> Bool {
+        var draft = draft
+        draft.destinationPath = text
+        do {
+            let (folder, name) = try await resolveDestination(text, for: draft)
+            let transfer = Transfer(
+                from: draft.source, items: draft.items.map(\.path), to: draft.destination, folder: folder,
+                targetName: name
+            )
+            let request: OperationRequest = draft.isMove ? .move(transfer) : .copy(transfer)
+            prompt = nil
+            await operations.run(request, title: OperationTitle.make(for: request))
+            return true
+        } catch {
+            draft.error = error.localizedDescription
+            prompt = .transfer(draft)
+            return false
+        }
+    }
+
+    private func resolveDestination(_ text: String, for draft: TransferDraft) async throws -> (VFSPath, String?) {
+        let path = try VFSPath(text.trimmingCharacters(in: .whitespaces))
+        if let item = try? await draft.destination.stat(path), item.kind == .directory {
+            return (path, nil)
+        }
+        guard draft.items.count == 1, let parent = path.parent,
+              let folder = try? await draft.destination.stat(parent), folder.kind == .directory
+        else {
+            throw VFSError.notFound(path)
+        }
+        return (parent, path.name)
+    }
+
+    // MARK: Names
+
+    /// Creates or renames with the name the user typed. Returns `false` if the name is invalid.
+    @discardableResult
+    public func confirmName(_ draft: NameDraft, name: String) async -> Bool {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty, !trimmed.contains("/"), trimmed != ".", trimmed != "..",
+              let target = try? draft.folder.appending(trimmed)
+        else {
+            var draft = draft
+            draft.name = name
+            draft.error = OperationError.invalidName(name).localizedDescription
+            prompt = .name(draft)
+            return false
+        }
+        prompt = nil
+        let request: OperationRequest = switch draft.purpose {
+        case .newFolder: .makeDirectory(Location(draft.provider, target))
+        case .newFile: .makeFile(Location(draft.provider, target))
+        case let .rename(item): .rename(Location(draft.provider, item.path), newName: trimmed)
+        }
+        let pane = activePane
+        let id = await operations.run(request, title: OperationTitle.make(for: request))
+        if case .completed = await operations.result(of: id).state {
+            pane.reveal(target)
+        }
+        return true
+    }
+
+    // MARK: Trash and delete
+
+    private func moveToTrash(from pane: PaneViewModel) {
+        let items = pane.operationTargets
+        guard !items.isEmpty else { return }
+        guard pane.provider.capabilities.contains(.trash) else {
+            // Never fall back to deleting silently: ask first.
+            prompt = .deletion(DeletionDraft(provider: pane.provider, items: items, trashUnavailable: true))
+            return
+        }
+        let request = OperationRequest.trash(pane.provider, items.map(\.path))
+        Task { await operations.run(request, title: OperationTitle.make(for: request)) }
+    }
+
+    /// Deletes permanently after the user confirmed.
+    public func confirmDeletion(_ draft: DeletionDraft) async {
+        prompt = nil
+        let request = OperationRequest.delete(draft.provider, draft.items.map(\.path))
+        await operations.run(request, title: OperationTitle.make(for: request))
+    }
+
+    /// Closes the dialog without doing anything.
+    public func dismissPrompt() {
+        prompt = nil
+    }
+
+    // MARK: Clipboard
+
+    private func copyToPasteboard(from pane: PaneViewModel) {
+        let items = pane.operationTargets
+        guard !items.isEmpty else { return }
+        FilePasteboard.write(items, provider: pane.provider.id, fileURL: { pane.previewURL?($0) }, to: pasteboard)
+    }
+
+    private func paste(into pane: PaneViewModel, isMove: Bool) {
+        guard let content = FilePasteboard.read(from: pasteboard) else {
+            NSSound.beep()
+            return
+        }
+        let source: (any FileSystemProvider)?
+        let paths: [VFSPath]
+        switch content {
+        case let .items(providerID, items):
+            source = [left, right].first { $0.provider.id == providerID }?.provider
+                ?? fileURLProvider.flatMap { $0.id == providerID ? $0 : nil }
+            paths = items
+        case let .fileURLs(items):
+            source = fileURLProvider
+            paths = items
+        }
+        guard let source else {
+            NSSound.beep()
+            return
+        }
+        let transfer = Transfer(from: source, items: paths, to: pane.provider, folder: pane.path)
+        let request: OperationRequest = isMove ? .move(transfer) : .copy(transfer)
+        Task { await operations.run(request, title: OperationTitle.make(for: request)) }
+    }
+}

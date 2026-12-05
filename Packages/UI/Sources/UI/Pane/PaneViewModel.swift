@@ -38,6 +38,8 @@ public final class PaneViewModel {
     public internal(set) var isCalculatingSizes = false
     /// Increases when the user asks to toggle Quick Look; the table owns the panel and reacts.
     public internal(set) var quickLookRequest = 0
+    /// An item to put the cursor on as soon as it is listed (a new folder, a renamed file).
+    @ObservationIgnored var pendingReveal: VFSPath?
 
     /// Current sort. Changing it re-sorts in the background.
     public var sortOrder: FileSortOrder {
@@ -302,6 +304,7 @@ public final class PaneViewModel {
 
     private func publish(rows: [FileItem], diff: RowDiff) {
         snapshot = PaneSnapshot(version: snapshot.version + 1, rows: rows, diff: diff)
+        revealPendingItem()
     }
 
     private func selectAfterLoad(_ child: VFSPath?) {

@@ -33,11 +33,33 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     case nextTab
     /// Select the previous tab, wrapping around.
     case previousTab
+    /// Copy the selection to the other pane's folder (F5).
+    case copyToOtherPane
+    /// Move the selection to the other pane's folder (F6).
+    case moveToOtherPane
+    /// Rename the item under the cursor (⇧F6, F2).
+    case rename
+    /// Create a folder here (F7).
+    case newFolder
+    /// Create an empty file here.
+    case newFile
+    /// Move the selection to the Trash (F8, ⌘⌫).
+    case trash
+    /// Delete the selection permanently, after confirmation (⇧F8, ⌥⌘⌫).
+    case deletePermanently
+    /// Put the selection on the clipboard (⌘C).
+    case copyItems
+    /// Copy the clipboard's items here (⌘V).
+    case paste
+    /// Move the clipboard's items here (⌥⌘V).
+    case moveHere
 
-    /// Commands the window handles, because they act on more than one pane or tab.
+    /// Commands the window handles, because they act on more than one pane or tab, or open a dialog.
     public var isWindowCommand: Bool {
         switch self {
-        case .switchPane, .newTab, .closeTab, .nextTab, .previousTab: true
+        case .switchPane, .newTab, .closeTab, .nextTab, .previousTab,
+             .copyToOtherPane, .moveToOtherPane, .rename, .newFolder, .newFile, .trash, .deletePermanently,
+             .copyItems, .paste, .moveHere: true
         default: false
         }
     }
@@ -80,6 +102,21 @@ public enum PaneKeymap {
         Binding(keyCode: 48, modifiers: [.control, .shift], command: .previousTab), // ⌃⇧Tab
         Binding(keyCode: 30, modifiers: [.command, .shift], command: .nextTab), // ⇧⌘] (Finder)
         Binding(keyCode: 33, modifiers: [.command, .shift], command: .previousTab), // ⇧⌘[ (Finder)
+        // File operations: Total Commander F-keys, plus Finder's shortcuts.
+        Binding(keyCode: 96, modifiers: [], command: .copyToOtherPane), // F5
+        Binding(keyCode: 97, modifiers: [], command: .moveToOtherPane), // F6
+        Binding(keyCode: 97, modifiers: [.shift], command: .rename), // ⇧F6
+        Binding(keyCode: 120, modifiers: [], command: .rename), // F2
+        Binding(keyCode: 98, modifiers: [], command: .newFolder), // F7
+        Binding(keyCode: 45, modifiers: [.command, .shift], command: .newFolder), // ⇧⌘N (Finder)
+        Binding(keyCode: 45, modifiers: [.command, .option], command: .newFile), // ⌥⌘N
+        Binding(keyCode: 100, modifiers: [], command: .trash), // F8
+        Binding(keyCode: 51, modifiers: [.command], command: .trash), // ⌘⌫ (Finder)
+        Binding(keyCode: 100, modifiers: [.shift], command: .deletePermanently), // ⇧F8
+        Binding(keyCode: 51, modifiers: [.command, .option], command: .deletePermanently), // ⌥⌘⌫ (Finder)
+        Binding(keyCode: 8, modifiers: [.command], command: .copyItems), // ⌘C
+        Binding(keyCode: 9, modifiers: [.command], command: .paste), // ⌘V
+        Binding(keyCode: 9, modifiers: [.command, .option], command: .moveHere), // ⌥⌘V (Finder)
     ]
 
     /// The command bound to a key press, if any.

@@ -1,6 +1,8 @@
+import AppKit
 import Core
 import Observation
 import Operations
+import VFS
 
 /// The two panes of a window and which one has keyboard focus.
 @MainActor
@@ -28,6 +30,13 @@ public final class DualPaneViewModel {
     public let sidebar: SidebarModel
     /// File operations started from this window.
     public let operations: OperationsCenter
+    /// The dialog a file command is waiting on (F5 destination, a name, a delete confirmation).
+    public internal(set) var prompt: OperationPrompt?
+    /// The provider that owns file URLs pasted or dropped from other apps (the local disk).
+    /// The app sets it: only the app knows which provider is the local disk.
+    @ObservationIgnored public var fileURLProvider: (any FileSystemProvider)?
+    /// Where ⌘C / ⌘V go. Tests use a private pasteboard.
+    @ObservationIgnored public var pasteboard: NSPasteboard = .general
 
     /// Creates a window model with one tab per side.
     public init(
@@ -100,7 +109,10 @@ public final class DualPaneViewModel {
         case .closeTab: tabs(side).closeSelected()
         case .nextTab: tabs(side).selectRelative(1)
         case .previousTab: tabs(side).selectRelative(-1)
-        default: pane(side).perform(command)
+        default:
+            if !performFileCommand(command, from: side) {
+                pane(side).perform(command)
+            }
         }
     }
 

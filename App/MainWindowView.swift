@@ -32,6 +32,9 @@ struct MainWindowView: View {
             pane.onOpenFile = openLocally
             pane.previewURL = localURL
         }
-        return DualPaneViewModel(left: left, right: right, sidebar: sidebar)
+        let model = DualPaneViewModel(left: left, right: right, sidebar: sidebar)
+        // Files pasted or dropped from Finder are local files.
+        model.fileURLProvider = provider
+        return model
     }
 }

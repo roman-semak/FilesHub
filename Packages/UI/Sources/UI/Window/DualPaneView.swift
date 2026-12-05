@@ -26,6 +26,15 @@ public struct DualPaneView: View {
             }
         }
         .operationsSheets(model.operations)
+        .sheet(item: Binding(get: { model.prompt }, set: {
+            if $0 == nil {
+                model.dismissPrompt()
+            }
+        })) { prompt in
+            OperationPromptSheet(prompt: prompt, model: model)
+                // A new draft (e.g. one with an error) keeps the typed text: same id, same view.
+                .id(prompt.id)
+        }
         // Lets the menu bar (DualPaneCommands) reach the model of the focused window.
         .focusedSceneValue(\.dualPane, model)
         .onAppear { model.start() }
