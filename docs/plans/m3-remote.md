@@ -12,9 +12,17 @@ One commit per step, tests in the same commit, push after `check` passes.
 | 5 | `FTPProvider` on libcurl: connection pool, FEAT/MLSD/LIST, passive, FTPS explicit/implicit, cert trust, replace without atomic rename | Providers | listing parsers on fixtures (vsftpd, ProFTPD, Pure-FTPd, IIS, FileZilla); VFS contract against vsftpd plain + TLS; back-pressure and cancel |
 | 6 | Connect UI: "Connect to Server…" (⇧⌘K), profile editor with "Test connection", sidebar "Servers", open in active pane (the tab gets a pane on the new provider), path bar `sftp://user@host`, password / passphrase / host key / certificate sheets, "Save in Keychain" | UI + App | view-model tests with a scripted prompter; provider ids never contain secrets |
 | 7 ✅ | Remote operations polish: per-server concurrency, network errors → retry dialog, reconnect after a dropped connection, refresh panes without watch | Providers + UI | kill the connection mid-copy → retry succeeds |
-| 8 | Edit remote file locally (F4 on a remote file): download to a temp folder, open in the default app, watch, upload on save; if the remote changed meanwhile → conflict dialog; sessions list with "Stop" | Features + UI | save → upload; remote changed → asked; stop cleans the temp copy |
+| 8 ✅ | Edit remote file locally (F4 on a remote file): download to a temp folder, open in the default app, watch, upload on save; if the remote changed meanwhile → conflict dialog; sessions list with "Stop" | Features + UI | save → upload; remote changed → asked; stop cleans the temp copy |
 
-Then: tick M3 in ROADMAP.
+Then: tick M3 in ROADMAP. ✅
+
+Step 8 notes: `Features/RemoteEdit/RemoteEditor` (actor) keeps copies in
+`~/Library/Caches/app.dualpane/Edit/<session>/`, watches them through the local provider's FSEvents
+watch (1 s debounce) and uploads through the remote provider (`.dpart` + rename). Before each upload
+the server file's size and date are compared with the version the copy came from; a difference is a
+conflict (Upload Mine / Use Server Version / Not Now). Copies left by a crash go to the Trash at the
+next launch instead of being deleted. Uploads don't go through the operation queue: a save is one
+small file, and the conflict question differs from the queue's "replace?".
 
 Step 7 notes: per-server concurrency = one multiplexed SSH connection for SFTP, a pool of
 `FTPConnectionContext.maxConnections` (4) for FTP. The retry dialog and refreshing unwatched panes

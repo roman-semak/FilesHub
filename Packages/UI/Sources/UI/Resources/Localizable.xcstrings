@@ -203,6 +203,26 @@
         }
       }
     },
+    "Can’t open “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається відкрити «%@»"
+          }
+        }
+      }
+    },
+    "Changed on the server — not uploaded": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змінено на сервері — не закачано"
+          }
+        }
+      }
+    },
     "Choose the private key (not the .pub file).": {
       "localizations": {
         "uk": {
@@ -493,6 +513,26 @@
         }
       }
     },
+    "Discard Changes": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкинути зміни"
+          }
+        }
+      }
+    },
+    "Discard changes to “%@”?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкинути зміни в «%@»?"
+          }
+        }
+      }
+    },
     "Disconnect": {
       "localizations": {
         "uk": {
@@ -529,6 +569,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "DualPane потребує повного доступу до диска, щоб показати цю папку."
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Редагувати"
           }
         }
       }
@@ -963,12 +1013,32 @@
         }
       }
     },
+    "No remote files are being edited": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає віддалених файлів, що редагуються"
+          }
+        }
+      }
+    },
     "No saved servers": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Немає збережених серверів"
+          }
+        }
+      }
+    },
+    "Not Now": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не зараз"
           }
         }
       }
@@ -1163,6 +1233,16 @@
         }
       }
     },
+    "Remote Files Being Edited": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Віддалені файли, що редагуються"
+          }
+        }
+      }
+    },
     "Rename": {
       "localizations": {
         "uk": {
@@ -1213,6 +1293,16 @@
         }
       }
     },
+    "Resolve…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вирішити…"
+          }
+        }
+      }
+    },
     "Resume": {
       "localizations": {
         "uk": {
@@ -1259,6 +1349,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Зберегти"
+          }
+        }
+      }
+    },
+    "Saves are uploaded automatically": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збереження закачуються автоматично"
           }
         }
       }
@@ -1353,6 +1453,16 @@
         }
       }
     },
+    "Someone changed it after you opened it. Uploading your version replaces their changes; using the server version replaces yours.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хтось змінив його після того, як ви його відкрили. Якщо закачати вашу версію, вона замінить їхні зміни; якщо взяти версію з сервера, вона замінить ваші."
+          }
+        }
+      }
+    },
     "Start folder": {
       "localizations": {
         "uk": {
@@ -1369,6 +1479,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Зупинити"
+          }
+        }
+      }
+    },
+    "Stop uploading changes and delete the local copy": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Припинити закачувати зміни й видалити локальну копію"
           }
         }
       }
@@ -1399,6 +1519,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Елементи буде видалено одразу. Цю дію не можна скасувати."
+          }
+        }
+      }
+    },
+    "The latest changes haven’t been uploaded to the server.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Останні зміни ще не закачано на сервер."
           }
         }
       }
@@ -1523,6 +1653,56 @@
         }
       }
     },
+    "Upload Mine": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закачати мою"
+          }
+        }
+      }
+    },
+    "Upload failed: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося закачати: %@"
+          }
+        }
+      }
+    },
+    "Uploaded at %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закачано о %@"
+          }
+        }
+      }
+    },
+    "Uploading…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закачування…"
+          }
+        }
+      }
+    },
+    "Use Server Version": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Взяти версію з сервера"
+          }
+        }
+      }
+    },
     "User": {
       "localizations": {
         "uk": {
@@ -1549,6 +1729,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS не довіряє сертифікату сервера (%@). Підключайтеся, лише якщо знаєте, що сервер використовує власний сертифікат."
+          }
+        }
+      }
+    },
+    "“%@” changed on the server": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» змінено на сервері"
           }
         }
       }

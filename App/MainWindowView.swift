@@ -14,6 +14,7 @@ struct MainWindowView: View {
         let panes = Self.makePanes(provider: provider, sidebar: sidebar)
         panes.servers = remote?.servers
         panes.authPrompts = remote?.prompts
+        panes.remoteEdits = remote?.edits
         _panes = State(initialValue: panes)
     }
 

@@ -37,6 +37,9 @@ public struct DualPaneCommands: Commands {
                 .keyboardShortcut("k", modifiers: [.command, .shift])
                 .disabled(model?.servers == nil)
             Divider()
+            Button(String(localized: "Edit", bundle: .module)) { perform(.edit) }
+                .keyboardShortcut(Self.functionKey(NSF4FunctionKey), modifiers: [])
+                .disabled(!isIdle || model?.activePane.cursorItem.map { $0.kind == .directory } ?? true)
             Button(String(localized: "Copy to Other Pane", bundle: .module)) { perform(.copyToOtherPane) }
                 .keyboardShortcut(Self.functionKey(NSF5FunctionKey), modifiers: [])
                 .disabled(!hasTargets)

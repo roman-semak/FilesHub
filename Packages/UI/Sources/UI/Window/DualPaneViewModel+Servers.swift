@@ -25,6 +25,8 @@ public extension DualPaneViewModel {
                 provider: provider, path: folder, sortOrder: activePane.sortOrder, showsHidden: activePane.showsHidden
             )
             pane.locationName = profile.displayAddress
+            // Opening a file on a server edits a local copy (the same as F4).
+            pane.onOpenFile = { [weak self] item in self?.editRemote(item, on: provider) }
             tabs(side).replaceSelected(with: pane)
         } catch {
             if error is CancellationError || (error as? CancellableConnectionError)?
@@ -60,6 +62,21 @@ public extension DualPaneViewModel {
         case .add:
             serverSheet = .edit(ConnectionProfile(name: "", kind: .sftp, host: ""), isNew: true)
         }
+    }
+
+    /// F4: local files open in their default app, files on a server get a remote-edit session.
+    internal func edit(from pane: PaneViewModel) {
+        guard let item = pane.cursorItem, item.kind != .directory else { return }
+        if let local = fileURLProvider, pane.provider.id == local.id {
+            localOpenFile?(item)
+        } else {
+            editRemote(item, on: pane.provider)
+        }
+    }
+
+    internal func editRemote(_ item: FileItem, on provider: any FileSystemProvider) {
+        guard let remoteEdits else { return }
+        Task { await remoteEdits.edit(item, on: provider) }
     }
 
     /// The saved server shown in the active pane, if it shows one.

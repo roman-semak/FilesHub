@@ -35,6 +35,9 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     case previousTab
     /// Copy the selection to the other pane's folder (F5).
     case copyToOtherPane
+    /// Edit the file under the cursor (F4): local files open in their default app; files on a
+    /// server are downloaded, opened, and every save is uploaded back.
+    case edit
     /// Move the selection to the other pane's folder (F6).
     case moveToOtherPane
     /// Rename the item under the cursor (⇧F6, F2).
@@ -58,7 +61,7 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     public var isWindowCommand: Bool {
         switch self {
         case .switchPane, .newTab, .closeTab, .nextTab, .previousTab,
-             .copyToOtherPane, .moveToOtherPane, .rename, .newFolder, .newFile, .trash, .deletePermanently,
+             .copyToOtherPane, .moveToOtherPane, .edit, .rename, .newFolder, .newFile, .trash, .deletePermanently,
              .copyItems, .paste, .moveHere: true
         default: false
         }
@@ -103,6 +106,7 @@ public enum PaneKeymap {
         Binding(keyCode: 30, modifiers: [.command, .shift], command: .nextTab), // ⇧⌘] (Finder)
         Binding(keyCode: 33, modifiers: [.command, .shift], command: .previousTab), // ⇧⌘[ (Finder)
         // File operations: Total Commander F-keys, plus Finder's shortcuts.
+        Binding(keyCode: 118, modifiers: [], command: .edit), // F4
         Binding(keyCode: 96, modifiers: [], command: .copyToOtherPane), // F5
         Binding(keyCode: 97, modifiers: [], command: .moveToOtherPane), // F6
         Binding(keyCode: 97, modifiers: [.shift], command: .rename), // ⇧F6

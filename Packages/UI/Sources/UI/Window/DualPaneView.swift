@@ -31,6 +31,11 @@ public struct DualPaneView: View {
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
+                if let remoteEdits = model.remoteEdits, !remoteEdits.sessions.isEmpty {
+                    RemoteEditsToolbarButton(model: remoteEdits)
+                }
+            }
+            ToolbarItem(placement: .primaryAction) {
                 OperationsToolbarButton(center: model.operations)
             }
         }
@@ -52,6 +57,7 @@ public struct DualPaneView: View {
         // Only the key window shows connection questions, and not while a servers sheet is up
         // (that sheet shows them itself).
         .authPrompts(model.authPrompts, isEnabled: controlActiveState == .key && model.serverSheet == nil)
+        .remoteEditAlerts(model.remoteEdits, isEnabled: controlActiveState == .key)
         .alert(
             String(localized: "Can’t connect to “\(model.connectionError?.serverName ?? "")”", bundle: .module),
             isPresented: Binding(

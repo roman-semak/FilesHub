@@ -9,7 +9,8 @@ extension PaneViewModel {
         case .reload: reload()
         case .quickLook: quickLookRequest += 1
         case .calculateSizes: calculateFolderSizes()
-        case .switchPane, .newTab, .closeTab, .nextTab, .previousTab, .copyToOtherPane, .moveToOtherPane, .rename,
+        case .switchPane, .newTab, .closeTab, .nextTab, .previousTab, .copyToOtherPane, .moveToOtherPane, .edit,
+             .rename,
              .newFolder, .newFile, .trash, .deletePermanently, .copyItems, .paste, .moveHere:
             break // handled by the window
         }

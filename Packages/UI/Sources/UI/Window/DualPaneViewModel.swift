@@ -47,6 +47,8 @@ public final class DualPaneViewModel {
     public var serverSheet: ServerSheet?
     /// Asks for passwords and server trust while connecting (shared by all windows). The app sets it.
     @ObservationIgnored public var authPrompts: AuthPromptCenter?
+    /// Remote files being edited locally (shared by all windows); `nil` without server support.
+    @ObservationIgnored public var remoteEdits: RemoteEditsModel?
     /// "Open file" and Quick Look for local panes, kept to build local panes again later
     /// (e.g. when the sidebar sends a remote tab back to a local folder).
     @ObservationIgnored let localOpenFile: (@MainActor (FileItem) -> Void)?
@@ -131,6 +133,7 @@ public final class DualPaneViewModel {
         case .closeTab: tabs(side).closeSelected()
         case .nextTab: tabs(side).selectRelative(1)
         case .previousTab: tabs(side).selectRelative(-1)
+        case .edit: edit(from: pane(side))
         default:
             if !performFileCommand(command, from: side) {
                 pane(side).perform(command)

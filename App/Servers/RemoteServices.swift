@@ -1,8 +1,11 @@
+import AppKit
 import Connections
+import Core
 import Foundation
 import os
 import Providers
 import UI
+import VFS
 
 /// Builds the shared pieces for remote servers: saved profiles, Keychain, trusted keys and
 /// certificates, the prompt center and the provider registry. One instance per app.
@@ -10,9 +13,11 @@ import UI
 final class RemoteServices {
     let servers: ServersModel
     let prompts: AuthPromptCenter
+    let edits: RemoteEditsModel
 
     /// `nil` if Application Support can't be used; the app then runs without servers.
-    init?() {
+    /// - Parameter local: the local disk, where copies of edited remote files are kept.
+    init?(local: any FileSystemProvider) {
         // swift-log (Citadel, SwiftNIO) → os.Logger, warnings only. Must run once per process.
         RemoteLogging.bootstrap()
         do {
@@ -28,6 +33,10 @@ final class RemoteServices {
                 secrets: secrets, prompter: prompts, certificates: TrustedCertificateStore.defaultStore()
             )
             let store = try ConnectionStore(fileURL: ConnectionStore.defaultFileURL())
+            edits = try RemoteEditsModel(local: local, cacheFolder: Self.editCacheFolder()) {
+                NSWorkspace.shared.open($0)
+            }
+            edits.trashLeftovers()
             self.prompts = prompts
             servers = ServersModel(
                 store: store, secrets: secrets, connector: ProviderRegistry(sftp: sftp, ftp: ftp)
@@ -38,5 +47,13 @@ final class RemoteServices {
         }
         let servers = servers
         Task { await servers.load() }
+    }
+
+    /// `~/Library/Caches/app.dualpane/Edit`: copies of remote files being edited.
+    private static func editCacheFolder() throws -> VFSPath {
+        let caches = try FileManager.default.url(
+            for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: false
+        )
+        return try VFSPath(caches.appending(path: "app.dualpane/Edit").path)
     }
 }

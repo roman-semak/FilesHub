@@ -44,7 +44,7 @@ Packages/
   Connections/            # saved servers, Keychain secrets, ssh config, auth prompts (ADR 0009)
   Providers/              # Local, SFTP, FTP, SMB, WebDAV, S3, GDrive, Dropbox, Archive
   Operations/             # operation engine: queue, copy/move/delete/sync, conflicts
-  Features/               # BatchRename, FolderCompare, Search, Preview, Git status
+  Features/               # RemoteEdit, BatchRename, FolderCompare, Search, Preview, Git status
   UI/                     # pane views, table controllers, sidebar, palette, theming
 Tests/Integration/        # local sshd + pyftpdlib provider tests (servers.sh)
 docs/                     # ADRs (docs/adr/NNNN-title.md), ROADMAP.md
@@ -151,7 +151,7 @@ protocol FileSystemProvider: Sendable {
 - [ ] **M0 Foundation** — XcodeGen, packages skeleton, CI (build+test+lint), signing & notarization, Sparkle stub
 - [ ] **M1 Local dual-pane MVP** — virtualized panes, columns/sorting, keyboard nav, history, tabs, sidebar, path bar, FSEvents live refresh, Quick Look, hidden files
 - [x] **M2 File operations** — copy/move/delete/rename/mkdir, operation queue (progress/pause/cancel), conflict dialog, drag & drop (incl. Finder), undo for basic ops
-- [ ] **M3 Remote I** — SFTP (password, keys, ssh config), FTP/FTPS, connection manager + Keychain, edit-remote-file-locally with auto upload
+- [x] **M3 Remote I** — SFTP (password, keys, ssh config), FTP/FTPS, connection manager + Keychain, edit-remote-file-locally with auto upload
 - [ ] **M4 Remote II** — S3-compatible, WebDAV, SMB, Google Drive & Dropbox (OAuth)
 - [ ] **M5 Power tools** — folder compare & sync (dry-run preview), batch rename (patterns, counters, regex, preview), search by name/content
 - [ ] **M6 Viewers & integrations** — archives as folders + create archive, built-in viewer/text editor, open in terminal, Git status column, ⌘K palette, Quick Open, app uninstaller

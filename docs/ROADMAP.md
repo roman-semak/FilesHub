@@ -34,9 +34,10 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 - [x] Benchmark: copy 10k small files: engine ~1.45 s vs `FileManager.copyItem` ~1.25 s and `ditto` ~1.7 s (≈1.17×; Finder itself can't be scripted, see `CopyBenchmarkTests`)
 
 ## M3 Remote I (4 weeks)
-- [ ] SFTP (password, keys, ssh config), FTP/FTPS
-- [ ] Connection manager, secrets in Keychain
-- [ ] Edit remote file locally with auto-upload on save
+- [x] SFTP (password, keys, ssh config), FTP/FTPS. *Implicit FTPS and SSH password login have no
+  integration test (test servers can't do them); ECDSA keys unsupported (Citadel).*
+- [x] Connection manager, secrets in Keychain
+- [x] Edit remote file locally with auto-upload on save (F4; conflict check against the server)
 
 ## M4 Remote II (4–6 weeks)
 - [ ] S3 and compatible stores (B2, R2, MinIO), WebDAV, SMB

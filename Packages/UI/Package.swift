@@ -38,6 +38,7 @@ let package = Package(
                 .product(name: "Operations", package: "Operations"),
                 .product(name: "Connections", package: "Connections"),
                 .product(name: "ConnectionsTestSupport", package: "Connections"),
+                .product(name: "Features", package: "Features"),
             ]
         ),
     ]

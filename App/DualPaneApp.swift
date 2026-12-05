@@ -10,13 +10,16 @@ struct DualPaneApp: App {
     /// Constructor injection target for the update mechanism. NoopUpdater until Sparkle is approved (ADR 0002).
     private let updater: any UpdaterService = NoopUpdater()
     /// The only place a concrete provider is chosen. The UI package sees just `FileSystemProvider`.
-    private let localProvider = LocalProvider()
+    private let localProvider: LocalProvider
     /// Standard folders and volumes for the sidebar.
     @State private var places = LocalPlaces()
     /// Saved servers and connection prompts, shared by all windows.
-    @State private var remote = RemoteServices()
+    @State private var remote: RemoteServices?
 
     init() {
+        let localProvider = LocalProvider()
+        self.localProvider = localProvider
+        _remote = State(initialValue: RemoteServices(local: localProvider))
         Logger.app.info("DualPane launched")
         // Panes have their own tabs (⌘T); macOS window tabs would compete for the same shortcuts.
         NSWindow.allowsAutomaticWindowTabbing = false
