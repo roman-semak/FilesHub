@@ -1,0 +1,48 @@
+# M4 plan: remote II (S3, WebDAV, SMB, Google Drive, Dropbox)
+
+Status: **accepted** (autonomous mode, 2026-12-05). ADRs 0010–0013 are Accepted.
+One commit per step, tests in the same commit, push after `check` passes.
+
+## Decisions to approve
+
+| ADR | Decision | Alternatives rejected |
+|-----|----------|-----------------------|
+| 0010 | **S3 via Soto** (`SotoS3` only, pinned exact): SigV4, multipart upload, pagination, custom endpoint + path-style addressing for MinIO, B2 and R2. Soto is already on CLAUDE.md's dependency list. | Hand-written SigV4 on URLSession: less code to pull in, but every S3 quirk has to be handled by us. |
+| 0011 | **WebDAV on URLSession**, no dependency: `PROPFIND` (Depth 1) parsed with `XMLParser`, `PUT` to `.dpart` then `MOVE`, `MKCOL`, `DELETE`, `COPY`. Basic and Digest auth through `URLCredential`. | A third-party WebDAV library: none of them is maintained and Swift 6 ready. |
+| 0012 | **SMB = a system mount (NetFS) + `LocalProvider` on the mount point**, wrapped as `SMBProvider` with its own id. `NetFSMountURLAsync` mounts it, and unmount happens on disconnect. Finder, Spotlight and `copyfile` work as usual. | libsmb2 (LGPL, C, a second SMB stack next to the system's own). |
+| 0013 | **Cloud OAuth without SDKs**: `ASWebAuthenticationSession` + PKCE, redirect through a custom URL scheme `dualpane://oauth`, refresh tokens in the Keychain, REST over URLSession. | The Google and Dropbox SDKs: large, Obj-C-era, and unnecessary for files only. |
+
+Approvals needed besides the ADRs:
+- **Dependency:** Soto (`soto` package, product `SotoS3` only).
+- **project.yml / Info.plist:** the `CFBundleURLTypes` entry for `dualpane://` (OAuth redirect).
+- **Test servers, local and without Docker:**
+  - `moto[server]` (S3) and `wsgidav` (WebDAV), installed with pip into `Tests/Integration/.venv`;
+  - `servers.sh` starts them next to sshd and pyftpdlib.
+- **Your part:**
+  - register a Google Cloud OAuth client (Desktop app) and a Dropbox app (PKCE, no secret needed);
+  - the client IDs go in a gitignored `Secrets.xcconfig` (CI builds without it, cloud kinds hidden).
+  - Google: the full `drive` scope is "restricted" and needs a security assessment before publishing. Until then, test users only.
+
+## Steps
+
+| # | Step | Where | Key tests |
+|---|------|-------|-----------|
+| 1 ✅ | ADRs 0010–0013, test servers in the venv (moto, wsgidav), `servers.sh` + env | docs, Tests/Integration | servers start, env file has S3/WebDAV entries |
+| 2 | Connections: kinds `s3`, `webdav`, `webdavs`, `smb`, `gdrive`, `dropbox`; `AuthMethod.accessKey` (key id + secret in Keychain) and `.oauth`; profile fields `endpoint`, `region`, `bucket`, `pathStyle`; JSON store v2 with migration from v1 | Connections | v1 → v2 migration, no secret in JSON, per-kind validation |
+| 3 | `S3Provider` (Soto): buckets as root folders (or one bucket), prefixes as folders, "folder" = `name/` marker on mkdir, list with delimiter + pagination, multipart upload (≥ 8 MB parts) with abort on cancel, server-side copy behind `.nativeCopy`, move = copy + delete (not atomic, said so in capabilities) | Providers | contract vs moto; empty-folder marker; 10k keys paginated; cancel aborts multipart (no orphan parts) |
+| 4 | `WebDAVProvider`: PROPFIND parser (Apache, nginx, Nextcloud fixtures), `.dpart` + MOVE `Overwrite: F/T`, cert trust reusing the FTPS store, redirects | Providers | contract vs wsgidav (http + https); parser fixtures; 401 → password prompt |
+| 5 | `SMBProvider`: NetFS mount (`smb://user@host/share`), password from Keychain, mount under the system's default location, unmount on disconnect; everything else delegated to `LocalProvider` | Providers | unit tests with a fake mounter; manual check against a Mac's File Sharing (no SMB test server without root) |
+| 6 | OAuth core: `OAuthClient` (PKCE, `ASWebAuthenticationSession`, token refresh, 401 → refresh → retry once), token store in Keychain, `dualpane://oauth` handling | Connections + App | PKCE vectors (RFC 7636); refresh flow with a stub URLProtocol; expired refresh token → re-login prompt |
+| 7 | `DropboxProvider`: path-based API, `list_folder` + `continue`, upload sessions for > 150 MB, `content_hash`, rate-limit `Retry-After` | Providers | stub-server tests (URLProtocol) incl. 429; manual against a real account |
+| 8 | `GoogleDriveProvider`: id-based, path → id cache, **duplicate names shown as `name (2)` with a warning badge** (quirk modelled, not hidden), Google Docs listed as exports (`.docx`/`.xlsx`/`.pdf`, read-only), shortcuts, trash = Drive trash | Providers | stub tests for duplicates, exports, paging; manual against a test account |
+| 9 | UI: per-kind editor fields (endpoint/region/bucket, "Sign in with Google/Dropbox" button), capability-aware commands (e.g. no rename where not supported), cloud badges in the sidebar | UI + App | view-model tests; editor validation per kind |
+
+Then: tick M4 in ROADMAP and CLAUDE.md.
+
+## Risks
+- **Google verification** for the full `drive` scope can take weeks. The provider works for test users meanwhile.
+- **S3 has no folders and no atomic rename.** Move = copy + delete; a failure mid-way leaves both copies. That's reported, never silently "fixed".
+- **Moto ≠ AWS.** It differs in edge cases (multipart, error codes). A manual run against real R2 or MinIO before ticking.
+- **SMB via the system mount:** the share shows up in Finder too, and permissions follow the mount. Simple and robust, but the provider is less "ours".
+- **Rate limits** (Drive, Dropbox): back-off with `Retry-After`. The operation queue's per-server concurrency must stay low (2).
+- **OAuth client IDs** can't be kept secret in a desktop app. PKCE is designed for that, and nothing confidential is shipped.
