@@ -10,9 +10,15 @@ public struct DualPaneView: View {
     }
 
     public var body: some View {
-        HSplitView {
-            pane(.left, title: String(localized: "Left pane", bundle: .module))
-            pane(.right, title: String(localized: "Right pane", bundle: .module))
+        // NavigationSplitView gives the standard collapsible sidebar with its toolbar toggle and ⌃⌘S.
+        NavigationSplitView {
+            SidebarView(sidebar: model.sidebar, currentPath: model.activePane.path, onOpen: model.open)
+                .navigationSplitViewColumnWidth(min: 150, ideal: 190, max: 300)
+        } detail: {
+            HSplitView {
+                pane(.left, title: String(localized: "Left pane", bundle: .module))
+                pane(.right, title: String(localized: "Right pane", bundle: .module))
+            }
         }
         // Lets the menu bar (DualPaneCommands) reach the model of the focused window.
         .focusedSceneValue(\.dualPane, model)

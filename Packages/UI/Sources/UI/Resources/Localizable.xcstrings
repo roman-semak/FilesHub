@@ -113,6 +113,16 @@
         }
       }
     },
+    "Favorites": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обране"
+          }
+        }
+      }
+    },
     "Files": {
       "localizations": {
         "uk": {
@@ -173,6 +183,16 @@
         }
       }
     },
+    "Locations": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розташування"
+          }
+        }
+      }
+    },
     "Modified": {
       "localizations": {
         "uk": {
@@ -229,6 +249,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Швидкий перегляд"
+          }
+        }
+      }
+    },
+    "Recent": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нещодавні"
           }
         }
       }

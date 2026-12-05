@@ -10,8 +10,8 @@ struct MainWindowView: View {
     /// first time, so each window gets its own pair of panes.
     @State private var panes: DualPaneViewModel
 
-    init(provider: any FileSystemProvider) {
-        _panes = State(initialValue: Self.makePanes(provider: provider))
+    init(provider: any FileSystemProvider, sidebar: SidebarModel) {
+        _panes = State(initialValue: Self.makePanes(provider: provider, sidebar: sidebar))
     }
 
     var body: some View {
@@ -19,7 +19,7 @@ struct MainWindowView: View {
             .frame(minWidth: 900, minHeight: 500)
     }
 
-    private static func makePanes(provider: any FileSystemProvider) -> DualPaneViewModel {
+    private static func makePanes(provider: any FileSystemProvider, sidebar: SidebarModel) -> DualPaneViewModel {
         let home = (try? VFSPath(FileManager.default.homeDirectoryForCurrentUser.path)) ?? .root
         let left = PaneViewModel(provider: provider, path: home)
         let right = PaneViewModel(provider: provider, path: home)
@@ -32,6 +32,6 @@ struct MainWindowView: View {
             pane.onOpenFile = openLocally
             pane.previewURL = localURL
         }
-        return DualPaneViewModel(left: left, right: right)
+        return DualPaneViewModel(left: left, right: right, sidebar: sidebar)
     }
 }

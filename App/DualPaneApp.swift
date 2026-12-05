@@ -11,6 +11,8 @@ struct DualPaneApp: App {
     private let updater: any UpdaterService = NoopUpdater()
     /// The only place a concrete provider is chosen. The UI package sees just `FileSystemProvider`.
     private let localProvider = LocalProvider()
+    /// Standard folders and volumes for the sidebar.
+    @State private var places = LocalPlaces()
 
     init() {
         Logger.app.info("DualPane launched")
@@ -20,7 +22,7 @@ struct DualPaneApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainWindowView(provider: localProvider)
+            MainWindowView(provider: localProvider, sidebar: places.sidebar)
         }
         .commands {
             CommandGroup(after: .appInfo) {

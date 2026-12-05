@@ -1,12 +1,62 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Applications": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Програми"
+          }
+        }
+      }
+    },
     "Check for Updates…": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Перевірити оновлення…"
+          }
+        }
+      }
+    },
+    "Desktop": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Робочий стіл"
+          }
+        }
+      }
+    },
+    "Documents": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Документи"
+          }
+        }
+      }
+    },
+    "Downloads": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантаження"
+          }
+        }
+      }
+    },
+    "Home": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Домівка"
           }
         }
       }

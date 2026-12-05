@@ -48,6 +48,11 @@ public struct DualPaneCommands: Commands {
             Button(String(localized: "Open", bundle: .module)) { perform(.open) }
                 .keyboardShortcut(.downArrow)
                 .disabled(model?.activePane.cursor == nil)
+            Divider()
+            ForEach(model?.sidebar.favorites ?? []) { item in
+                Button(item.title) { model?.open(item.path) }
+                    .keyboardShortcut(item.shortcut)
+            }
         }
     }
 
@@ -64,5 +69,17 @@ public struct DualPaneCommands: Commands {
     private func perform(_ command: PaneCommand) {
         guard let model else { return }
         model.perform(command, from: model.activeSide)
+    }
+}
+
+private extension View {
+    /// `keyboardShortcut` for an optional shortcut.
+    @ViewBuilder
+    func keyboardShortcut(_ shortcut: SidebarItem.Shortcut?) -> some View {
+        if let shortcut {
+            keyboardShortcut(KeyEquivalent(shortcut.key), modifiers: shortcut.modifiers)
+        } else {
+            self
+        }
     }
 }

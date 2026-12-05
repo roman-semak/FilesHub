@@ -58,20 +58,21 @@ struct DualPaneLayoutTests {
 
     private static func makeWindow(_ model: DualPaneViewModel) -> NSWindow {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 1000, height: 420),
+            contentRect: NSRect(x: 0, y: 0, width: 1200, height: 420),
             styleMask: [.titled],
             backing: .buffered,
             defer: false
         )
         window.contentView = NSHostingView(
             rootView: DualPaneView(model: model)
-                .frame(width: 1000, height: 420)
+                .frame(width: 1200, height: 420)
                 .background(Color(nsColor: .windowBackgroundColor))
         )
         return window
     }
 
+    /// The file tables only; the sidebar's `List` is an `NSTableView` too.
     private static func tables(in view: NSView) -> [NSTableView] {
-        (view as? NSTableView).map { [$0] } ?? view.subviews.flatMap(tables(in:))
+        (view as? PaneNSTableView).map { [$0] } ?? view.subviews.flatMap(tables(in:))
     }
 }

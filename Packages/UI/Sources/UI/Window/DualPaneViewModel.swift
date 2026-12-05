@@ -1,3 +1,4 @@
+import Core
 import Observation
 
 /// The two panes of a window and which one has keyboard focus.
@@ -22,10 +23,23 @@ public final class DualPaneViewModel {
     /// The pane that receives keyboard commands.
     public private(set) var activeSide: Side = .left
 
+    /// Places shown in the sidebar.
+    public let sidebar: SidebarModel
+
     /// Creates a window model with one tab per side.
-    public init(left: PaneViewModel, right: PaneViewModel) {
+    public init(left: PaneViewModel, right: PaneViewModel, sidebar: SidebarModel = SidebarModel()) {
         leftTabs = PaneTabs(left)
         rightTabs = PaneTabs(right)
+        self.sidebar = sidebar
+        for pane in [left, right] {
+            // `weak`: the sidebar is owned by this model; panes must not keep it alive.
+            pane.onDidNavigate = { [weak sidebar] in sidebar?.noteVisit($0) }
+        }
+    }
+
+    /// Opens `folder` in the active pane (sidebar click or Go menu).
+    public func open(_ folder: VFSPath) {
+        activePane.navigate(to: folder)
     }
 
     /// The visible left pane.
