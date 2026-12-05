@@ -22,7 +22,8 @@ public enum RowDiff: Equatable, Sendable {
         if old.isEmpty, new.isEmpty {
             return .none
         }
-        if old.isEmpty || new.isEmpty {
+        // At least |Δcount| rows are inserted or removed, so a big jump can skip hashing every path.
+        if old.isEmpty || new.isEmpty || abs(new.count - old.count) > maxIncrementalChanges {
             return .reloadAll
         }
 

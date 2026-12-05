@@ -63,6 +63,9 @@ public final class PaneViewModel {
     @ObservationIgnored var watchTask: Task<Void, Never>?
     @ObservationIgnored var flushTask: Task<Void, Never>?
     @ObservationIgnored private(set) var republishTask: Task<Void, Never>?
+    /// Partial publish running while a folder is still listing; see `runLoad`.
+    @ObservationIgnored private var interimTask: Task<Void, Never>?
+    @ObservationIgnored private var interimInFlight = false
     @ObservationIgnored var pendingEvents: Set<ChangeEvent> = []
     @ObservationIgnored let debounce: Duration
     @ObservationIgnored private let publishInterval: Duration
@@ -215,16 +218,22 @@ public final class PaneViewModel {
     private func runLoad(_ target: VFSPath, gen: Int, pipeline: RowPipeline, selecting child: VFSPath?) async {
         let clock = ContinuousClock()
         var lastPublish: ContinuousClock.Instant?
+        // Batches wait here while a partial result is being sorted, so listing never stalls behind sorting.
+        var buffer: [FileItem] = []
         do {
             for try await batch in provider.list(target) {
-                await pipeline.add(batch)
+                buffer += batch
                 // The first batch is shown immediately, the rest at most every `publishInterval`.
-                if lastPublish.map({ clock.now - $0 >= publishInterval }) ?? true {
-                    await publishRows(gen: gen, pipeline: pipeline)
-                    lastPublish = clock.now
-                }
+                let due = lastPublish.map { clock.now - $0 >= publishInterval } ?? true
+                guard due, !interimInFlight else { continue }
+                let ready = buffer
+                buffer = []
+                lastPublish = clock.now
+                startInterimPublish(ready, gen: gen, pipeline: pipeline)
             }
+            await interimTask?.value
             guard gen == generation else { return }
+            await pipeline.add(buffer)
             await publishRows(gen: gen, pipeline: pipeline)
             guard gen == generation else { return }
             isLoading = false
@@ -234,6 +243,17 @@ public final class PaneViewModel {
             isLoading = false
             self.error = PaneError(error)
             Logger.pane.error("Listing failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    /// Adds `batch` and publishes in a separate task, so `runLoad` keeps reading the listing meanwhile.
+    /// The task inherits the main actor; only the pipeline's sorting runs elsewhere.
+    private func startInterimPublish(_ batch: [FileItem], gen: Int, pipeline: RowPipeline) {
+        interimInFlight = true
+        interimTask = Task {
+            await pipeline.add(batch)
+            await self.publishRows(gen: gen, pipeline: pipeline)
+            self.interimInFlight = false
         }
     }
 
@@ -293,6 +313,9 @@ public final class PaneViewModel {
 
     private func cancelTasks() {
         loadTask?.cancel()
+        interimTask?.cancel()
+        interimTask = nil
+        interimInFlight = false
         watchTask?.cancel()
         flushTask?.cancel()
         loadTask = nil
