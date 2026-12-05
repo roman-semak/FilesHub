@@ -20,6 +20,8 @@ let package = Package(
         // Already in the graph through Citadel; declared so we can import NIOCore and Logging directly.
         .package(url: "https://github.com/apple/swift-nio.git", from: "2.81.0"),
         .package(url: "https://github.com/apple/swift-log.git", from: "1.17.0"),
+        // S3 and S3-compatible services (ADR 0010). Only the SotoS3 product is used. Pinned exactly.
+        .package(url: "https://github.com/soto-project/soto.git", exact: "7.17.0"),
     ],
     targets: [
         // System libcurl for FTP/FTPS (ADR 0008).
@@ -35,6 +37,7 @@ let package = Package(
                 .product(name: "NIOSSH", package: "swift-nio-ssh"),
                 .product(name: "NIOCore", package: "swift-nio"),
                 .product(name: "Logging", package: "swift-log"),
+                .product(name: "SotoS3", package: "soto"),
             ],
             resources: [.process("Resources")]
         ),
@@ -47,6 +50,7 @@ let package = Package(
                 .product(name: "VFSContract", package: "VFS"),
                 .product(name: "Connections", package: "Connections"),
                 .product(name: "ConnectionsTestSupport", package: "Connections"),
+                .product(name: "SotoS3", package: "soto"),
             ]
         ),
     ]

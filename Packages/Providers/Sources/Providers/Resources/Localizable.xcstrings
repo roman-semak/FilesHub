@@ -11,6 +11,26 @@
         }
       }
     },
+    "Delete": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалення"
+          }
+        }
+      }
+    },
+    "Move": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переміщення"
+          }
+        }
+      }
+    },
     "The connection to the server was lost.": {
       "localizations": {
         "uk": {

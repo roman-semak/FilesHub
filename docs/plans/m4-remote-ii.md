@@ -29,7 +29,7 @@ Approvals needed besides the ADRs:
 |---|------|-------|-----------|
 | 1 ✅ | ADRs 0010–0013, test servers in the venv (moto, wsgidav), `servers.sh` + env | docs, Tests/Integration | servers start, env file has S3/WebDAV entries |
 | 2 ✅ | Connections: kinds `s3`, `webdav`, `webdavs`, `smb`, `gdrive`, `dropbox`; `AuthMethod.accessKey` (key id + secret in Keychain) and `.oauth`; profile fields `endpoint`, `region`, `bucket`, `pathStyle`; JSON store v2 with migration from v1 | Connections | v1 → v2 migration, no secret in JSON, per-kind validation |
-| 3 | `S3Provider` (Soto): buckets as root folders (or one bucket), prefixes as folders, "folder" = `name/` marker on mkdir, list with delimiter + pagination, multipart upload (≥ 8 MB parts) with abort on cancel, server-side copy behind `.nativeCopy`, move = copy + delete (not atomic, said so in capabilities) | Providers | contract vs moto; empty-folder marker; 10k keys paginated; cancel aborts multipart (no orphan parts) |
+| 3 ✅ | `S3Provider` (Soto): buckets as root folders (or one bucket), prefixes as folders, "folder" = `name/` marker on mkdir, list with delimiter + pagination, multipart upload (≥ 8 MB parts) with abort on cancel, server-side copy behind `.nativeCopy`, move = copy + delete (not atomic, said so in capabilities) | Providers | contract vs moto; empty-folder marker; 10k keys paginated; cancel aborts multipart (no orphan parts) |
 | 4 | `WebDAVProvider`: PROPFIND parser (Apache, nginx, Nextcloud fixtures), `.dpart` + MOVE `Overwrite: F/T`, cert trust reusing the FTPS store, redirects | Providers | contract vs wsgidav (http + https); parser fixtures; 401 → password prompt |
 | 5 | `SMBProvider`: NetFS mount (`smb://user@host/share`), password from Keychain, mount under the system's default location, unmount on disconnect; everything else delegated to `LocalProvider` | Providers | unit tests with a fake mounter; manual check against a Mac's File Sharing (no SMB test server without root) |
 | 6 | OAuth core: `OAuthClient` (PKCE, `ASWebAuthenticationSession`, token refresh, 401 → refresh → retry once), token store in Keychain, `dualpane://oauth` handling | Connections + App | PKCE vectors (RFC 7636); refresh flow with a stub URLProtocol; expired refresh token → re-login prompt |
@@ -42,6 +42,15 @@ Step 2 notes:
 - SMB got a `share` field.
 - The first save after an upgrade keeps the old file as `connections.v1.json`, because an older DualPane refuses a v2 file.
 - The registry throws `unsupportedKind` for kinds whose provider isn't built yet, and the editor doesn't offer them until step 9.
+
+Step 3 notes:
+- Soto 7.17.0, `SotoS3` only.
+- New VFS flag `moveIsCopy`: move is copy + delete. A folder is copied completely before anything is deleted, so a failure leaves the source whole.
+- When a file and a folder share a name (`a` and `a/…`), the folder wins and the file is logged.
+- Bucket creation asks `HeadBucket` first, because us-east-1 answers 200 for a bucket you already own.
+- Pagination is tested with 1,050 keys in pages of 100 (the same code path as 10k keys in pages of 1000, but much faster on moto).
+- Large-object copy (over 5 GiB via `UploadPartCopy`) is tested with small limits.
+- Still to do by hand: a run against real R2 or MinIO, and a custom-CA endpoint (self-signed TLS isn't supported yet).
 
 Then: tick M4 in ROADMAP and CLAUDE.md.
 

@@ -24,6 +24,9 @@ public struct ProviderCapabilities: OptionSet, Hashable, Sendable {
     public static let trash = ProviderCapabilities(rawValue: 1 << 6)
     /// The provider conforms to ``NativeCopyingProvider`` (copies inside itself without streaming).
     public static let nativeCopy = ProviderCapabilities(rawValue: 1 << 7)
+    /// `move` is not atomic: it copies, then deletes the source (S3 has no rename). A failure
+    /// mid-way can leave both copies, never none. The UI should say so before big moves.
+    public static let moveIsCopy = ProviderCapabilities(rawValue: 1 << 8)
 
     /// A fully writable file system.
     public static let readWrite: ProviderCapabilities = [.write, .move, .delete, .makeDirectory]
