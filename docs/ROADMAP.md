@@ -18,7 +18,7 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 - [x] Two panes with virtualized `NSTableView`, diffed updates, columns, sorting
 - [x] List and tree modes (tree = Finder-style in-place expansion, → / ←)
 - [x] Keyboard navigation: Tab between panes, Enter, Backspace; history back/forward
-- [ ] TC-style F-keys (F3–F8 need M2 operations)
+- [x] TC-style F-keys: F5–F8 (plus ⇧F6/F2, ⇧F8). *F3 view / F4 edit come with the M6 viewer and editor.*
 - [x] Tabs, sidebar (Favorites, volumes, recent), path bar. *Recent folders are in memory until persistence (GRDB) lands.*
 - [x] Live refresh via FSEvents (debounced)
 - [x] Quick Look on Space / ⌘Y
@@ -27,11 +27,11 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 - [x] Benchmark: 100k entries through the pane pipeline: first rows ~0.11 s, full ~1.7–1.8 s (release, `PaneBenchmarkTests`)
 
 ## M2 File operations (3–4 weeks)
-- [ ] Copy / move / delete (Trash by default) / rename, new folder and file
-- [ ] Operation queue: progress, speed, pause, cancel
-- [ ] Conflict dialog: replace, skip, rename, apply to all
-- [ ] Drag & drop between panes and with Finder; undo for basic operations
-- [ ] Benchmark: copy 10k small files within 1.5× of Finder
+- [x] Copy / move / delete (Trash by default) / rename, new folder and file. *Rename uses a dialog; in-place editing in the name cell is a follow-up.*
+- [x] Operation queue: progress, speed, pause, cancel
+- [x] Conflict dialog: replace, skip, rename (keep both), apply to all
+- [x] Drag & drop between panes and with Finder; undo/redo for copy, move, rename, new items and Trash
+- [x] Benchmark: copy 10k small files: engine ~1.45 s vs `FileManager.copyItem` ~1.25 s and `ditto` ~1.7 s (≈1.17×; Finder itself can't be scripted, see `CopyBenchmarkTests`)
 
 ## M3 Remote I (4 weeks)
 - [ ] SFTP (password, keys, ssh config), FTP/FTPS

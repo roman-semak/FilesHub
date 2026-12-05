@@ -149,7 +149,7 @@ protocol FileSystemProvider: Sendable {
 
 - [ ] **M0 Foundation** — XcodeGen, packages skeleton, CI (build+test+lint), signing & notarization, Sparkle stub
 - [ ] **M1 Local dual-pane MVP** — virtualized panes, columns/sorting, keyboard nav, history, tabs, sidebar, path bar, FSEvents live refresh, Quick Look, hidden files
-- [ ] **M2 File operations** — copy/move/delete/rename/mkdir, operation queue (progress/pause/cancel), conflict dialog, drag & drop (incl. Finder), undo for basic ops
+- [x] **M2 File operations** — copy/move/delete/rename/mkdir, operation queue (progress/pause/cancel), conflict dialog, drag & drop (incl. Finder), undo for basic ops
 - [ ] **M3 Remote I** — SFTP (password, keys, ssh config), FTP/FTPS, connection manager + Keychain, edit-remote-file-locally with auto upload
 - [ ] **M4 Remote II** — S3-compatible, WebDAV, SMB, Google Drive & Dropbox (OAuth)
 - [ ] **M5 Power tools** — folder compare & sync (dry-run preview), batch rename (patterns, counters, regex, preview), search by name/content
