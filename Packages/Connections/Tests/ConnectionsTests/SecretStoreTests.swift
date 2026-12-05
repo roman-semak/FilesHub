@@ -18,8 +18,14 @@ private func exercise(_ store: some SecretStore) async throws {
     try await store.removeSecret(for: password)
     #expect(try await store.secret(for: password) == nil)
     #expect(try await store.secret(for: passphrase) == "phrase")
+    let token = SecretKey(profileID: id, kind: .oauthToken)
+    let s3Secret = SecretKey(profileID: id, kind: .secretAccessKey)
+    try await store.setSecret("token", for: token)
+    try await store.setSecret("s3", for: s3Secret)
     try await store.removeSecrets(of: id)
-    #expect(try await store.secret(for: passphrase) == nil)
+    for key in [passphrase, token, s3Secret] {
+        #expect(try await store.secret(for: key) == nil)
+    }
 }
 
 struct SecretStoreTests {

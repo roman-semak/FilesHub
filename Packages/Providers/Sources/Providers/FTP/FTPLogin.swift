@@ -17,7 +17,7 @@ struct FTPLogin: Sendable {
         let security: FTPServer.Security = switch profile.kind {
         case .ftps: .explicit
         case .ftpsImplicit: .implicit
-        case .ftp, .sftp: .none
+        default: .none
         }
         let pin = security == .none ? nil
             : await context.certificates.entry(host: profile.host, port: profile.effectivePort)?.publicKeyPin

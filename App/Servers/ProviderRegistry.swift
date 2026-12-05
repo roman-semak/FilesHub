@@ -45,7 +45,7 @@ final class ProviderRegistry: ServerConnector {
     }
 
     func open(_ profile: ConnectionProfile) async throws -> (provider: any FileSystemProvider, startFolder: VFSPath) {
-        let entry = live[profile.id] ?? make(profile)
+        let entry = try live[profile.id] ?? make(profile)
         live[profile.id] = entry
         do {
             return try await (entry.provider, entry.connect())
@@ -63,15 +63,18 @@ final class ProviderRegistry: ServerConnector {
     }
 
     func test(_ profile: ConnectionProfile) async throws {
-        let entry = make(profile)
+        let entry = try make(profile)
         defer { Task { await entry.disconnect() } }
         _ = try await entry.connect()
     }
 
-    private func make(_ profile: ConnectionProfile) -> Live {
+    private func make(_ profile: ConnectionProfile) throws -> Live {
         switch profile.kind {
         case .sftp: .sftp(SFTPProvider(profile: profile, context: sftp))
         case .ftp, .ftps, .ftpsImplicit: .ftp(FTPProvider(profile: profile, context: ftp))
+        // Providers for these arrive in the next M4 steps (docs/plans/m4-remote-ii.md).
+        case .s3, .webdav, .webdavs, .smb, .googleDrive, .dropbox:
+            throw ConnectionsError.unsupportedKind(profile.kind)
         }
     }
 }

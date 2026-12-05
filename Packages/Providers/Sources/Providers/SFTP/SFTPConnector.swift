@@ -35,7 +35,9 @@ struct SFTPConnector: Sendable {
     static func target(for profile: ConnectionProfile, context: SFTPConnectionContext) -> Target {
         let config = context.sshConfig.resolve(profile.host, environment: context.environment)
         let steps: [SFTPAuthSequence.Step] = switch profile.auth {
-        case .password:
+        // Access keys and OAuth aren't SFTP logins (profile validation refuses them); a password
+        // prompt is the safe fallback if one slips through.
+        case .password, .accessKey, .oauth:
             [.password]
         case let .privateKey(path):
             [

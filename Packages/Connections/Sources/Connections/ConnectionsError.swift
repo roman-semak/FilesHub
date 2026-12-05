@@ -11,6 +11,8 @@ public enum ConnectionsError: Error, Sendable, LocalizedError {
     case unsupportedStoreVersion(Int)
     /// A Keychain call failed with this `OSStatus`.
     case keychain(OSStatus)
+    /// This version of DualPane can't connect with this protocol yet.
+    case unsupportedKind(ConnectionKind)
 
     public var errorDescription: String? {
         switch self {
@@ -22,6 +24,8 @@ public enum ConnectionsError: Error, Sendable, LocalizedError {
             String(localized: "Saved servers were written by a newer version of DualPane.", bundle: .module)
         case let .keychain(status):
             String(localized: "Keychain error: \(Self.keychainMessage(status))", bundle: .module)
+        case .unsupportedKind:
+            String(localized: "This version of DualPane can’t connect to this kind of server yet.", bundle: .module)
         }
     }
 
@@ -29,7 +33,7 @@ public enum ConnectionsError: Error, Sendable, LocalizedError {
         switch self {
         case let .unreadableStore(error), let .unwritableStore(error):
             error.localizedDescription
-        case .unsupportedStoreVersion, .keychain:
+        case .unsupportedStoreVersion, .keychain, .unsupportedKind:
             nil
         }
     }

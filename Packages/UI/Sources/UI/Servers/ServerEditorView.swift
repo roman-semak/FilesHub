@@ -90,9 +90,9 @@ struct ServerEditorView: View {
     @ViewBuilder
     private var authPicker: some View {
         Picker(String(localized: "Log in with", bundle: .module), selection: authKind) {
-            Text(String(localized: "Password", bundle: .module)).tag(AuthKind.password)
-            Text(String(localized: "Key file", bundle: .module)).tag(AuthKind.key)
-            Text(String(localized: "SSH config and default keys", bundle: .module)).tag(AuthKind.sshConfig)
+            Text(String(localized: "Password", bundle: .module)).tag(AuthMethod.Kind.password)
+            Text(String(localized: "Key file", bundle: .module)).tag(AuthMethod.Kind.privateKey)
+            Text(String(localized: "SSH config and default keys", bundle: .module)).tag(AuthMethod.Kind.sshConfig)
         }
         if case let .privateKey(path) = draft.auth {
             HStack {
@@ -105,24 +105,18 @@ struct ServerEditorView: View {
         }
     }
 
-    private enum AuthKind: Hashable {
-        case password, key, sshConfig
-    }
-
-    private var authKind: Binding<AuthKind> {
+    private var authKind: Binding<AuthMethod.Kind> {
         Binding {
-            switch draft.auth {
-            case .password: .password
-            case .privateKey: .key
-            case .sshConfig: .sshConfig
-            }
+            draft.auth.kind
         } set: { kind in
             switch kind {
             case .password: draft.auth = .password
-            case .key: if case .privateKey = draft.auth {} else {
+            case .privateKey: if case .privateKey = draft.auth {} else {
                     draft.auth = .privateKey(path: "")
                 }
             case .sshConfig: draft.auth = .sshConfig
+            case .accessKey: draft.auth = .accessKey
+            case .oauth: draft.auth = .oauth
             }
         }
     }
@@ -166,20 +160,16 @@ struct ServerEditorView: View {
             profile.name = profile.host
         }
         profile.port = Int(portText)
-        if profile.kind != .sftp {
-            profile.auth = .password
+        if !profile.kind.supportedAuth.contains(profile.auth.kind) {
+            profile.auth = profile.kind.defaultAuth
         }
         return profile
     }
 
     private var isValid: Bool {
-        let portOK = portText.isEmpty || Int(portText).map { (1 ... 65535).contains($0) } == true
-        let keyOK = if case let .privateKey(path) = draft.auth, draft.kind == .sftp {
-            !path.isEmpty
-        } else {
-            true
-        }
-        return !draft.host.trimmingCharacters(in: .whitespaces).isEmpty && portOK && keyOK
+        // A port that isn't a number would silently become "default"; refuse it instead.
+        let portOK = portText.isEmpty || Int(portText) != nil
+        return portOK && profile.issues.isEmpty
     }
 
     private func test() {

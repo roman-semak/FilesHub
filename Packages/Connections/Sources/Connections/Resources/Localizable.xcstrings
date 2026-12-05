@@ -1,6 +1,46 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Choose a key file.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виберіть файл ключа."
+          }
+        }
+      }
+    },
+    "Enter the access key ID.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введіть ідентифікатор ключа доступу (Access Key ID)."
+          }
+        }
+      }
+    },
+    "Enter the server name.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введіть адресу сервера."
+          }
+        }
+      }
+    },
+    "Enter the share name.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введіть назву спільної папки."
+          }
+        }
+      }
+    },
     "Keychain error: %@": {
       "localizations": {
         "uk": {
@@ -37,6 +77,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Збережені сервери записані новішою версією DualPane."
+          }
+        }
+      }
+    },
+    "The endpoint must be an http:// or https:// address without a password.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endpoint має бути адресою http:// або https:// без пароля."
+          }
+        }
+      }
+    },
+    "The port must be between 1 and 65535.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Порт має бути від 1 до 65535."
+          }
+        }
+      }
+    },
+    "This isn’t a valid bucket name.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неприпустима назва бакета."
+          }
+        }
+      }
+    },
+    "This protocol can’t log in that way.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей протокол не підтримує такий спосіб входу."
+          }
+        }
+      }
+    },
+    "This version of DualPane can’t connect to this kind of server yet.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця версія DualPane поки не вміє підключатися до такого сервера."
           }
         }
       }

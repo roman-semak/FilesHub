@@ -1,13 +1,17 @@
 import Foundation
 
-/// What a secret is for. One profile can have a password and a key passphrase.
+/// What a secret is for. One profile can have several, e.g. a password and a key passphrase.
 public struct SecretKey: Sendable, Hashable {
     /// Kind of secret.
-    public enum Kind: String, Sendable {
+    public enum Kind: String, Sendable, CaseIterable {
         /// Login password.
         case password
         /// Passphrase of the profile's private key.
         case passphrase
+        /// S3 secret access key (the key id is in the profile).
+        case secretAccessKey = "secret-access-key"
+        /// OAuth refresh token (Google Drive, Dropbox).
+        case oauthToken = "oauth-token"
     }
 
     /// Profile the secret belongs to.
@@ -41,7 +45,8 @@ public protocol SecretStore: Sendable {
 public extension SecretStore {
     /// Removes every secret of a profile, e.g. when the profile is deleted.
     func removeSecrets(of profileID: UUID) async throws {
-        try await removeSecret(for: SecretKey(profileID: profileID, kind: .password))
-        try await removeSecret(for: SecretKey(profileID: profileID, kind: .passphrase))
+        for kind in SecretKey.Kind.allCases {
+            try await removeSecret(for: SecretKey(profileID: profileID, kind: kind))
+        }
     }
 }
