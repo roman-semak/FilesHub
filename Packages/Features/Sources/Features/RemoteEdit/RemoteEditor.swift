@@ -191,6 +191,18 @@ public actor RemoteEditor {
         await upload(id, checkingServer: true)
     }
 
+    /// Uploads the copy now if it has changes (skipping the debounce) and waits until the upload
+    /// is done, e.g. before the app quits. Conflicts are left alone: they need the user.
+    public func flush(_ id: UUID, timeout: Duration = .seconds(30)) async {
+        entries[id]?.pendingCheck?.cancel()
+        let deadline = ContinuousClock.now + timeout
+        // An upload already running may miss the newest save; wait for it, then check again.
+        while entries[id]?.isUploading == true, ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        await uploadIfChanged(id)
+    }
+
     /// Settles a conflict.
     public func resolve(_ id: UUID, _ resolution: Resolution) async {
         guard entries[id] != nil else { return }

@@ -80,7 +80,7 @@ struct RemoteEditsTests {
         try await put("changed on the server meanwhile", at: file.path, on: server)
         try await put("mine", at: session.localPath, on: disk)
         // The in-memory disk can't watch, so the "save" is reported by hand.
-        await model.editorForTests.uploadIfChanged(session.id)
+        await model.remoteEditor.uploadIfChanged(session.id)
         try await waitFor { model.pendingConflict != nil }
 
         model.postpone(session)
@@ -173,5 +173,68 @@ final class Box<Value> {
 
     init(_ value: Value) {
         self.value = value
+    }
+}
+
+// MARK: Quitting
+
+extension RemoteEditsTests {
+    /// Answers quit questions from a script and records them.
+    @MainActor
+    final class QuitScript {
+        var answers: [QuitAnswer]
+        var asked: [QuitQuestion] = []
+
+        init(_ answers: [QuitAnswer]) {
+            self.answers = answers
+        }
+
+        func ask(_ question: QuitQuestion) -> QuitAnswer {
+            asked.append(question)
+            return answers.isEmpty ? .cancel : answers.removeFirst()
+        }
+    }
+
+    /// A session whose copy was saved but not uploaded yet.
+    private func modelWithUnuploadedSave() async throws -> Fixture {
+        let fixture = try await makeModel()
+        await fixture.model.edit(fixture.file, on: server)
+        try await waitFor { fixture.model.sessions.count == 1 }
+        let session = try #require(fixture.model.sessions.first)
+        try await put("last save", at: session.localPath, on: disk)
+        return fixture
+    }
+
+    @Test func quitsWithoutAskingWhenEverythingIsUploaded() async throws {
+        let fixture = try await makeModel()
+        await fixture.model.edit(fixture.file, on: server)
+        let script = QuitScript([])
+        #expect(await fixture.model.prepareToQuit(ask: script.ask))
+        #expect(script.asked.isEmpty)
+    }
+
+    @Test func uploadAndQuitUploadsFirst() async throws {
+        let fixture = try await modelWithUnuploadedSave()
+        let script = QuitScript([.uploadAndQuit])
+        #expect(await fixture.model.prepareToQuit(ask: script.ask))
+        #expect(script.asked == [.unuploaded(["a.txt"])])
+        #expect(try await server.readAll(fixture.file.path) == Data("last save".utf8))
+    }
+
+    @Test func cancelKeepsTheAppRunning() async throws {
+        let fixture = try await modelWithUnuploadedSave()
+        let script = QuitScript([.cancel])
+        #expect(await !fixture.model.prepareToQuit(ask: script.ask))
+        #expect(try await server.readAll(fixture.file.path) == Data("server text".utf8))
+    }
+
+    @Test func uploadThatCantHappenAsksAgain() async throws {
+        let fixture = try await modelWithUnuploadedSave()
+        // The server file changed meanwhile: the upload stops at the conflict instead.
+        try await put("someone else's", at: fixture.file.path, on: server)
+        let script = QuitScript([.uploadAndQuit, .cancel])
+        #expect(await !fixture.model.prepareToQuit(ask: script.ask))
+        #expect(script.asked == [.unuploaded(["a.txt"]), .uploadFailed(["a.txt"])])
+        #expect(try await server.readAll(fixture.file.path) == Data("someone else's".utf8))
     }
 }

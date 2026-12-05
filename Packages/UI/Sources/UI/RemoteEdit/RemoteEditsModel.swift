@@ -121,8 +121,8 @@ public final class RemoteEditsModel {
         Task { await editor.stop(session.id) }
     }
 
-    /// For tests that report a save by hand (the in-memory disk can't watch).
-    var editorForTests: RemoteEditor {
+    /// The editor, for the quit check and for tests that report a save by hand.
+    var remoteEditor: RemoteEditor {
         editor
     }
 

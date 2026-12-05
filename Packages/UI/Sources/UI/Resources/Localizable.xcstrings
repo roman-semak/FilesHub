@@ -723,6 +723,16 @@
         }
       }
     },
+    "If you quit, their local copies go to the Trash the next time DualPane opens.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо вийти, їхні локальні копії потраплять у Кошик під час наступного запуску DualPane."
+          }
+        }
+      }
+    },
     "Keep Both": {
       "localizations": {
         "uk": {
@@ -1183,6 +1193,16 @@
         }
       }
     },
+    "Quit Anyway": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все одно вийти"
+          }
+        }
+      }
+    },
     "Recent": {
       "localizations": {
         "uk": {
@@ -1453,6 +1473,26 @@
         }
       }
     },
+    "Some edited files haven’t been uploaded": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Деякі відредаговані файли не закачано"
+          }
+        }
+      }
+    },
+    "Some files couldn’t be uploaded": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Деякі файли не вдалося закачати"
+          }
+        }
+      }
+    },
     "Someone changed it after you opened it. Uploading your version replaces their changes; using the server version replaces yours.": {
       "localizations": {
         "uk": {
@@ -1659,6 +1699,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Закачати мою"
+          }
+        }
+      }
+    },
+    "Upload and Quit": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закачати й вийти"
           }
         }
       }

@@ -205,3 +205,15 @@ struct RemoteEditorTests {
         #expect(trash.contains("old-session"))
     }
 }
+
+extension RemoteEditorTests {
+    @Test func flushUploadsWithoutWaitingForTheDebounce() async throws {
+        let editor = RemoteEditor(local: disk, root: root, debounce: .seconds(60), changes: changes.source)
+        let session = try await editor.open(server.stat(remoteFile), on: server)
+        try await put("saved just before quitting", at: session.localPath, on: disk)
+        changes.touch(session.localPath)
+        await editor.flush(session.id)
+        #expect(try await text(at: remoteFile, on: server) == "saved just before quitting")
+        #expect(await !editor.hasUnuploadedChanges(session.id))
+    }
+}

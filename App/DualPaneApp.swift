@@ -15,6 +15,8 @@ struct DualPaneApp: App {
     @State private var places = LocalPlaces()
     /// Saved servers and connection prompts, shared by all windows.
     @State private var remote: RemoteServices?
+    /// `@NSApplicationDelegateAdaptor` lets a SwiftUI app keep an AppKit delegate (here: the quit check).
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     init() {
         let localProvider = LocalProvider()
@@ -28,6 +30,7 @@ struct DualPaneApp: App {
     var body: some Scene {
         WindowGroup {
             MainWindowView(provider: localProvider, sidebar: places.sidebar, remote: remote)
+                .onAppear { appDelegate.remoteEdits = remote?.edits }
         }
         .commands {
             CommandGroup(after: .appInfo) {
