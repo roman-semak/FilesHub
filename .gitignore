@@ -28,3 +28,6 @@ Tests/Integration/.venv/
 
 # OAuth client ids (Config/Secrets.example.xcconfig shows the format)
 Config/Secrets.xcconfig
+
+# Claude Code agent worktrees
+.claude/worktrees/
