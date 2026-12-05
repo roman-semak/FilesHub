@@ -1,15 +1,34 @@
+import AppKit
+import Core
 import SwiftUI
 import UI
+import VFS
 
-/// The main window: two file panes side by side. The panes are empty until M1 wires in the local provider.
+/// One window: two panes on the given provider, starting in the user's home folder.
 struct MainWindowView: View {
+    /// `@State` keeps the model alive across SwiftUI re-renders. Its initial value is only used the
+    /// first time, so each window gets its own pair of panes.
+    @State private var panes: DualPaneViewModel
+
+    init(provider: any FileSystemProvider) {
+        _panes = State(initialValue: Self.makePanes(provider: provider))
+    }
+
     var body: some View {
-        HSplitView {
-            PaneTableView(items: [])
-                .accessibilityLabel(String(localized: "Left pane"))
-            PaneTableView(items: [])
-                .accessibilityLabel(String(localized: "Right pane"))
+        DualPaneView(model: panes)
+            .frame(minWidth: 900, minHeight: 500)
+    }
+
+    private static func makePanes(provider: any FileSystemProvider) -> DualPaneViewModel {
+        let home = (try? VFSPath(FileManager.default.homeDirectoryForCurrentUser.path)) ?? .root
+        let left = PaneViewModel(provider: provider, path: home)
+        let right = PaneViewModel(provider: provider, path: home)
+        // The app knows this provider is the local disk, so "open" hands the file to the default app.
+        let openLocally: @MainActor (FileItem) -> Void = { item in
+            NSWorkspace.shared.open(URL(fileURLWithPath: item.path.string))
         }
-        .frame(minWidth: 900, minHeight: 500)
+        left.onOpenFile = openLocally
+        right.onOpenFile = openLocally
+        return DualPaneViewModel(left: left, right: right)
     }
 }

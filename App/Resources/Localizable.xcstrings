@@ -1,9 +1,16 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "Check for Updates…" : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Перевірити оновлення…" } } } },
-    "Left pane" : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Ліва панель" } } } },
-    "Right pane" : { "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Права панель" } } } }
+  "sourceLanguage": "en",
+  "strings": {
+    "Check for Updates…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірити оновлення…"
+          }
+        }
+      }
+    }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

@@ -1,11 +1,15 @@
 import os
+import Providers
 import SwiftUI
+import UI
 
 /// App entry point. It is kept thin: it builds the dependencies and hands them to the views.
 @main
 struct DualPaneApp: App {
     /// Constructor injection target for the update mechanism. NoopUpdater until Sparkle is approved (ADR 0002).
     private let updater: any UpdaterService = NoopUpdater()
+    /// The only place a concrete provider is chosen. The UI package sees just `FileSystemProvider`.
+    private let localProvider = LocalProvider()
 
     init() {
         Logger.app.info("DualPane launched")
@@ -13,7 +17,7 @@ struct DualPaneApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainWindowView()
+            MainWindowView(provider: localProvider)
         }
         .commands {
             CommandGroup(after: .appInfo) {
@@ -22,6 +26,7 @@ struct DualPaneApp: App {
                 }
                 .disabled(!updater.canCheckForUpdates)
             }
+            DualPaneCommands()
         }
     }
 }
