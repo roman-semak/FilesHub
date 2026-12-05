@@ -5,9 +5,13 @@ public enum UniqueName {
     /// - The number goes before the last extension: `photo.jpg` → `photo 2.jpg`.
     ///   Folders and dotfiles have no extension: `.zshrc` → `.zshrc 2`.
     /// - A name that already ends in a number continues the series: `a 2.txt` → `a 3.txt`.
+    ///
+    /// `isolation` makes it run on the caller's actor (Swift fills it in), so `isTaken` may use that
+    /// actor's state without crossing an isolation boundary.
     public static func make(
         for name: String,
         isDirectory: Bool,
+        isolation _: isolated (any Actor)? = #isolation,
         isTaken: (String) async throws -> Bool
     ) async rethrows -> String {
         let (stem, ext) = split(name, isDirectory: isDirectory)

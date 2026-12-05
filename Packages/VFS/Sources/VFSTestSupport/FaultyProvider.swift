@@ -13,19 +13,22 @@ public struct FaultyProvider: FileSystemProvider {
     /// The wrapped provider.
     public let base: any FileSystemProvider
     private let ledger: FaultLedger
+    private let hidden: ProviderCapabilities
 
     public var id: ProviderID {
         base.id
     }
 
     public var capabilities: ProviderCapabilities {
-        base.capabilities
+        base.capabilities.subtracting(hidden)
     }
 
     /// Wraps `base`. Faults are checked in order; the first one that triggers wins.
-    public init(base: any FileSystemProvider, faults: [Fault]) {
+    /// `hiding` removes capabilities, e.g. to act like a server without a Trash.
+    public init(base: any FileSystemProvider, faults: [Fault] = [], hiding: ProviderCapabilities = []) {
         self.base = base
         ledger = FaultLedger(faults)
+        hidden = hiding
     }
 
     /// How many calls of a kind went through, including failed ones.

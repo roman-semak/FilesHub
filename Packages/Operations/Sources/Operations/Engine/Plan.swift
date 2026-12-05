@@ -11,6 +11,8 @@ enum Step: Sendable {
     case moveItem(source: FileItem, target: VFSPath)
     /// Remove a source folder emptied by a move. Kept if something in it was skipped.
     case removeDirectory(VFSPath)
+    /// Remove a moved file's source after its copy was committed. Added by the executor.
+    case removeSourceFile(VFSPath)
     /// Rename in place. A taken name is an error, never a "replace".
     case rename(source: FileItem, target: VFSPath)
     /// Create an empty file.
@@ -25,17 +27,17 @@ enum Step: Sendable {
         switch self {
         case let .makeDirectory(target, source): source?.path ?? target
         case let .copyFile(source, _, _), let .moveItem(source, _), let .rename(source, _): source.path
-        case let .removeDirectory(path), let .makeFile(path): path
+        case let .removeDirectory(path), let .removeSourceFile(path), let .makeFile(path): path
         case let .trash(item), let .delete(item): item.path
         }
     }
 
     /// Whether the step counts as one item in the totals.
     var countsAsItem: Bool {
-        if case .removeDirectory = self {
-            return false
+        switch self {
+        case .removeDirectory, .removeSourceFile: false
+        default: true
         }
-        return true
     }
 
     /// File data the step transfers.

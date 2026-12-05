@@ -11,6 +11,8 @@ let package = Package(
     dependencies: [
         .package(path: "../Core"),
         .package(path: "../VFS"),
+        // Tests only: run the engine against the real disk in temp folders.
+        .package(path: "../Providers"),
     ],
     targets: [
         .target(
@@ -27,6 +29,7 @@ let package = Package(
                 "Operations",
                 .product(name: "Core", package: "Core"),
                 .product(name: "VFSTestSupport", package: "VFS"),
+                .product(name: "Providers", package: "Providers"),
             ]
         ),
     ]

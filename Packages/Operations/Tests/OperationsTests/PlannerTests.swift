@@ -24,6 +24,7 @@ struct PlannerTests {
             case let .copyFile(source, target, remove): "\(remove ? "move" : "copy") \(source.path) → \(target)"
             case let .moveItem(source, target): "rename \(source.path) → \(target)"
             case let .removeDirectory(path): "rmdir \(path)"
+            case let .removeSourceFile(path): "rm \(path)"
             case let .rename(source, target): "rename \(source.path) → \(target)"
             case let .makeFile(path): "touch \(path)"
             case let .trash(item): "trash \(item.path)"
