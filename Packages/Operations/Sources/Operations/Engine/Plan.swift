@@ -1,0 +1,67 @@
+import Core
+
+/// One unit of work. The executor runs a ``Plan``'s steps in order.
+enum Step: Sendable {
+    /// Create a folder (a copied folder, or a new one). An existing folder is merged into.
+    case makeDirectory(target: VFSPath, source: FileItem?)
+    /// Copy a file or symlink. With `removeSource`, delete the source once the copy is committed
+    /// (the copy + delete fallback of a move).
+    case copyFile(source: FileItem, target: VFSPath, removeSource: Bool)
+    /// Move with the provider's own `move` (same provider). Falls back to copy + delete on another volume.
+    case moveItem(source: FileItem, target: VFSPath)
+    /// Remove a source folder emptied by a move. Kept if something in it was skipped.
+    case removeDirectory(VFSPath)
+    /// Rename in place. A taken name is an error, never a "replace".
+    case rename(source: FileItem, target: VFSPath)
+    /// Create an empty file.
+    case makeFile(VFSPath)
+    /// Move to the Trash.
+    case trash(FileItem)
+    /// Delete permanently: files first, then their emptied folders.
+    case delete(FileItem)
+
+    /// The item the step works on, for the "current item" display.
+    var displayPath: VFSPath {
+        switch self {
+        case let .makeDirectory(target, source): source?.path ?? target
+        case let .copyFile(source, _, _), let .moveItem(source, _), let .rename(source, _): source.path
+        case let .removeDirectory(path), let .makeFile(path): path
+        case let .trash(item), let .delete(item): item.path
+        }
+    }
+
+    /// Whether the step counts as one item in the totals.
+    var countsAsItem: Bool {
+        if case .removeDirectory = self {
+            return false
+        }
+        return true
+    }
+
+    /// File data the step transfers.
+    var byteCount: Int64 {
+        if case let .copyFile(source, _, _) = self {
+            return source.size ?? 0
+        }
+        return 0
+    }
+}
+
+/// The steps of an operation and their totals.
+struct Plan: Sendable {
+    var steps: [Step] = []
+    var totalItems = 0
+    var totalBytes: Int64 = 0
+
+    mutating func append(_ step: Step) {
+        steps.append(step)
+        totalItems += step.countsAsItem ? 1 : 0
+        totalBytes += step.byteCount
+    }
+
+    mutating func append(contentsOf other: Plan) {
+        steps.append(contentsOf: other.steps)
+        totalItems += other.totalItems
+        totalBytes += other.totalBytes
+    }
+}
