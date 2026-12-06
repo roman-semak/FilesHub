@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ Copy": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (копія)"
+          }
+        }
+      }
+    },
     "A “[” has no matching “]”. Type “[[” for a literal “[”.": {
       "localizations": {
         "uk": {
@@ -41,12 +51,62 @@
         }
       }
     },
+    "Background": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тло"
+          }
+        }
+      }
+    },
+    "Built-in themes can’t be changed. Duplicate the theme to edit it.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вбудовані теми не можна змінювати. Створіть копію теми, щоб її редагувати."
+          }
+        }
+      }
+    },
+    "Comfortable": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Просторо"
+          }
+        }
+      }
+    },
+    "Compact": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щільно"
+          }
+        }
+      }
+    },
     "Conflicted": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Конфлікт"
+          }
+        }
+      }
+    },
+    "Cursor row": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рядок курсора"
           }
         }
       }
@@ -61,6 +121,16 @@
         }
       }
     },
+    "Dark": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Темна"
+          }
+        }
+      }
+    },
     "Deleted": {
       "localizations": {
         "uk": {
@@ -71,12 +141,32 @@
         }
       }
     },
+    "File names starting with “builtin.” are reserved.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назви файлів, що починаються з «builtin.», зарезервовано."
+          }
+        }
+      }
+    },
     "Folder by folder": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Тека за текою"
+          }
+        }
+      }
+    },
+    "Follow system": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як у системі"
           }
         }
       }
@@ -121,6 +211,76 @@
         }
       }
     },
+    "Git: added": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git: додано"
+          }
+        }
+      }
+    },
+    "Git: conflicted": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git: конфлікт"
+          }
+        }
+      }
+    },
+    "Git: deleted": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git: видалено"
+          }
+        }
+      }
+    },
+    "Git: ignored": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git: ігнорується"
+          }
+        }
+      }
+    },
+    "Git: modified": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git: змінено"
+          }
+        }
+      }
+    },
+    "Git: renamed": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git: перейменовано"
+          }
+        }
+      }
+    },
+    "Git: untracked": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git: не відстежується"
+          }
+        }
+      }
+    },
     "Git’s output could not be read.": {
       "localizations": {
         "uk": {
@@ -131,12 +291,42 @@
         }
       }
     },
+    "Hidden items": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приховані елементи"
+          }
+        }
+      }
+    },
     "Ignored": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Ігнорується"
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Світла"
+          }
+        }
+      }
+    },
+    "Marked items": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позначені елементи"
           }
         }
       }
@@ -171,12 +361,52 @@
         }
       }
     },
+    "Regular": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звичайно"
+          }
+        }
+      }
+    },
     "Renamed": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Перейменовано"
+          }
+        }
+      }
+    },
+    "Row stripes": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Смуги рядків"
+          }
+        }
+      }
+    },
+    "Secondary text": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додатковий текст"
+          }
+        }
+      }
+    },
+    "Selection": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виділення"
           }
         }
       }
@@ -271,6 +501,16 @@
         }
       }
     },
+    "Text": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст"
+          }
+        }
+      }
+    },
     "The counter settings in “%@” are not valid.": {
       "localizations": {
         "uk": {
@@ -287,6 +527,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Файл не вдається прочитати як %@."
+          }
+        }
+      }
+    },
+    "The file is too large.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл завеликий."
+          }
+        }
+      }
+    },
+    "The file isn’t valid JSON.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл не є коректним JSON."
           }
         }
       }
@@ -347,6 +607,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не вдається прочитати праву папку: %@"
+          }
+        }
+      }
+    },
+    "The theme file could not be read or saved.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося прочитати або зберегти файл теми."
+          }
+        }
+      }
+    },
+    "The theme file isn’t valid.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл теми недійсний."
+          }
+        }
+      }
+    },
+    "The theme no longer exists.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цієї теми більше немає."
+          }
+        }
+      }
+    },
+    "The value has the wrong type.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Значення має неправильний тип."
+          }
+        }
+      }
+    },
+    "The value isn’t one of the allowed ones.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це значення не належить до дозволених."
           }
         }
       }
@@ -501,6 +811,26 @@
         }
       }
     },
+    "“%@” is missing.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бракує «%@»."
+          }
+        }
+      }
+    },
+    "“%@” is not a color. Use “system”, “#RRGGBB” or “#RRGGBBAA”.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» не є кольором. Використовуйте «system», «#RRGGBB» або «#RRGGBBAA»."
+          }
+        }
+      }
+    },
     "“%@” is not a file.": {
       "localizations": {
         "uk": {
@@ -587,6 +917,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%@» змінила інша програма, відколи ви його відкрили."
+          }
+        }
+      }
+    },
+    "“%@” was skipped: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» пропущено: %@"
           }
         }
       }
