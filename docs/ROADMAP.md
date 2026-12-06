@@ -53,7 +53,7 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 - [ ] Built-in viewer and simple text editor with highlighting
 - [ ] Open terminal here (Terminal, iTerm, Ghostty), Git status column
 - [ ] ⌘K command palette, Quick Open
-- [ ] App uninstaller (app + leftovers in `~/Library`)
+- [x] App uninstaller (app + leftovers in `~/Library`)
 
 ## M7 Extensibility & polish (4+ weeks)
 - [ ] Plugin system (JavaScriptCore) for commands and providers
