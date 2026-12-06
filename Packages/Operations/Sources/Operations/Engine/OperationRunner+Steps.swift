@@ -17,6 +17,8 @@ extension OperationRunner {
             try await source.delete(path, recursive: false)
         case let .rename(item, target):
             try await rename(item, to: target)
+        case let .renameCycle(moves):
+            try await renameCycle(moves)
         case let .makeFile(path):
             try await makeFile(path)
         case let .trash(item):
@@ -205,7 +207,7 @@ extension OperationRunner {
         return .done
     }
 
-    private func rename(_ item: FileItem, to target: VFSPath) async throws {
+    func rename(_ item: FileItem, to target: VFSPath) async throws {
         let caseOnly = item.name != target.name && item.name.lowercased() == target.name.lowercased()
         if caseOnly, let parent = target.parent {
             // On a case-insensitive volume "a" → "A" would collide with itself: go through a temp name.

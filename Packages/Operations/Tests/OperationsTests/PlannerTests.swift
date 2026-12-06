@@ -26,6 +26,7 @@ struct PlannerTests {
             case let .removeDirectory(path): "rmdir \(path)"
             case let .removeSourceFile(path): "rm \(path)"
             case let .rename(source, target): "rename \(source.path) → \(target)"
+            case let .renameCycle(moves): "ring \(moves.map(\.source.path.name))"
             case let .makeFile(path): "touch \(path)"
             case let .trash(item): "trash \(item.path)"
             case let .delete(item): "delete \(item.path)"

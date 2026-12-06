@@ -10,6 +10,8 @@ public enum OperationError: Error, Sendable, LocalizedError {
     case sameLocation(VFSPath)
     /// The name is empty, contains "/" or is "." / "..".
     case invalidName(String)
+    /// Two items of a batch rename would end up with the same name in one folder.
+    case duplicateName(String)
     /// A copy or move with a new target name got more than one item.
     case targetNameNeedsSingleItem
     /// The provider can't do what the operation needs (e.g. no Trash on a server).
@@ -25,6 +27,8 @@ public enum OperationError: Error, Sendable, LocalizedError {
             String(localized: "“\(path.name)” is already in this folder.", bundle: .module)
         case let .invalidName(name):
             String(localized: "“\(name)” is not a valid name.", bundle: .module)
+        case let .duplicateName(name):
+            String(localized: "More than one item would be named “\(name)”.", bundle: .module)
         case .targetNameNeedsSingleItem:
             String(localized: "A new name can only be given to a single item.", bundle: .module)
         case let .unsupported(error), let .provider(error):

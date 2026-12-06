@@ -20,6 +20,8 @@ public enum UndoPlanner {
                 guard case let .moved(from, to) = entry else { return nil }
                 return .rename(Location(location.provider, to), newName: from.name)
             }
+        case let .batchRename(batch):
+            batchInverse(batch, journal: journal)
         case let .trash(provider, _):
             journal.compactMap { entry in
                 guard case let .trashed(original, location?) = entry, let parent = original.parent else { return nil }
@@ -32,6 +34,15 @@ public enum UndoPlanner {
         case .delete:
             []
         }
+    }
+
+    /// The whole batch back as one batch, so swaps undo as swaps and the undo is one step too.
+    private static func batchInverse(_ batch: BatchRename, journal: [JournalEntry]) -> [OperationRequest] {
+        let entries: [BatchRename.Entry] = journal.compactMap { entry in
+            guard case let .moved(from, to) = entry else { return nil }
+            return BatchRename.Entry(path: to, newName: from.name)
+        }
+        return entries.isEmpty ? [] : [.batchRename(BatchRename(provider: batch.provider, entries: entries))]
     }
 
     private static func created(_ journal: [JournalEntry]) -> [VFSPath] {
