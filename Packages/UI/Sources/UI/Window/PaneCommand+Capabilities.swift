@@ -14,6 +14,8 @@ extension PaneCommand {
         case .newFile, .paste, .moveHere: active.contains(.write)
         case .trash, .deletePermanently: active.contains(.delete)
         case .copyToOtherPane: other.contains(.write)
+        // The archive goes to the other pane, or next to the items when the other pane is read-only.
+        case .createArchive: other.contains(.write) || active.contains(.write)
         case .moveToOtherPane:
             // Across file systems a move is a copy and then a delete of the source.
             if sameProvider {

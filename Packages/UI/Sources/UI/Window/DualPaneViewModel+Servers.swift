@@ -27,6 +27,7 @@ public extension DualPaneViewModel {
             pane.locationName = profile.displayAddress
             // Opening a file on a server edits a local copy (the same as F4).
             pane.onOpenFile = { [weak self] item in self?.editRemote(item, on: provider) }
+            wireArchives(pane)
             tabs(side).replaceSelected(with: pane)
         } catch {
             // Closing a password prompt or the cloud sign-in sheet is the user's choice, not a failure.
@@ -92,6 +93,7 @@ public extension DualPaneViewModel {
         pane.onOpenFile = localOpenFile
         pane.previewURL = localPreviewURL
         pane.onDidNavigate = { [weak sidebar] in sidebar?.noteVisit($0) }
+        wireArchives(pane)
         return pane
     }
 }

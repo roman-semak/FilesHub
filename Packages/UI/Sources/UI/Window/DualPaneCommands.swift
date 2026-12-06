@@ -57,6 +57,10 @@ public struct DualPaneCommands: Commands {
             Button(String(localized: "Batch Rename…", bundle: .module)) { perform(.batchRename) }
                 .keyboardShortcut("m", modifiers: .control)
                 .disabled(!isIdle || model?.activePane.snapshot.rows.isEmpty != false || !supports(.batchRename))
+            // ⌥F5 like Total Commander's "Pack".
+            Button(String(localized: "Create Archive…", bundle: .module)) { perform(.createArchive) }
+                .keyboardShortcut(Self.functionKey(NSF5FunctionKey), modifiers: .option)
+                .disabled(!hasTargets || model?.archives == nil || !supports(.createArchive))
             Divider()
             Button(String(localized: "Move to Trash", bundle: .module)) { perform(.trash) }
                 .keyboardShortcut(.delete)
@@ -104,10 +108,14 @@ public struct DualPaneCommands: Commands {
                 .disabled(model?.activePane.history.canGoForward != true)
             Button(String(localized: "Enclosing Folder", bundle: .module)) { perform(.goUp) }
                 .keyboardShortcut(.upArrow)
-                .disabled(model?.activePane.path.isRoot != false)
+                .disabled(model?.activePane.canGoUp != true)
             Button(String(localized: "Open", bundle: .module)) { perform(.open) }
                 .keyboardShortcut(.downArrow)
                 .disabled(model?.activePane.cursor == nil)
+            // ⌃PageDown like Total Commander: opens any file as an archive, whatever its name.
+            Button(String(localized: "Open as Archive", bundle: .module)) { perform(.openArchive) }
+                .keyboardShortcut(.pageDown, modifiers: .control)
+                .disabled(model?.archives == nil || model?.activePane.cursorItem.map { $0.kind == .directory } ?? true)
             Divider()
             ForEach(model?.sidebar.favorites ?? []) { item in
                 Button(item.title) { model?.open(item.path) }

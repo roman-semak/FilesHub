@@ -62,6 +62,10 @@ public final class DualPaneViewModel {
     @ObservationIgnored public internal(set) var searchModel: SearchModel?
     /// Whether the search window is shown.
     public internal(set) var isSearchShown = false
+    /// Opens archives as folders and creates new ones; `nil` hides both. The app sets it.
+    @ObservationIgnored public var archives: (any ArchiveService)?
+    /// Why the last "open as archive" failed, shown as an alert.
+    public internal(set) var archiveError: ConnectionFailure?
     @ObservationIgnored let localOpenFile: (@MainActor (FileItem) -> Void)?
     @ObservationIgnored let localPreviewURL: (@MainActor (FileItem) -> URL?)?
 
@@ -83,6 +87,8 @@ public final class DualPaneViewModel {
             // `weak`: the sidebar is owned by this model; panes must not keep it alive.
             pane.onDidNavigate = { [weak sidebar] in sidebar?.noteVisit($0) }
         }
+        wireArchives(left)
+        wireArchives(right)
         operations.onFinished = { [weak self] _ in self?.refreshUnwatchedPanes() }
     }
 
@@ -147,6 +153,8 @@ public final class DualPaneViewModel {
         case .edit: edit(from: pane(side))
         case .search: showSearch()
         case .batchRename: showBatchRename(from: side)
+        case .openArchive: openCursorAsArchive(from: side)
+        case .createArchive: showCreateArchive(from: side)
         default:
             if !performFileCommand(command, from: side) {
                 pane(side).perform(command)

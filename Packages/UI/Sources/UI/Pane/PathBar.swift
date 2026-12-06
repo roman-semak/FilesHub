@@ -7,6 +7,9 @@ struct PathBar: View {
     let path: VFSPath
     /// Shown for the root folder of a remote location (e.g. `sftp://roman@host`) instead of "/".
     var locationName: String?
+    /// The pane browses an archive: the root shows as the archive's name with a box icon,
+    /// so the bar reads `archive.zip › inner › path`.
+    var isArchive = false
     let isActive: Bool
     let onNavigate: @MainActor (_ folder: VFSPath, _ selecting: VFSPath?) -> Void
 
@@ -22,7 +25,11 @@ struct PathBar: View {
         .padding(.vertical, 3)
         .background(isActive ? Color.accentColor.opacity(0.12) : Color.clear)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(String(localized: "Current folder: \(path.string)", bundle: .module))
+        // Inside an archive the archive's name leads, as on screen: "archive.zip/inner/path".
+        .accessibilityLabel(String(
+            localized: "Current folder: \(isArchive ? (locationName ?? "") + path.string : path.string)",
+            bundle: .module
+        ))
     }
 
     private var segments: some View {
@@ -46,10 +53,21 @@ struct PathBar: View {
     }
 
     private func label(_ folder: VFSPath) -> some View {
-        Text(folder.isRoot ? locationName.map { "\($0)/" } ?? "/" : folder.name)
-            .lineLimit(1)
+        HStack(spacing: 3) {
+            if isArchive, folder.isRoot {
+                Image(systemName: "archivebox").accessibilityHidden(true)
+            }
+            Text(rootOrName(folder))
+        }
+        .lineLimit(1)
             .padding(.horizontal, 3)
             .padding(.vertical, 1)
+    }
+
+    private func rootOrName(_ folder: VFSPath) -> String {
+        guard folder.isRoot else { return folder.name }
+        guard let locationName else { return "/" }
+        return isArchive ? locationName : "\(locationName)/"
     }
 
     private func segment(_ folder: VFSPath, child: VFSPath) -> some View {

@@ -61,13 +61,18 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     case moveHere
     /// Find files by name and content below the pane's folder (⌥F7, ⌘F).
     case search
+    /// Browse the file under the cursor as an archive, whatever its extension (⌃PageDown,
+    /// Total Commander). Return does the same for files that look like archives.
+    case openArchive
+    /// Pack the selection into a new zip or tar.gz (⌥F5, Total Commander).
+    case createArchive
 
     /// Commands the window handles, because they act on more than one pane or tab, or open a dialog.
     public var isWindowCommand: Bool {
         switch self {
         case .switchPane, .newTab, .closeTab, .nextTab, .previousTab,
              .copyToOtherPane, .moveToOtherPane, .edit, .rename, .batchRename, .newFolder, .newFile, .trash,
-             .deletePermanently, .copyItems, .paste, .moveHere, .search: true
+             .deletePermanently, .copyItems, .paste, .moveHere, .search, .openArchive, .createArchive: true
         default: false
         }
     }
@@ -128,6 +133,8 @@ public enum PaneKeymap {
         Binding(keyCode: 9, modifiers: [.command], command: .paste), // ⌘V
         Binding(keyCode: 9, modifiers: [.command, .option], command: .moveHere), // ⌥⌘V (Finder)
         Binding(keyCode: 98, modifiers: [.option], command: .search), // ⌥F7 (Total Commander)
+        Binding(keyCode: 121, modifiers: [.control], command: .openArchive), // ⌃PageDown (Total Commander)
+        Binding(keyCode: 96, modifiers: [.option], command: .createArchive), // ⌥F5 (Total Commander)
     ]
 
     /// The command bound to a key press, if any.

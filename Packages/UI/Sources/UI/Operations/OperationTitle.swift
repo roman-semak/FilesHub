@@ -23,6 +23,8 @@ enum OperationTitle {
             } else {
                 String(localized: "Move \(paths.count) items to Trash", bundle: .module)
             }
+        case let .createArchive(job):
+            String(localized: "Create archive “\(job.target.name)”", bundle: .module)
         case let .delete(_, paths):
             if paths.count == 1 {
                 String(localized: "Delete “\(paths[0].name)”", bundle: .module)
