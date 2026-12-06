@@ -18,18 +18,26 @@ enum OperationTitle {
         case let .makeFile(location):
             String(localized: "New file “\(location.path.name)”", bundle: .module)
         case let .trash(_, paths):
-            if paths.count == 1 {
-                String(localized: "Move “\(paths[0].name)” to Trash", bundle: .module)
-            } else {
-                String(localized: "Move \(paths.count) items to Trash", bundle: .module)
-            }
+            removalTitle(paths, isTrash: true)
         case let .delete(_, paths):
-            if paths.count == 1 {
-                String(localized: "Delete “\(paths[0].name)”", bundle: .module)
-            } else {
-                String(localized: "Delete \(paths.count) items", bundle: .module)
-            }
+            removalTitle(paths, isTrash: false)
+        case let .createArchive(job):
+            String(localized: "Create archive “\(job.target.name)”", bundle: .module)
         }
+    }
+
+    private static func removalTitle(_ paths: [VFSPath], isTrash: Bool) -> String {
+        if paths.count == 1 {
+            let name = paths[0].name
+            if isTrash {
+                return String(localized: "Move “\(name)” to Trash", bundle: .module)
+            }
+            return String(localized: "Delete “\(name)”", bundle: .module)
+        }
+        if isTrash {
+            return String(localized: "Move \(paths.count) items to Trash", bundle: .module)
+        }
+        return String(localized: "Delete \(paths.count) items", bundle: .module)
     }
 
     private static func transferTitle(_ transfer: Transfer, isMove: Bool) -> String {

@@ -1,0 +1,7 @@
+// The system libarchive, /usr/lib/libarchive.2.dylib (ADR 0015). The macOS SDK ships the library
+// (libarchive.tbd) but no headers, so shim.h declares the few functions we call.
+module CArchive [system] {
+    header "shim.h"
+    link "archive"
+    export *
+}

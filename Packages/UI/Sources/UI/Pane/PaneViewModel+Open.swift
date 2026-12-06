@@ -21,7 +21,10 @@ public extension PaneViewModel {
                 }
             }
         case .file, .other:
-            onOpenFile?(item)
+            // The window may open it as an archive (browsed like a folder) instead.
+            if onOpenArchive?(self, item) != true {
+                onOpenFile?(item)
+            }
         }
     }
 }

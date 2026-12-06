@@ -12,6 +12,10 @@ extension DualPaneViewModel {
             NSSound.beep()
             return true
         }
+        if command == .openArchive || command == .createArchive {
+            performArchiveCommand(command, from: side)
+            return true
+        }
         return runFileCommand(command, from: side)
     }
 

@@ -78,6 +78,12 @@ public final class PaneViewModel {
     @ObservationIgnored public var onDidNavigate: (@MainActor (VFSPath) -> Void)?
     /// Reads Git status for this pane's folders. The app sets it for local panes only.
     @ObservationIgnored public var gitStatusSource: (any GitStatusProviding)?
+    /// Asked before a file is opened: returns `true` if it was opened as an archive (browsed like
+    /// a folder) instead. The window sets it, because only the window can swap a tab's provider.
+    @ObservationIgnored public var onOpenArchive: (@MainActor (PaneViewModel, FileItem) -> Bool)?
+    /// Set on panes that browse an archive: going up from the archive's root calls it with this
+    /// pane, and the window puts the containing folder back.
+    @ObservationIgnored public var onExitRoot: (@MainActor (PaneViewModel) -> Void)?
 
     @ObservationIgnored var pipeline = RowPipeline()
     @ObservationIgnored private var publishedSequence = 0
@@ -125,9 +131,10 @@ public final class PaneViewModel {
     // MARK: Lifecycle
 
     /// Loads the initial folder. Call it once when the pane appears.
-    public func start() {
+    /// - Parameter child: the row to put the cursor on once listed (e.g. the archive just left).
+    public func start(selecting child: VFSPath? = nil) {
         guard generation == 0 else { return }
-        load(path, selecting: nil)
+        load(path, selecting: child)
     }
 
     /// Stops loading and watching. Call it when the pane goes away. Running tasks hold the model,
@@ -149,7 +156,10 @@ public final class PaneViewModel {
 
     /// Goes to the parent folder and puts the cursor on the folder we came from.
     public func goUp() {
-        guard let parent = path.parent else { return }
+        guard let parent = path.parent else {
+            onExitRoot?(self)
+            return
+        }
         navigate(to: parent, selecting: path)
     }
 
@@ -173,19 +183,6 @@ public final class PaneViewModel {
             let gen = generation
             loadTask = Task { await self.relist(gen) }
         }
-    }
-
-    /// Called by the table when the user changes the selection.
-    public func userDidSelect(_ paths: Set<VFSPath>, cursor: VFSPath?) {
-        guard paths != selectedPaths || cursor != self.cursor else { return }
-        selectedPaths = paths
-        self.cursor = cursor
-    }
-
-    /// The row under the cursor.
-    public var cursorItem: FileItem? {
-        guard let cursor else { return nil }
-        return snapshot.rows.first { $0.path == cursor }
     }
 
     // MARK: Loading
@@ -351,6 +348,8 @@ public extension PaneViewModel {
         sibling.onDidNavigate = onDidNavigate
         sibling.locationName = locationName
         sibling.gitStatusSource = gitStatusSource
+        sibling.onOpenArchive = onOpenArchive
+        sibling.onExitRoot = onExitRoot
         return sibling
     }
 }

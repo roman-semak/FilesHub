@@ -51,7 +51,9 @@ struct PaneView: View {
     }
 
     private var header: some View {
-        PathBar(path: model.path, locationName: model.locationName, isActive: isActive) { folder, child in
+        PathBar(
+            path: model.path, locationName: model.locationName, isArchive: model.onExitRoot != nil, isActive: isActive
+        ) { folder, child in
             onActivate()
             model.navigate(to: folder, selecting: child)
         }

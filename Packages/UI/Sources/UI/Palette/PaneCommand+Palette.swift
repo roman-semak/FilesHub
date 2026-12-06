@@ -166,6 +166,16 @@ public extension PaneCommand {
                 String(localized: "Edit in DualPane", bundle: .module), symbol: "square.and.pencil", category: .file,
                 shortcut: Key("F4", .shift, keyCode: 118), requires: .cursorFile
             )
+        case .openArchive:
+            return CommandInfo(
+                String(localized: "Open as Archive", bundle: .module), symbol: "archivebox", category: .navigation,
+                shortcut: Key("⇟", .control, keyCode: 121), requires: .cursorFile
+            )
+        case .createArchive:
+            return CommandInfo(
+                String(localized: "Create Archive…", bundle: .module), symbol: "archivebox.fill", category: .file,
+                shortcut: Key("F5", .option, keyCode: 96), requires: .targets
+            )
         case .moveToOtherPane:
             return CommandInfo(
                 String(localized: "Move to Other Pane", bundle: .module), symbol: "arrow.right.doc.on.clipboard",

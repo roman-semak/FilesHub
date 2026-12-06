@@ -121,6 +121,26 @@
         }
       }
     },
+    "The archive couldn’t be written: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося записати архів: %@"
+          }
+        }
+      }
+    },
+    "The archive “%@” changed on disk. Open it again.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Архів «%@» змінився на диску. Відкрийте його знову."
+          }
+        }
+      }
+    },
     "The certificate isn’t trusted by macOS.": {
       "localizations": {
         "uk": {
@@ -261,6 +281,66 @@
         }
       }
     },
+    "delete": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "видалення"
+          }
+        }
+      }
+    },
+    "move": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "переміщення"
+          }
+        }
+      }
+    },
+    "new folder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "нова папка"
+          }
+        }
+      }
+    },
+    "unknown error": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "невідома помилка"
+          }
+        }
+      }
+    },
+    "write": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "запис"
+          }
+        }
+      }
+    },
+    "“%@” can’t be read as an archive: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» не вдається прочитати як архів: %@"
+          }
+        }
+      }
+    },
     "“%@” changed on Google Drive while it was being read. Try again.": {
       "localizations": {
         "uk": {
@@ -287,6 +367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%@» — це ярлик. Змініть оригінальний файл."
+          }
+        }
+      }
+    },
+    "“%@” is encrypted. Password-protected archives aren’t supported yet.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» зашифровано. Архіви з паролем поки не підтримуються."
           }
         }
       }

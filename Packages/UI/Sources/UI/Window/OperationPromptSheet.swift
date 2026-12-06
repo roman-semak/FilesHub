@@ -19,6 +19,8 @@ struct OperationPromptSheet: View {
                 deletion(draft)
             case let .moveWarning(draft):
                 moveWarning(draft)
+            case let .archive(draft):
+                CreateArchiveForm(draft: draft, model: model)
             }
         }
         .padding(20)
@@ -27,7 +29,7 @@ struct OperationPromptSheet: View {
             switch prompt {
             case let .transfer(draft): text = draft.destinationPath
             case let .name(draft): text = draft.name
-            case .deletion, .moveWarning: break
+            case .deletion, .moveWarning, .archive: break
             }
             isFieldFocused = true
         }

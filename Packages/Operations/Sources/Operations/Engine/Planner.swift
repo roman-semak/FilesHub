@@ -27,6 +27,8 @@ struct Planner {
             try await planEach(paths, in: provider) { .trash($0) }
         case let .delete(provider, paths):
             try await planDelete(paths, in: provider)
+        case let .createArchive(job):
+            try await planArchive(job)
         }
     }
 

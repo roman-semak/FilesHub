@@ -26,10 +26,13 @@ let package = Package(
     targets: [
         // System libcurl for FTP/FTPS (ADR 0008).
         .systemLibrary(name: "CCurl"),
+        // System libarchive for archives as folders and Create Archive (ADR 0015).
+        .systemLibrary(name: "CArchive"),
         .target(
             name: "Providers",
             dependencies: [
                 "CCurl",
+                "CArchive",
                 .product(name: "Core", package: "Core"),
                 .product(name: "VFS", package: "VFS"),
                 .product(name: "Connections", package: "Connections"),

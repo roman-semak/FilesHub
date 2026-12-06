@@ -1,3 +1,4 @@
+import Core
 import Observation
 
 /// The tabs of one side of the window. Each tab is a full ``PaneViewModel`` with its own folder,
@@ -60,6 +61,23 @@ public final class PaneTabs {
         tabs[selectedIndex].stop()
         tabs[selectedIndex] = pane
         pane.start()
+    }
+
+    /// Puts `pane` in place of the tab showing `old` (wherever it is now) and loads it.
+    /// Returns `false` if `old` is no longer one of these tabs.
+    @discardableResult
+    public func replace(_ old: PaneViewModel, with pane: PaneViewModel, selecting child: VFSPath? = nil) -> Bool {
+        // `===`: the same tab object, not one that happens to show the same folder.
+        guard let index = tabs.firstIndex(where: { $0 === old }) else { return false }
+        old.stop()
+        tabs[index] = pane
+        pane.start(selecting: child)
+        return true
+    }
+
+    /// Whether `pane` is one of these tabs.
+    public func contains(_ pane: PaneViewModel) -> Bool {
+        tabs.contains { $0 === pane }
     }
 
     /// Loads the visible tab. Other tabs load when they're created.

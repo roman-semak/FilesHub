@@ -13,6 +13,8 @@ public enum OperationPrompt: Identifiable {
     case deletion(DeletionDraft)
     /// A pasted or dropped move that is a copy and a delete (S3): confirmed once before it starts.
     case moveWarning(MoveWarningDraft)
+    /// Create Archive: name, format and where it goes.
+    case archive(ArchiveDraft)
 
     /// The draft's id, so a corrected draft keeps the same dialog.
     public var id: UUID {
@@ -21,6 +23,7 @@ public enum OperationPrompt: Identifiable {
         case let .name(draft): draft.id
         case let .deletion(draft): draft.id
         case let .moveWarning(draft): draft.id
+        case let .archive(draft): draft.id
         }
     }
 }

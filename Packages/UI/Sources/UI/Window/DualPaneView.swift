@@ -99,6 +99,22 @@ public struct DualPaneView: View {
         } message: { failure in
             Text([failure.message, failure.detail].compactMap(\.self).joined(separator: "\n\n"))
         }
+        .alert(
+            String(localized: "Can’t open “\(model.archiveError?.serverName ?? "")” as an archive", bundle: .module),
+            isPresented: Binding(
+                get: { model.archiveError != nil },
+                set: {
+                    if !$0 {
+                        model.dismissArchiveError()
+                    }
+                }
+            ),
+            presenting: model.archiveError
+        ) { _ in
+            Button(String(localized: "OK", bundle: .module)) { model.dismissArchiveError() }
+        } message: { failure in
+            Text(failure.message)
+        }
         // Lets the menu bar (DualPaneCommands) reach the model of the focused window.
         .focusedSceneValue(\.dualPane, model)
         .onAppear { model.start() }

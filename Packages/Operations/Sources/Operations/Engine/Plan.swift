@@ -25,6 +25,9 @@ enum Step: Sendable {
     case trash(FileItem)
     /// Delete permanently: files first, then their emptied folders.
     case delete(FileItem)
+    /// Pack `members` into one new archive. One step, so a failure or cancel anywhere discards
+    /// the whole archive (its writer is aborted) and nothing half-made is left.
+    case createArchive(ArchiveCreation, members: [ArchiveMember])
 
     /// The item the step works on, for the "current item" display.
     var displayPath: VFSPath {
@@ -34,6 +37,7 @@ enum Step: Sendable {
         case let .renameCycle(moves): moves.first?.source.path ?? .root
         case let .removeDirectory(path), let .removeSourceFile(path), let .makeFile(path): path
         case let .trash(item), let .delete(item): item.path
+        case let .createArchive(job, _): job.target
         }
     }
 
@@ -47,10 +51,14 @@ enum Step: Sendable {
 
     /// File data the step transfers.
     var byteCount: Int64 {
-        if case let .copyFile(source, _, _) = self {
-            return source.size ?? 0
+        switch self {
+        case let .copyFile(source, _, _):
+            source.size ?? 0
+        case let .createArchive(_, members):
+            members.reduce(0) { $0 + ($1.item.kind == .file ? $1.item.size ?? 0 : 0) }
+        default:
+            0
         }
-        return 0
     }
 }
 

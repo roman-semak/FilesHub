@@ -11,6 +11,17 @@ extension OperationRunner {
             return try await copyFile(source, to: redirected(target), removeSource: removeSource)
         case let .moveItem(source, target):
             return try await moveItem(source, to: redirected(target))
+        case let .createArchive(job, members):
+            return try await createArchive(job, members: members)
+        default:
+            try await performSimple(step)
+            return .done
+        }
+    }
+
+    /// Steps that either succeed or throw.
+    private func performSimple(_ step: Step) async throws {
+        switch step {
         case let .removeDirectory(path):
             try await removeEmptiedDirectory(path)
         case let .removeSourceFile(path):
@@ -25,8 +36,9 @@ extension OperationRunner {
             try await trash(item)
         case let .delete(item):
             try await source.delete(item.path, recursive: false)
+        case .makeDirectory, .copyFile, .moveItem, .createArchive:
+            break // handled by `perform`
         }
-        return .done
     }
 
     private func removeEmptiedDirectory(_ path: VFSPath) async throws {

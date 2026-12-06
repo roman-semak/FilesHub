@@ -71,6 +71,11 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     /// Edit the file under the cursor in the built-in text editor (⇧F4). F4 keeps opening the
     /// default app, so both are a key away.
     case editBuiltIn
+    /// Browse the file under the cursor as an archive, whatever its extension (⌃PageDown,
+    /// Total Commander). Return does the same for files that look like archives.
+    case openArchive
+    /// Pack the selection into a new zip or tar.gz (⌥F5, Total Commander).
+    case createArchive
 
     /// Commands the window handles, because they act on more than one pane or tab, or open a dialog.
     public var isWindowCommand: Bool {
@@ -78,7 +83,8 @@ public enum PaneCommand: String, CaseIterable, Sendable {
         case .switchPane, .newTab, .closeTab, .nextTab, .previousTab,
              .copyToOtherPane, .moveToOtherPane, .edit, .rename, .batchRename, .newFolder, .newFile, .trash,
              .deletePermanently, .copyItems, .paste, .moveHere, .search, .uninstallApp,
-             .openInTerminal, .view, .editBuiltIn: true
+             .openInTerminal, .view, .editBuiltIn,
+             .openArchive, .createArchive: true
         default: false
         }
     }
@@ -142,6 +148,8 @@ public enum PaneKeymap {
         Binding(keyCode: 9, modifiers: [.command, .option], command: .moveHere), // ⌥⌘V (Finder)
         Binding(keyCode: 98, modifiers: [.option], command: .search), // ⌥F7 (Total Commander)
         Binding(keyCode: 17, modifiers: [.control, .option], command: .openInTerminal), // ⌃⌥T
+        Binding(keyCode: 121, modifiers: [.control], command: .openArchive), // ⌃PageDown (Total Commander)
+        Binding(keyCode: 96, modifiers: [.option], command: .createArchive), // ⌥F5 (Total Commander)
     ]
 
     /// The command bound to a key press, if any.

@@ -78,6 +78,10 @@ public final class DualPaneViewModel {
     @ObservationIgnored public var terminal = TerminalLauncher.live()
     /// Viewer (F3) and built-in editor (⇧F4) windows opened from this window.
     @ObservationIgnored public let viewers = ViewerCenter()
+    /// Opens archives as folders and creates new ones; `nil` hides both. The app sets it.
+    @ObservationIgnored public var archives: (any ArchiveService)?
+    /// Why the last "open as archive" failed, shown as an alert.
+    public internal(set) var archiveError: ConnectionFailure?
     @ObservationIgnored let localOpenFile: (@MainActor (FileItem) -> Void)?
     @ObservationIgnored let localPreviewURL: (@MainActor (FileItem) -> URL?)?
     @ObservationIgnored let localGitStatus: (any GitStatusProviding)?
@@ -101,6 +105,8 @@ public final class DualPaneViewModel {
             // `weak`: the sidebar is owned by this model; panes must not keep it alive.
             pane.onDidNavigate = { [weak sidebar] in sidebar?.noteVisit($0) }
         }
+        wireArchives(left)
+        wireArchives(right)
         operations.onFinished = { [weak self] _ in self?.refreshUnwatchedPanes() }
     }
 

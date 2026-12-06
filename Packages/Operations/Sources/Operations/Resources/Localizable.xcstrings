@@ -15,6 +15,9 @@
     },
     "More than one item would be named “%@”." : {
       "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Назву «%@» отримало б більше одного елемента." } } }
+    },
+    "“%@” changed while it was being archived." : {
+      "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» змінився під час архівування." } } }
     }
   },
   "version" : "1.0"
