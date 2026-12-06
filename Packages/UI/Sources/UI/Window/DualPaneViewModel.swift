@@ -166,7 +166,8 @@ public final class DualPaneViewModel {
         case .search, .batchRename, .openInTerminal: performTool(command, from: side)
         default:
             if !performToolCommand(command, from: side), !performFileCommand(command, from: side),
-               !performViewerCommand(command, from: side) {
+               !performViewerCommand(command, from: side)
+            {
                 pane(side).perform(command)
             }
         }
