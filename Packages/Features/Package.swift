@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "Features",
+    defaultLocalization: "en",
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "Features", targets: ["Features"]),
@@ -19,7 +20,8 @@ let package = Package(
                 .product(name: "Core", package: "Core"),
                 .product(name: "VFS", package: "VFS"),
                 .product(name: "Operations", package: "Operations"),
-            ]
+            ],
+            resources: [.process("Resources")]
         ),
         .testTarget(
             name: "FeaturesTests",

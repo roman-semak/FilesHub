@@ -36,6 +36,10 @@ public struct DualPaneCommands: Commands {
             Button(String(localized: "Connect to Server…", bundle: .module)) { model?.showConnectToServer() }
                 .keyboardShortcut("k", modifiers: [.command, .shift])
                 .disabled(model?.servers == nil)
+            // ⌘F here; ⌥F7 (Total Commander) is in the pane key map, since a menu item has one shortcut.
+            Button(String(localized: "Find Files…", bundle: .module)) { perform(.search) }
+                .keyboardShortcut("f")
+                .disabled(!isIdle)
             Divider()
             Button(String(localized: "Edit", bundle: .module)) { perform(.edit) }
                 .keyboardShortcut(Self.functionKey(NSF4FunctionKey), modifiers: [])

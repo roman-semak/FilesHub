@@ -11,7 +11,8 @@ extension PaneViewModel {
         case .calculateSizes: calculateFolderSizes()
         case .switchPane, .newTab, .closeTab, .nextTab, .previousTab, .copyToOtherPane, .moveToOtherPane, .edit,
              .rename,
-             .newFolder, .newFile, .trash, .deletePermanently, .copyItems, .paste, .moveHere:
+             .newFolder, .newFile, .trash, .deletePermanently, .copyItems, .paste, .moveHere,
+             .search:
             break // handled by the window
         }
     }

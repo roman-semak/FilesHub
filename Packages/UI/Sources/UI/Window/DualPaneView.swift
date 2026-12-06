@@ -49,6 +49,15 @@ public struct DualPaneView: View {
                 // A new draft (e.g. one with an error) keeps the typed text: same id, same view.
                 .id(prompt.id)
         }
+        .sheet(isPresented: Binding(get: { model.isSearchShown }, set: {
+            if !$0 {
+                model.closeSearch()
+            }
+        })) {
+            if let search = model.searchModel {
+                SearchSheet(model: search, onReveal: model.reveal, onClose: model.closeSearch)
+            }
+        }
         .sheet(item: Binding(get: { model.serverSheet }, set: { model.serverSheet = $0 })) { sheet in
             if let servers = model.servers {
                 ServersSheet(window: model, servers: servers, mode: sheet, startedInList: sheet == .list)

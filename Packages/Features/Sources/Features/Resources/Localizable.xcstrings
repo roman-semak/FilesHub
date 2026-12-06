@@ -1,0 +1,116 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Folder by folder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тека за текою"
+          }
+        }
+      }
+    },
+    "Spotlight": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotlight"
+          }
+        }
+      }
+    },
+    "Spotlight can’t match [ ] character ranges in names.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotlight не підтримує діапазони символів [ ] у назвах."
+          }
+        }
+      }
+    },
+    "Spotlight can’t match names with regular expressions.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotlight не шукає назви за регулярними виразами."
+          }
+        }
+      }
+    },
+    "Spotlight can’t search text with regular expressions.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotlight не шукає текст за регулярними виразами."
+          }
+        }
+      }
+    },
+    "Spotlight could not run this search.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotlight не зміг виконати цей пошук."
+          }
+        }
+      }
+    },
+    "Spotlight doesn’t index hidden files.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotlight не індексує приховані файли."
+          }
+        }
+      }
+    },
+    "Spotlight is turned off for this search.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotlight вимкнено для цього пошуку."
+          }
+        }
+      }
+    },
+    "Spotlight needs a name or text to search for.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotlight потребує назви або тексту для пошуку."
+          }
+        }
+      }
+    },
+    "This volume isn’t indexed by Spotlight.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей том не індексується Spotlight."
+          }
+        }
+      }
+    },
+    "“%@” is not a valid pattern.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — неправильний шаблон."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
