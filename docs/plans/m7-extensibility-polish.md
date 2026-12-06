@@ -16,7 +16,7 @@ covers every string added before it.
 | B ✅ | **Keymap editor and file-based config.** A `Keymap` that maps command ids (`PaneCommand` / `WindowCommand`) to shortcuts, with the Total Commander defaults as the base layer and user overrides in `~/Library/Application Support/DualPane/keymap.json`. Conflict detection (same shortcut twice, system shortcuts like ⌘Q). Settings ▸ Keyboard tab: searchable list of commands, record a shortcut, reset one or all. Menus, the pane key handling and the palette all read the keymap, so the menu items come from the command registry (the M6 follow-up). | UI (Palette, Window, Pane), Features | defaults equal today's shortcuts, overrides, conflicts, round-trip, menus and palette agree |
 | C ✅ | **Onboarding.** A first-launch window: what DualPane is, Full Disk Access (why, how to grant it, check the state, open System Settings), default keymap choice (Total Commander or Finder-like), theme, and a short tour of the core keys. Reopen it from Help. Shown once per major version. | UI/Onboarding, App | state machine, "shown once" flag, FDA check stubbed |
 | D ✅ | **Plugin system (JavaScriptCore).** Plugins are folders with `manifest.json` + `main.js` in `~/Library/Application Support/DualPane/Plugins`. A plugin can add commands (palette and keymap), read the selection and paths, run file operations through the operation engine (never direct writes), and show messages. Each plugin runs in its own `JSContext` on its own actor, with a time limit per call and no network or file access beyond the API. Plugins are disabled until the user enables them. ADR 0016. Providers written in JS are out of scope for M7. | Plugins (new), UI, App | manifest parsing, API surface, time limit, errors from JS, disabled by default, operations go through the engine |
-| E | **en/uk localization audit.** Every user-visible string goes through `String(localized:)`; every catalog has `uk` for every key, with no stale keys; plurals use string catalog variations; a test or script fails CI on a missing `uk` translation. | all | catalog completeness check |
+| E ✅ | **en/uk localization audit.** Every user-visible string goes through `String(localized:)`; every catalog has `uk` for every key, with no stale keys; plurals use string catalog variations; a test or script fails CI on a missing `uk` translation. | all | catalog completeness check |
 | F | **Mount remote as disk (File Provider extension).** Needs a new app extension target, its own entitlements and signing (Apple Team ID): waits for Roman. | App, new target | — |
 | G | **Licensing.** Needs a decision on the model (paid, trial, donation) and a license service account: waits for Roman. | — | — |
 
@@ -179,6 +179,35 @@ Step A notes:
   window of the other appearance (path bar uses `.environment(\.colorScheme)`), custom selection
   drawing and VoiceOver output were not checked by hand; tests cover the model, store, contrast and
   the table coordinator.
+
+Step E notes:
+- **Audit result**: the code was already clean. Every `String(localized:)` in a package passes
+  `bundle: .module` (checked by script), no SwiftUI `Text("…")`/`Button("…")` literal carries real
+  words, and the AppKit sinks (alerts, tooltips, accessibility labels, placeholders, menu titles)
+  all get localized strings. What was missing: four user-facing `RemoteError` reasons (FTP "no TLS",
+  FTP line break in a name, the two private-key messages) were plain literals; they now use
+  `String(localized:)` and have `uk`. Technical diagnostics ("no upload id", "HTTP 400", libarchive
+  text) stay English on purpose: they are developer detail, not UI copy.
+- **Catalogs**: 8 catalogs, all keys have `uk` in state `translated`. One stale key ("Files",
+  unused since the server editor rewrite) was removed. Terminology made consistent: "папка" (six
+  strings said "тека"), and one string that kept the English word "Endpoint" now says "Адреса
+  сервісу" like the field label. VFS, Core and Operations catalogs were hand-compacted; they are
+  rewritten in the Xcode layout (2 spaces, `": "`, sorted keys, trailing newline) like the rest.
+- **Plurals**: 22 count strings now use string catalog plural variations (plus the existing "%lld items") (en one/other, uk
+  one/few/many/other), so "1 items" is gone in English and Ukrainian agrees with the noun. Five
+  strings count two things (`%lld of %lld items`, "Renamed … of … items.", "Moved … of … items to
+  the Trash…", "Synchronizing… of … operations", "Comparing… items in … folders"); they use
+  substitutions (`%#@items@`, `argNum` 2 for the noun after "of"). `LocalizationPluralTests` loads
+  the compiled `uk.lproj` / `en.lproj` and checks 1, 2, 5, 11, 12, 21 and 24. Strings where the
+  number is not followed by a noun ("Done, %lld skipped", "…and %lld more.") were left alone.
+- **Check**: `scripts/check-localizations.sh [root]` walks every `.xcstrings` and exits 1 when a key
+  has no `uk`, `uk` is not `translated` or empty, a plural lacks one/few/many/other, a key is stale,
+  or a plain translation has different format specifiers than the key. Keys with
+  `"shouldTranslate": false` are skipped. **CI should call it** (not added here; `.github` is not
+  part of this step). Steps D and later add their own keys: run the script before merging.
+- Not done: Info.plist strings (privacy descriptions) are English only; they live in
+  `project.yml`, which this step did not touch. Ukrainian wording was written without a native
+  review; the plural forms are tested, the phrasing is not.
 
 ## Risks
 - **Keymap vs. menus.** SwiftUI menu shortcuts are static per build of the `Commands` body. The

@@ -143,20 +143,104 @@
     },
     "%lld commits ahead": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld commit ahead"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld commits ahead"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "комітів попереду: %lld"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld коміти попереду"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld комітів попереду"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld коміт попереду"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld коміти попереду"
+                }
+              }
+            }
           }
         }
       }
     },
     "%lld commits behind": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld commit behind"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld commits behind"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "комітів позаду: %lld"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld коміти позаду"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld комітів позаду"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld коміт позаду"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld коміти позаду"
+                }
+              }
+            }
           }
         }
       }
@@ -225,60 +309,332 @@
     },
     "%lld items can’t go to the Trash on this server and will be deleted permanently.": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item can’t go to the Trash on this server and will be deleted permanently."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items can’t go to the Trash on this server and will be deleted permanently."
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Елементів, які не можна перемістити в Кошик на цьому сервері й буде видалено назавжди: %lld."
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld елементи не можна перемістити в Кошик на цьому сервері, тож їх буде видалено назавжди."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld елементів не можна перемістити в Кошик на цьому сервері, тож їх буде видалено назавжди."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld елемент не можна перемістити в Кошик на цьому сервері, тож його буде видалено назавжди."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld елементи не можна перемістити в Кошик на цьому сервері, тож їх буде видалено назавжди."
+                }
+              }
+            }
           }
         }
       }
     },
     "%lld items in /Library need administrator rights and were not removed.": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item in /Library needs administrator rights and was not removed."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items in /Library need administrator rights and were not removed."
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Елементи в /Library (%lld) потребують прав адміністратора, тому їх не видалено."
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld елементи в /Library потребують прав адміністратора, тому їх не видалено."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld елементів у /Library потребують прав адміністратора, тому їх не видалено."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld елемент у /Library потребує прав адміністратора, тому його не видалено."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld елементи в /Library потребують прав адміністратора, тому їх не видалено."
+                }
+              }
+            }
           }
         }
       }
     },
     "%lld items selected, %@": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item selected, %@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items selected, %@"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вибрано елементів: %1$lld, %2$@"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Вибрано %1$lld елементи, %2$@"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Вибрано %1$lld елементів, %2$@"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Вибрано %1$lld елемент, %2$@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Вибрано %1$lld елементи, %2$@"
+                }
+              }
+            }
           }
         }
       }
     },
     "%lld items selected, at least %@": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item selected, at least %@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items selected, at least %@"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вибрано елементів: %1$lld, щонайменше %2$@"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Вибрано %1$lld елементи, щонайменше %2$@"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Вибрано %1$lld елементів, щонайменше %2$@"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Вибрано %1$lld елемент, щонайменше %2$@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Вибрано %1$lld елементи, щонайменше %2$@"
+                }
+              }
+            }
           }
         }
       }
     },
     "%lld names have problems": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld name has a problem"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld names have problems"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Назв із проблемами: %lld"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld назви мають проблеми"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld назв мають проблеми"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld назва має проблему"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld назви мають проблеми"
+                }
+              }
+            }
           }
         }
       }
     },
     "%lld of %lld items": {
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %#@items@"
+          },
+          "substitutions": {
+            "items": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg item"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld з %lld елементів"
+            "value": "%1$lld з %#@items@"
+          },
+          "substitutions": {
+            "items": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg елементів"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg елементів"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg елемента"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg елемента"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -295,10 +651,52 @@
     },
     "%lld theme files were skipped. %@": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld theme file was skipped. %@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld theme files were skipped. %@"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пропущено файлів тем: %lld. %@"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Пропущено %lld файли тем. %@"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Пропущено %lld файлів тем. %@"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Пропущено %lld файл теми. %@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Пропущено %lld файли тем. %@"
+                }
+              }
+            }
           }
         }
       }
@@ -995,10 +1393,124 @@
     },
     "Comparing… %lld items in %lld folders": {
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparing… %#@items@ in %#@folders@"
+          },
+          "substitutions": {
+            "folders": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg folder"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg folders"
+                    }
+                  }
+                }
+              }
+            },
+            "items": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg item"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Порівняння… Елементів: %lld, папок: %lld"
+            "value": "Порівняння… %#@items@ у %#@folders@"
+          },
+          "substitutions": {
+            "folders": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg папках"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg папках"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg папці"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg папці"
+                    }
+                  }
+                }
+              }
+            },
+            "items": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg елементи"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg елементів"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg елемент"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg елемента"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1155,20 +1667,104 @@
     },
     "Copy %lld items to “%@”": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Copy %lld item to “%@”"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Copy %lld items to “%@”"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Копіювати елементів: %lld до «%@»"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Копіювати %lld елементи до «%@»"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Копіювати %lld елементів до «%@»"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Копіювати %lld елемент до «%@»"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Копіювати %lld елементи до «%@»"
+                }
+              }
+            }
           }
         }
       }
     },
     "Copy %lld items to:": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Copy %lld item to:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Copy %lld items to:"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Копіювати елементів (%lld) до:"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Копіювати %lld елементи до:"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Копіювати %lld елементів до:"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Копіювати %lld елемент до:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Копіювати %lld елементи до:"
+                }
+              }
+            }
           }
         }
       }
@@ -1315,10 +1911,52 @@
     },
     "Create an archive of %lld items": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Create an archive of %lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Create an archive of %lld items"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Створити архів з елементів: %lld"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Створити архів із %lld елементів"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Створити архів із %lld елементів"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Створити архів із %lld елемента"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Створити архів із %lld елемента"
+                }
+              }
+            }
           }
         }
       }
@@ -1415,20 +2053,104 @@
     },
     "Delete %lld items": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld items"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Видалити елементів: %lld"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Видалити %lld елементи"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Видалити %lld елементів"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Видалити %lld елемент"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Видалити %lld елементи"
+                }
+              }
+            }
           }
         }
       }
     },
     "Delete %lld items permanently?": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld item permanently?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld items permanently?"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Видалити назавжди елементів: %lld?"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Видалити %lld елементи назавжди?"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Видалити %lld елементів назавжди?"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Видалити %lld елемент назавжди?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Видалити %lld елементи назавжди?"
+                }
+              }
+            }
           }
         }
       }
@@ -2013,22 +2735,12 @@
         }
       }
     },
-    "Files": {
-      "localizations": {
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Файли"
-          }
-        }
-      }
-    },
     "Files and folders": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Файли й теки"
+            "value": "Файли й папки"
           }
         }
       }
@@ -2098,7 +2810,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тека"
+            "value": "Папка"
           }
         }
       }
@@ -2108,7 +2820,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Лише теки"
+            "value": "Лише папки"
           }
         }
       }
@@ -2815,50 +3527,260 @@
     },
     "Move %lld items to Trash": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Move %lld item to Trash"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Move %lld items to Trash"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перемістити в Кошик елементів: %lld"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елементи в Кошик"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елементів у Кошик"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елемент у Кошик"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елементи в Кошик"
+                }
+              }
+            }
           }
         }
       }
     },
     "Move %lld items to the Trash?": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Move %lld item to the Trash?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Move %lld items to the Trash?"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перемістити елементи (%lld) в Кошик?"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елементи в Кошик?"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елементів у Кошик?"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елемент у Кошик?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елементи в Кошик?"
+                }
+              }
+            }
           }
         }
       }
     },
     "Move %lld items to “%@”": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Move %lld item to “%@”"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Move %lld items to “%@”"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перемістити елементів: %lld до «%@»"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елементи до «%@»"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елементів до «%@»"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елемент до «%@»"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елементи до «%@»"
+                }
+              }
+            }
           }
         }
       }
     },
     "Move %lld items to:": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Move %lld item to:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Move %lld items to:"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перемістити елементів (%lld) до:"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елементи до:"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елементів до:"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елемент до:"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елементи до:"
+                }
+              }
+            }
           }
         }
       }
     },
     "Move %lld items?": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Move %lld item?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Move %lld items?"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перемістити елементів (%lld)?"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елементи?"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елементів?"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елемент?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перемістити %lld елементи?"
+                }
+              }
+            }
           }
         }
       }
@@ -2965,10 +3887,72 @@
     },
     "Moved %lld of %lld items to the Trash. Still in place:": {
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moved %1$lld of %#@items@ to the Trash. Still in place:"
+          },
+          "substitutions": {
+            "items": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg item"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "У Кошик переміщено %1$lld з %2$lld елементів. Залишилися на місці:"
+            "value": "У Кошик переміщено %1$lld з %#@items@. Залишилися на місці:"
+          },
+          "substitutions": {
+            "items": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg елементів"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg елементів"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg елемента"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg елемента"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -3685,10 +4669,52 @@
     },
     "Preparing… %lld items": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Preparing… %lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Preparing… %lld items"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Підготовка… елементів: %lld"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Підготовка… %lld елементи"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Підготовка… %lld елементів"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Підготовка… %lld елемент"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Підготовка… %lld елементи"
+                }
+              }
+            }
           }
         }
       }
@@ -3985,20 +5011,104 @@
     },
     "Rename %lld Items": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Rename %lld Item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Rename %lld Items"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перейменування елементів: %lld"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перейменувати %lld елементи"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перейменувати %lld елементів"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перейменувати %lld елемент"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перейменувати %lld елементи"
+                }
+              }
+            }
           }
         }
       }
     },
     "Rename %lld items": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Rename %lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Rename %lld items"
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перейменувати елементи: %lld"
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перейменувати %lld елементи"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перейменувати %lld елементів"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перейменувати %lld елемент"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Перейменувати %lld елементи"
+                }
+              }
+            }
           }
         }
       }
@@ -4035,10 +5145,72 @@
     },
     "Renamed %lld of %lld items.": {
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renamed %1$lld of %#@items@."
+          },
+          "substitutions": {
+            "items": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg item"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перейменовано %lld з %lld елементів."
+            "value": "Перейменовано %1$lld з %#@items@."
+          },
+          "substitutions": {
+            "items": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg елементів"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg елементів"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg елемента"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg елемента"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4168,7 +5340,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Показати теку тем"
+            "value": "Показати папку тем"
           }
         }
       }
@@ -4815,10 +5987,72 @@
     },
     "Synchronizing… %lld of %lld operations": {
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronizing… %1$lld of %#@operations@"
+          },
+          "substitutions": {
+            "operations": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg operation"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg operations"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Синхронізація… %lld з %lld операцій"
+            "value": "Синхронізація… %1$lld з %#@operations@"
+          },
+          "substitutions": {
+            "operations": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg операцій"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg операцій"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg операції"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg операції"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4945,10 +6179,52 @@
     },
     "The folders are the same (%lld items).": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The folders are the same (%lld item)."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The folders are the same (%lld items)."
+                }
+              }
+            }
+          }
+        },
         "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Папки однакові (елементів: %lld)."
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Папки однакові (%lld елементи)."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Папки однакові (%lld елементів)."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Папки однакові (%lld елемент)."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Папки однакові (%lld елементи)."
+                }
+              }
+            }
           }
         }
       }

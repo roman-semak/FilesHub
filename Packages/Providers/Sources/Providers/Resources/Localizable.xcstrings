@@ -11,6 +11,16 @@
         }
       }
     },
+    "A name contains a line break, which FTP can’t send": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назва містить розрив рядка, який FTP не може передати"
+          }
+        }
+      }
+    },
     "Another item in this folder has the same name (“%@”) on Google Drive; this one is shown as “%@”.": {
       "localizations": {
         "uk": {
@@ -91,6 +101,16 @@
         }
       }
     },
+    "Key type %@ is not supported yet.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тип ключа %@ поки не підтримується."
+          }
+        }
+      }
+    },
     "Move": {
       "localizations": {
         "uk": {
@@ -107,6 +127,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Переміщення в Смітник"
+          }
+        }
+      }
+    },
+    "Not an OpenSSH-format private key. Convert it with: ssh-keygen -p -f <file>": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це не приватний ключ у форматі OpenSSH. Перетворіть його командою: ssh-keygen -p -f <file>"
           }
         }
       }
@@ -197,6 +227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер не відповідає."
+          }
+        }
+      }
+    },
+    "The server doesn’t support TLS": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не підтримує TLS"
           }
         }
       }
