@@ -15,12 +15,44 @@ covers every string added before it.
 | A ✅ | **Themes.** A `Theme` model (pane colors for text, selection, cursor row, marked items, hidden items, Git states, row stripes; pane font and size; row density) with built-in Light, Dark and "Follow system", plus user themes as JSON files in `~/Library/Application Support/DualPane/Themes`. A Settings ▸ Appearance tab to pick, duplicate and edit a theme with a live preview. Panes and path bars read the theme through the environment / a `ThemeStore`, and changes apply without a restart. Invalid theme files are reported and skipped, never crash. | Features/Themes, UI | decode/encode, defaults for missing keys, invalid files, contrast fallback, store reload |
 | B ✅ | **Keymap editor and file-based config.** A `Keymap` that maps command ids (`PaneCommand` / `WindowCommand`) to shortcuts, with the Total Commander defaults as the base layer and user overrides in `~/Library/Application Support/DualPane/keymap.json`. Conflict detection (same shortcut twice, system shortcuts like ⌘Q). Settings ▸ Keyboard tab: searchable list of commands, record a shortcut, reset one or all. Menus, the pane key handling and the palette all read the keymap, so the menu items come from the command registry (the M6 follow-up). | UI (Palette, Window, Pane), Features | defaults equal today's shortcuts, overrides, conflicts, round-trip, menus and palette agree |
 | C ✅ | **Onboarding.** A first-launch window: what DualPane is, Full Disk Access (why, how to grant it, check the state, open System Settings), default keymap choice (Total Commander or Finder-like), theme, and a short tour of the core keys. Reopen it from Help. Shown once per major version. | UI/Onboarding, App | state machine, "shown once" flag, FDA check stubbed |
-| D | **Plugin system (JavaScriptCore).** Plugins are folders with `manifest.json` + `main.js` in `~/Library/Application Support/DualPane/Plugins`. A plugin can add commands (palette and keymap), read the selection and paths, run file operations through the operation engine (never direct writes), and show messages. Each plugin runs in its own `JSContext` on its own actor, with a time limit per call and no network or file access beyond the API. Plugins are disabled until the user enables them. ADR 0016. Providers written in JS are out of scope for M7. | Plugins (new), UI, App | manifest parsing, API surface, time limit, errors from JS, disabled by default, operations go through the engine |
+| D ✅ | **Plugin system (JavaScriptCore).** Plugins are folders with `manifest.json` + `main.js` in `~/Library/Application Support/DualPane/Plugins`. A plugin can add commands (palette and keymap), read the selection and paths, run file operations through the operation engine (never direct writes), and show messages. Each plugin runs in its own `JSContext` on its own actor, with a time limit per call and no network or file access beyond the API. Plugins are disabled until the user enables them. ADR 0016. Providers written in JS are out of scope for M7. | Plugins (new), UI, App | manifest parsing, API surface, time limit, errors from JS, disabled by default, operations go through the engine |
 | E | **en/uk localization audit.** Every user-visible string goes through `String(localized:)`; every catalog has `uk` for every key, with no stale keys; plurals use string catalog variations; a test or script fails CI on a missing `uk` translation. | all | catalog completeness check |
 | F | **Mount remote as disk (File Provider extension).** Needs a new app extension target, its own entitlements and signing (Apple Team ID): waits for Roman. | App, new target | — |
 | G | **Licensing.** Needs a decision on the model (paid, trial, donation) and a license service account: waits for Roman. | — | — |
 
 Wave 1: A, B and C in parallel. Wave 2: D and E. F and G wait for Roman.
+
+Step D notes:
+- **Package** `Packages/Plugins` (Core, VFS, Operations; UI and the app depend on it; added to
+  `project.yml` packages, app dependencies and the test scheme). ADR 0016. Sample plugin:
+  `docs/plugins/example` (a test loads and runs it in place).
+- **Manifest** (`PluginManifest`, `PluginDirectory`): `<id>/manifest.json` + `main.js` in
+  `~/Library/Application Support/DualPane/Plugins` (injectable). id `a-z0-9-_` = folder name,
+  command ids without dots, `apiVersion` 1, permissions `["operations"]`; invalid folders are
+  `PluginIssue`s, shown in Settings and skipped.
+- **Runtime** (`PluginRuntime` actor on its own `DispatchSerialQueue` executor, one `JSVirtualMachine`
+  per plugin): per-call CPU limit (2 s) via `JSContextGroupSetExecutionTimeLimit` resolved with
+  `dlsym` (private SPI; missing → `timeLimitUnavailable`, plugins don't run). JS exceptions →
+  `PluginError.javaScript(message, line)`; API misuse is a typed error even if the script catches it.
+- **API**: `dualpane.registerCommand`, frozen `context`, `showMessage`, `copy`/`move` (active → other
+  pane), `trash`/`mkdir`/`rename` (active pane), `console.*` → unified log. Calls only record
+  `PluginAction`s; after a successful call `PluginOperationPlanner` validates all of them and the
+  window runs them in order through `OperationHistory` (conflicts via the resolver, Trash only,
+  Undo). A failing or timed-out call submits nothing.
+- **Enablement**: `plugins.enabled` (`UserDefaults`, injectable); off by default, a disabled
+  plugin's script is never evaluated. `PluginManager` (`@MainActor @Observable`, one per app):
+  plugins, issues, per-plugin errors, `reload()`, `setEnabled`, `run`.
+- **Keymap / palette**: `KeymapCommand.plugin(PluginCommandID)` (`plugin.<pluginId>.<commandId>`);
+  `KeymapStore.follow(_:)` adds enabled plugins' commands after the built-ins with the manifest
+  shortcut (reserved/unparsable dropped); `keymap.json` keeps `plugin.*` entries while a plugin is
+  off (`Keymap.isExtensionCommand`). Settings ▸ Keyboard shows a "Plugins" section; the palette
+  lists them with the plugin name as subtitle. No menu items: the pane handles their keys.
+- **UI**: Settings ▸ Plugins (Enabled switch per plugin with a VoiceOver label, commands,
+  permissions, errors, skipped folders, Reveal Plugins Folder, Reload); messages and failures are
+  window alerts (`pluginAlerts`).
+- Not verified by hand: the Settings tab, alerts and plugin key bindings in the running app
+  (model and window tests only). CI's package matrix in `.github/workflows/ci.yml` needs `Plugins`
+  added (not edited here).
 
 Step B notes:
 - **Model** (`Features/Keymap`, no AppKit): `KeyShortcut` (hardware key code + ⌃⌥⇧⌘, equal by
