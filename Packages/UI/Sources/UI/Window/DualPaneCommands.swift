@@ -147,7 +147,9 @@ public struct DualPaneCommands: Commands {
 
     /// The window is showing panes, not a dialog (whose text field owns the keyboard).
     private var isIdle: Bool {
-        model.map { $0.prompt == nil && $0.batchRename == nil && $0.uninstaller == nil && $0.operations.questions.isEmpty } ?? false
+        guard let model else { return false }
+        return model.prompt == nil && model.batchRename == nil && model.uninstaller == nil
+            && model.operations.questions.isEmpty
     }
 
     /// The active pane's file systems can do `command` (e.g. no rename where the provider has none).

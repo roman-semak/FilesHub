@@ -61,7 +61,13 @@ struct UninstallerSheet: View {
         // A plain stack, not a file pane: an app leaves dozens of items at most.
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 4, pinnedViews: .sectionHeaders) {
-                UninstallerRow(model: model, url: model.app.url, title: model.app.url.path, match: nil, isRemovable: true)
+                UninstallerRow(
+                    model: model,
+                    url: model.app.url,
+                    title: model.app.url.path,
+                    match: nil,
+                    isRemovable: true
+                )
                 if model.isScanning {
                     ProgressView(String(localized: "Looking for leftovers…", bundle: .module))
                         .controlSize(.small)
@@ -104,7 +110,10 @@ struct UninstallerSheet: View {
                 .keyboardShortcut(.cancelAction)
             Button(String(localized: "Move to Trash…", bundle: .module)) { model.isConfirming = true }
                 .disabled(model.isScanning || model.checkedCount == 0)
-                .accessibilityHint(String(localized: "Asks before moving the checked items to the Trash.", bundle: .module))
+                .accessibilityHint(String(
+                    localized: "Asks before moving the checked items to the Trash.",
+                    bundle: .module
+                ))
         }
     }
 

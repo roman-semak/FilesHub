@@ -153,9 +153,8 @@ public final class DualPaneViewModel {
         case .edit: edit(from: pane(side))
         case .search: showSearch()
         case .batchRename: showBatchRename(from: side)
-        case .uninstallApp: showUninstaller(from: side)
         default:
-            if !performFileCommand(command, from: side) {
+            if !performToolCommand(command, from: side), !performFileCommand(command, from: side) {
                 pane(side).perform(command)
             }
         }

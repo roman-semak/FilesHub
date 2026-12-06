@@ -22,8 +22,15 @@ struct UninstallExecutorTests {
         )
     }
 
-    private func leftover(_ relative: String, _ kind: LeftoverLocation.Kind, match: LeftoverMatch = .exact) -> Leftover {
-        let location = LeftoverLocation.userDefaults.first { $0.kind == kind } ?? LeftoverLocation(kind, relativePath: "")
+    private func leftover(
+        _ relative: String,
+        _ kind: LeftoverLocation.Kind,
+        match: LeftoverMatch = .exact
+    ) -> Leftover {
+        let location = LeftoverLocation.userDefaults.first { $0.kind == kind } ?? LeftoverLocation(
+            kind,
+            relativePath: ""
+        )
         let url = location.folder(in: fake.scanner.userLibrary).appending(path: relative)
         return Leftover(url: url, location: location, match: match, isDirectory: true)
     }
@@ -40,7 +47,7 @@ struct UninstallExecutorTests {
     private func materialize(_ urls: [URL]) async throws {
         for url in urls {
             let path = try VFSPath(url.standardizedFileURL.path)
-            for folder in path.lineage.dropFirst() where (try? await memory.stat(folder)) == nil {
+            for folder in path.lineage.dropFirst() where await (try? memory.stat(folder)) == nil {
                 try await memory.makeDirectory(folder)
             }
         }
@@ -75,7 +82,12 @@ struct UninstallExecutorTests {
         let location = LeftoverLocation.userDefaults[0]
         let rogue = [
             Leftover(url: fake.home.appending(path: "Documents"), location: location, match: .exact, isDirectory: true),
-            Leftover(url: location.folder(in: fake.scanner.userLibrary), location: location, match: .exact, isDirectory: true),
+            Leftover(
+                url: location.folder(in: fake.scanner.userLibrary),
+                location: location,
+                match: .exact,
+                isDirectory: true
+            ),
             Leftover(
                 url: location.folder(in: fake.scanner.userLibrary).appending(path: "a/b"),
                 location: location, match: .exact, isDirectory: true
@@ -128,7 +140,11 @@ struct UninstallExecutorTests {
         let failing = try VFSPath(plan.items[1].standardizedFileURL.path)
         let faulty = FaultyProvider(base: memory, faults: [Fault(.trash, path: failing)])
         let answers = ScriptedAnswers(failures: [FailureDecision(.skip)])
-        let report = try await UninstallExecutor.run(plan, on: faulty, submit: UninstallExecutor.direct(resolver: answers))
+        let report = try await UninstallExecutor.run(
+            plan,
+            on: faulty,
+            submit: UninstallExecutor.direct(resolver: answers)
+        )
         #expect(report.state.skipped == 1)
         #expect(report.trashed == [plan.items[0], plan.items[2]])
         #expect(report.notTrashed == [plan.items[1]])
@@ -156,7 +172,11 @@ struct UninstallExecutorTests {
         let hanging = try VFSPath(plan.items[1].standardizedFileURL.path)
         let faulty = FaultyProvider(base: memory, faults: [Fault(.trash, path: hanging, effect: .hang)])
         let task = Task {
-            try await UninstallExecutor.run(plan, on: faulty, submit: UninstallExecutor.direct(resolver: ScriptedAnswers()))
+            try await UninstallExecutor.run(
+                plan,
+                on: faulty,
+                submit: UninstallExecutor.direct(resolver: ScriptedAnswers())
+            )
         }
         let deadline = ContinuousClock.now + .seconds(5)
         while await faulty.callCount(.trash) < 2, ContinuousClock.now < deadline {

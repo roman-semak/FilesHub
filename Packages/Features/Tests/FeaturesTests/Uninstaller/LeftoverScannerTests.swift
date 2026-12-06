@@ -19,7 +19,10 @@ struct LeftoverScannerTests {
 
     private func scan() async throws -> [String: Leftover] {
         let found = try await fake.scanner.scan(app)
-        return Dictionary(uniqueKeysWithValues: found.map { ($0.location.relativePath + "/" + $0.url.lastPathComponent, $0) })
+        return Dictionary(uniqueKeysWithValues: found.map { (
+            $0.location.relativePath + "/" + $0.url.lastPathComponent,
+            $0
+        ) })
     }
 
     @Test func findsExactPrefixedGroupAndProbableItems() async throws {
@@ -39,7 +42,8 @@ struct LeftoverScannerTests {
         #expect(found["Application Support/com.example.Notes"]?.match == .exact)
         #expect(found["Caches/com.example.Notes"]?.match == .exact)
         #expect(found["Preferences/com.example.Notes.plist"]?.match == .exact)
-        #expect(found["Preferences/ByHost/com.example.Notes.0F1E2D3C-AAAA-BBBB-CCCC-112233445566.plist"]?.match == .exact)
+        #expect(found["Preferences/ByHost/com.example.Notes.0F1E2D3C-AAAA-BBBB-CCCC-112233445566.plist"]?
+            .match == .exact)
         #expect(found["Containers/com.example.Notes.ShareExtension"]?.match == .related)
         #expect(found["Group Containers/ABCDE12345.com.example.Notes"]?.match == .exact)
         #expect(found["Group Containers/ABCDE12345.shared"]?.match == .probable, "a vendor's shared group")
@@ -147,7 +151,7 @@ struct AppBundleInfoTests {
         }
     }
 
-    @Test func refusalRules() throws {
+    @Test func refusalRules() {
         func check(_ id: String, path: String = "/Applications/X.app", running: Bool = false) -> UninstallRefusal? {
             let app = AppBundleInfo(url: URL(fileURLWithPath: path), bundleIdentifier: id, name: "X")
             return UninstallRefusal.check(

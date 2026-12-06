@@ -20,6 +20,17 @@ public struct UninstallNotice: Identifiable, Sendable {
 
 /// Uninstall App: picking the app, the review sheet, and the Trash operation.
 public extension DualPaneViewModel {
+    /// Runs the window's tool commands (they open their own dialog). `false` for other commands.
+    internal func performToolCommand(_ command: PaneCommand, from side: Side) -> Bool {
+        switch command {
+        case .uninstallApp:
+            showUninstaller(from: side)
+            return true
+        default:
+            return false
+        }
+    }
+
     /// Uninstalls the `.app` under the cursor of the pane at `side` when it is on the local disk;
     /// otherwise asks the user to pick an app (the panel opens in `/Applications`).
     func showUninstaller(from side: Side) {

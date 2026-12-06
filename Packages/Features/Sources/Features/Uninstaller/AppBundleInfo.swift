@@ -58,7 +58,10 @@ public struct AppBundleInfo: Sendable, Hashable {
     /// - Parameter readsSignature: `false` skips the code signature (no team id), e.g. in tests.
     /// - Throws: ``UninstallerError/notAnApplication(_:)`` or
     ///   ``UninstallerError/missingBundleIdentifier(_:)``.
-    public static func load(from url: URL, readsSignature: Bool = true) async throws(UninstallerError) -> AppBundleInfo {
+    public static func load(
+        from url: URL,
+        readsSignature: Bool = true
+    ) async throws(UninstallerError) -> AppBundleInfo {
         var isDirectory: ObjCBool = false
         guard url.pathExtension.lowercased() == "app",
               FileManager().fileExists(atPath: url.path, isDirectory: &isDirectory), isDirectory.boolValue

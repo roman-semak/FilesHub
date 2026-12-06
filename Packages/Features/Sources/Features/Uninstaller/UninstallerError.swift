@@ -33,7 +33,10 @@ public enum UninstallerError: Error, Sendable, LocalizedError, Equatable {
         case .nothingSelected:
             String(localized: "Nothing is selected.", bundle: .module)
         case let .outsideAllowedLocations(url):
-            String(localized: "“\(url.lastPathComponent)” is outside the folders the uninstaller may change.", bundle: .module)
+            String(
+                localized: "“\(url.lastPathComponent)” is outside the folders the uninstaller may change.",
+                bundle: .module
+            )
         case .trashUnavailable:
             String(localized: "This disk has no Trash. Uninstalling only moves items to the Trash.", bundle: .module)
         case let .invalidPath(url):

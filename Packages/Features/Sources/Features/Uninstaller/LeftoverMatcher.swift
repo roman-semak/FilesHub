@@ -9,7 +9,8 @@ import Foundation
 /// - `<team id>.<bundle id>` and `group.<bundle id>` group containers → exact; any other group
 ///   container of the same team (often shared by a vendor's apps) → ``LeftoverMatch/probable``;
 /// - the app's name as a whole word, case-insensitive (“Notes” matches `Notes` and `notes-cache`,
-///   never `NotesPlus`) → probable.
+///   never `NotesPlus`) → probable. Names that look like another bundle id (`com.other.notes`)
+///   are never probable: they name their owner.
 public struct LeftoverMatcher: Sendable {
     /// The app being uninstalled.
     public let app: AppBundleInfo
@@ -48,7 +49,9 @@ public struct LeftoverMatcher: Sendable {
         }
         guard rest.hasPrefix(".") else { return nil } // `com.foo.appx` is another app.
         // ByHost preferences: `<bundle id>.<host UUID>.plist`.
-        if kind == .preferencesByHost, rest.hasSuffix(".plist"), rest.dropFirst().dropLast(6).allSatisfy({ $0 != "." }) {
+        if kind == .preferencesByHost, rest.hasSuffix(".plist"),
+           rest.dropFirst().dropLast(6).allSatisfy({ $0 != "." })
+        {
             return .exact
         }
         return .related

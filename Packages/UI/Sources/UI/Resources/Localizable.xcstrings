@@ -153,6 +153,36 @@
         }
       }
     },
+    "%lld items in /Library need administrator rights and were not removed.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Елементи в /Library (%lld) потребують прав адміністратора, тому їх не видалено."
+          }
+        }
+      }
+    },
+    "%lld items selected, %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрано елементів: %1$lld, %2$@"
+          }
+        }
+      }
+    },
+    "%lld items selected, at least %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрано елементів: %1$lld, щонайменше %2$@"
+          }
+        }
+      }
+    },
     "%lld names have problems": {
       "localizations": {
         "uk": {
@@ -343,6 +373,16 @@
         }
       }
     },
+    "Asks before moving the checked items to the Trash.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитує підтвердження перед переміщенням позначених елементів у Кошик."
+          }
+        }
+      }
+    },
     "Back": {
       "localizations": {
         "uk": {
@@ -413,6 +453,26 @@
         }
       }
     },
+    "Can’t Uninstall": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається видалити"
+          }
+        }
+      }
+    },
+    "Can’t Uninstall “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається видалити «%@»"
+          }
+        }
+      }
+    },
     "Can’t connect to “%@”": {
       "localizations": {
         "uk": {
@@ -469,6 +529,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перевірка папки…"
+          }
+        }
+      }
+    },
+    "Choose": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрати"
+          }
+        }
+      }
+    },
+    "Choose an App to Uninstall": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виберіть програму для видалення"
           }
         }
       }
@@ -1713,6 +1793,16 @@
         }
       }
     },
+    "Looking for leftovers…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук залишків…"
+          }
+        }
+      }
+    },
     "Makes the destination an exact copy. Extra items go to the Trash.": {
       "localizations": {
         "uk": {
@@ -1739,6 +1829,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "З урахуванням регістру"
+          }
+        }
+      }
+    },
+    "Matched by name only. It may belong to another app.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайдено лише за назвою. Може належати іншій програмі."
           }
         }
       }
@@ -1823,6 +1923,16 @@
         }
       }
     },
+    "Move %lld items to the Trash?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемістити елементи (%lld) в Кошик?"
+          }
+        }
+      }
+    },
     "Move %lld items to “%@”": {
       "localizations": {
         "uk": {
@@ -1883,6 +1993,16 @@
         }
       }
     },
+    "Move to Trash…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемістити в Кошик…"
+          }
+        }
+      }
+    },
     "Move “%@” to Trash": {
       "localizations": {
         "uk": {
@@ -1919,6 +2039,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перемістити «%@»?"
+          }
+        }
+      }
+    },
+    "Moved %lld of %lld items to the Trash. Still in place:": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У Кошик переміщено %1$lld з %2$lld елементів. Залишилися на місці:"
           }
         }
       }
@@ -1989,6 +2119,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Назви, які пропустити"
+          }
+        }
+      }
+    },
+    "Needs admin — not removed": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потрібні права адміністратора — не видаляється"
           }
         }
       }
@@ -2129,6 +2269,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ключ не вибрано"
+          }
+        }
+      }
+    },
+    "No leftovers found.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Залишків не знайдено."
           }
         }
       }
@@ -2373,6 +2523,26 @@
         }
       }
     },
+    "Probable": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Імовірно"
+          }
+        }
+      }
+    },
+    "Probable match, may belong to another app": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Імовірний збіг, може належати іншій програмі"
+          }
+        }
+      }
+    },
     "Protocol": {
       "localizations": {
         "uk": {
@@ -2399,6 +2569,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Все одно вийти"
+          }
+        }
+      }
+    },
+    "Quit “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершити «%@»"
           }
         }
       }
@@ -3523,6 +3703,46 @@
         }
       }
     },
+    "Uninstall App…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити програму…"
+          }
+        }
+      }
+    },
+    "Uninstall “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалення «%@»"
+          }
+        }
+      }
+    },
+    "Uninstalled “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Програму «%@» видалено"
+          }
+        }
+      }
+    },
+    "Uninstalled “%@” Partly": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Програму «%@» видалено частково"
+          }
+        }
+      }
+    },
     "Update": {
       "localizations": {
         "uk": {
@@ -3669,6 +3889,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Шаблон (*, ?)"
+          }
+        }
+      }
+    },
+    "You can put them back from the Trash, or with Undo.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Їх можна повернути з Кошика або командою «Скасувати дію»."
           }
         }
       }
