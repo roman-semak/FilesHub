@@ -18,6 +18,8 @@ struct DualPaneApp: App {
     @State private var remote: RemoteServices?
     /// Git status for local panes, shared by all windows (it finds `git` once).
     private let gitStatus = GitStatusService()
+    /// The welcome window's state, shared by its scene, the Help menu and the main window.
+    @State private var onboarding = OnboardingModel.live()
     /// `@NSApplicationDelegateAdaptor` lets a SwiftUI app keep an AppKit delegate (here: the quit check).
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
@@ -34,6 +36,7 @@ struct DualPaneApp: App {
         WindowGroup {
             MainWindowView(provider: localProvider, sidebar: places.sidebar, remote: remote, gitStatus: gitStatus)
                 .onAppear { appDelegate.remoteEdits = remote?.edits }
+                .presentsOnboardingAtLaunch(onboarding)
         }
         .commands {
             CommandGroup(after: .appInfo) {
@@ -45,9 +48,11 @@ struct DualPaneApp: App {
             DualPaneCommands()
             CompareCommands()
             PaletteCommands()
+            OnboardingCommands()
         }
         Settings {
             DualPaneSettingsView()
         }
+        OnboardingScene(model: onboarding)
     }
 }

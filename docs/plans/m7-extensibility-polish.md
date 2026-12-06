@@ -14,13 +14,43 @@ covers every string added before it.
 |---|---|---|---|
 | A | **Themes.** A `Theme` model (pane colors for text, selection, cursor row, marked items, hidden items, Git states, row stripes; pane font and size; row density) with built-in Light, Dark and "Follow system", plus user themes as JSON files in `~/Library/Application Support/DualPane/Themes`. A Settings ▸ Appearance tab to pick, duplicate and edit a theme with a live preview. Panes and path bars read the theme through the environment / a `ThemeStore`, and changes apply without a restart. Invalid theme files are reported and skipped, never crash. | Features/Themes, UI | decode/encode, defaults for missing keys, invalid files, contrast fallback, store reload |
 | B | **Keymap editor and file-based config.** A `Keymap` that maps command ids (`PaneCommand` / `WindowCommand`) to shortcuts, with the Total Commander defaults as the base layer and user overrides in `~/Library/Application Support/DualPane/keymap.json`. Conflict detection (same shortcut twice, system shortcuts like ⌘Q). Settings ▸ Keyboard tab: searchable list of commands, record a shortcut, reset one or all. Menus, the pane key handling and the palette all read the keymap, so the menu items come from the command registry (the M6 follow-up). | UI (Palette, Window, Pane), Features | defaults equal today's shortcuts, overrides, conflicts, round-trip, menus and palette agree |
-| C | **Onboarding.** A first-launch window: what DualPane is, Full Disk Access (why, how to grant it, check the state, open System Settings), default keymap choice (Total Commander or Finder-like), theme, and a short tour of the core keys. Reopen it from Help. Shown once per major version. | UI/Onboarding, App | state machine, "shown once" flag, FDA check stubbed |
+| C ✅ | **Onboarding.** A first-launch window: what DualPane is, Full Disk Access (why, how to grant it, check the state, open System Settings), default keymap choice (Total Commander or Finder-like), theme, and a short tour of the core keys. Reopen it from Help. Shown once per major version. | UI/Onboarding, App | state machine, "shown once" flag, FDA check stubbed |
 | D | **Plugin system (JavaScriptCore).** Plugins are folders with `manifest.json` + `main.js` in `~/Library/Application Support/DualPane/Plugins`. A plugin can add commands (palette and keymap), read the selection and paths, run file operations through the operation engine (never direct writes), and show messages. Each plugin runs in its own `JSContext` on its own actor, with a time limit per call and no network or file access beyond the API. Plugins are disabled until the user enables them. ADR 0016. Providers written in JS are out of scope for M7. | Plugins (new), UI, App | manifest parsing, API surface, time limit, errors from JS, disabled by default, operations go through the engine |
 | E | **en/uk localization audit.** Every user-visible string goes through `String(localized:)`; every catalog has `uk` for every key, with no stale keys; plurals use string catalog variations; a test or script fails CI on a missing `uk` translation. | all | catalog completeness check |
 | F | **Mount remote as disk (File Provider extension).** Needs a new app extension target, its own entitlements and signing (Apple Team ID): waits for Roman. | App, new target | — |
 | G | **Licensing.** Needs a decision on the model (paid, trial, donation) and a license service account: waits for Roman. | — | — |
 
 Wave 1: A, B and C in parallel. Wave 2: D and E. F and G wait for Roman.
+
+Step C notes:
+- `UI/Onboarding`: `OnboardingScene` (a single-instance `Window`, id `onboarding`, 600×460),
+  `OnboardingCommands` (Help ▸ Welcome to DualPane…) and `View.presentsOnboardingAtLaunch(_:)` on the
+  main window. `DualPaneApp` holds one `OnboardingModel.live()`; the App edits are those four lines.
+- Pages: welcome → Full Disk Access → keyboard style → appearance → core keys (Tab, F3–F8, ⌘K,
+  Space). Return continues, Esc closes (Skip), ← / → page, Back is a button. Choices are cards
+  (buttons with the `isSelected` trait) rather than pickers, so ← / → stay free for paging.
+- `OnboardingModel` (`@MainActor @Observable`) is a linear state machine: `start()` resets to the
+  first page, `goForward()` on the last page finishes, `goBack()` stops at the first page,
+  `finish()` works from any page; the red close button counts as finishing.
+- Shown once per major version: `OnboardingSchedule` stores the major version (`Int`) under
+  `onboarding.lastShownMajorVersion`. It shows when nothing is stored or the stored major is lower
+  (`0.1.0` is major 0, so `1.0` shows it again; downgrades and minor updates don't). It is marked
+  as shown when it opens by itself, not when finished, so quitting with the window open doesn't
+  bring it back; only the first main window of a launch can open it.
+- Full Disk Access: `FullDiskAccessChecking` protocol; `ProbingFullDiskAccessChecker` calls
+  `opendir` on `~/Library/Safari`, `~/Library/Mail`, `~/Library/Application Support/com.apple.TCC`
+  (first one that exists decides; `EPERM`/`EACCES` = denied, none exist = unknown). No entry or file
+  content is read. Re-checked on open, on "Check Again" and on `NSApplication.didBecomeActive`.
+  "Open System Settings" opens
+  `x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles`.
+- Choices go through `KeymapPresetChoosing` / `ThemeChoosing` (default:
+  `UserDefaultsOnboardingPreferences`), stored as strings: `keymap.preset` = `totalCommander` |
+  `finderLike`, `appearance.theme` = `system` | `light` | `dark`. Stored on click and when the user
+  continues past the page (confirming the shown default); nothing is stored if the user skips
+  earlier. Steps A and B should read these keys (or replace the stores with their own conformers);
+  onboarding does not apply the theme or keymap itself.
+- Not verified by hand: the window was not opened in a running app (no UI automation here); the
+  real FDA probe was run only against temp folders in tests, never against `~/Library`.
 
 ## Risks
 - **Keymap vs. menus.** SwiftUI menu shortcuts are static per build of the `Commands` body. The

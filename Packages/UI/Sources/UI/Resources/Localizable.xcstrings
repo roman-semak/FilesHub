@@ -273,6 +273,16 @@
         }
       }
     },
+    "A keyboard-first file manager with two panes side by side.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файловий менеджер із двома панелями поруч, створений для роботи з клавіатури."
+          }
+        }
+      }
+    },
     "Access key ID": {
       "localizations": {
         "uk": {
@@ -393,6 +403,16 @@
         }
       }
     },
+    "Appearance": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вигляд"
+          }
+        }
+      }
+    },
     "Apply to all": {
       "localizations": {
         "uk": {
@@ -479,6 +499,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Пакетне перейменування…"
+          }
+        }
+      }
+    },
+    "Browse SFTP, FTP, SMB, WebDAV, S3, Google Drive and Dropbox like local folders.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переглядайте SFTP, FTP, SMB, WebDAV, S3, Google Drive і Dropbox як локальні папки."
           }
         }
       }
@@ -623,12 +653,32 @@
         }
       }
     },
+    "Check Again": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірити ще раз"
+          }
+        }
+      }
+    },
     "Checking the folder…": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Перевірка папки…"
+          }
+        }
+      }
+    },
+    "Checking…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірка…"
           }
         }
       }
@@ -649,6 +699,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Виберіть програму для видалення"
+          }
+        }
+      }
+    },
+    "Choose how DualPane looks. Settings ▸ Appearance has more themes.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виберіть, як виглядатиме DualPane. Більше тем — у Параметри ▸ Вигляд."
           }
         }
       }
@@ -679,6 +739,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Прибрати завершені"
+          }
+        }
+      }
+    },
+    "Click Open System Settings.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Натисніть «Відкрити Системні параметри»."
           }
         }
       }
@@ -733,6 +803,16 @@
         }
       }
     },
+    "Come back here. The status updates by itself.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поверніться сюди. Стан оновиться сам."
+          }
+        }
+      }
+    },
     "Command": {
       "localizations": {
         "uk": {
@@ -749,6 +829,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Палітра команд…"
+          }
+        }
+      }
+    },
+    "Command palette: every action by name": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Палітра команд: будь-яка дія за назвою"
           }
         }
       }
@@ -913,6 +1003,16 @@
         }
       }
     },
+    "Continue": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продовжити"
+          }
+        }
+      }
+    },
     "Control": {
       "localizations": {
         "uk": {
@@ -983,7 +1083,27 @@
         }
       }
     },
+    "Copy and move between two folders without dragging.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копіюйте й переміщуйте між двома папками без перетягування."
+          }
+        }
+      }
+    },
     "Copy to Other Pane": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копіювати в іншу панель"
+          }
+        }
+      }
+    },
+    "Copy to the other pane": {
       "localizations": {
         "uk": {
           "stringUnit": {
@@ -1009,6 +1129,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Копіювати «%@» до:"
+          }
+        }
+      }
+    },
+    "Core Keys": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Основні клавіші"
           }
         }
       }
@@ -1129,6 +1259,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Поточна папка: %@"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Темний"
           }
         }
       }
@@ -1393,6 +1533,16 @@
         }
       }
     },
+    "DualPane can’t tell whether Full Disk Access is on.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DualPane не може визначити, чи увімкнено повний доступ до диска."
+          }
+        }
+      }
+    },
     "DualPane needs Full Disk Access to show this folder.": {
       "localizations": {
         "uk": {
@@ -1429,6 +1579,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Редагувати в DualPane"
+          }
+        }
+      }
+    },
+    "Edit the file": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Редагувати файл"
           }
         }
       }
@@ -1603,6 +1763,16 @@
         }
       }
     },
+    "F3 view, F5 copy, F6 move, F7 new folder, F8 delete. Tab switches panes.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F3 — перегляд, F5 — копіювання, F6 — переміщення, F7 — нова папка, F8 — видалення. Tab перемикає панелі."
+          }
+        }
+      }
+    },
     "FTPS (explicit TLS)": {
       "localizations": {
         "uk": {
@@ -1743,6 +1913,16 @@
         }
       }
     },
+    "Finder-like": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як у Finder"
+          }
+        }
+      }
+    },
     "First letter upper case": {
       "localizations": {
         "uk": {
@@ -1773,6 +1953,16 @@
         }
       }
     },
+    "Follow System": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як у системі"
+          }
+        }
+      }
+    },
     "Format": {
       "localizations": {
         "uk": {
@@ -1799,6 +1989,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "З SSH config або ваше ім’я користувача Mac"
+          }
+        }
+      }
+    },
+    "Full Disk Access": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повний доступ до диска"
+          }
+        }
+      }
+    },
+    "Full Disk Access is off.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повний доступ до диска вимкнено."
+          }
+        }
+      }
+    },
+    "Full Disk Access is on.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повний доступ до диска увімкнено."
+          }
+        }
+      }
+    },
+    "Get Started": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Почати"
           }
         }
       }
@@ -2013,6 +2243,26 @@
         }
       }
     },
+    "Keyboard": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клавіатура"
+          }
+        }
+      }
+    },
+    "Keyboard Style": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стиль клавіатури"
+          }
+        }
+      }
+    },
     "Kind:": {
       "localizations": {
         "uk": {
@@ -2133,6 +2383,16 @@
         }
       }
     },
+    "Light": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Світлий"
+          }
+        }
+      }
+    },
     "Line number:": {
       "localizations": {
         "uk": {
@@ -2199,6 +2459,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Пошук залишків…"
+          }
+        }
+      }
+    },
+    "Mac keys first: ⌘↓ opens, ⌘⌫ moves to the Trash, ⌘C and ⌘V copy and paste.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спершу клавіші Mac: ⌘↓ відкриває, ⌘⌫ переміщує в Смітник, ⌘C і ⌘V копіюють і вставляють."
           }
         }
       }
@@ -2413,6 +2683,26 @@
         }
       }
     },
+    "Move to the Trash": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемістити в Смітник"
+          }
+        }
+      }
+    },
+    "Move to the other pane": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемістити в іншу панель"
+          }
+        }
+      }
+    },
     "Move “%@” to Trash": {
       "localizations": {
         "uk": {
@@ -2613,6 +2903,16 @@
         }
       }
     },
+    "New folder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нова папка"
+          }
+        }
+      }
+    },
     "New folder “%@”": {
       "localizations": {
         "uk": {
@@ -2659,6 +2959,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Новий…"
+          }
+        }
+      }
+    },
+    "Next Page": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наступна сторінка"
           }
         }
       }
@@ -2843,6 +3153,26 @@
         }
       }
     },
+    "Open System Settings": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити Системні параметри"
+          }
+        }
+      }
+    },
+    "Open archives as folders, compare and sync folders, rename in batches.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкривайте архіви як папки, порівнюйте й синхронізуйте папки, перейменовуйте пакетно."
+          }
+        }
+      }
+    },
     "Open as Archive": {
       "localizations": {
         "uk": {
@@ -2869,6 +3199,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "«Відкрити в терміналі» використовує"
+          }
+        }
+      }
+    },
+    "Opens Privacy & Security, Full Disk Access": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкриває «Приватність і безпека», «Повний доступ до диска»"
           }
         }
       }
@@ -2919,6 +3259,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перезаписати його вашою версією чи перезавантажити й втратити ваші зміни?"
+          }
+        }
+      }
+    },
+    "Page %lld of %lld: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сторінка %1$lld з %2$lld: %3$@"
           }
         }
       }
@@ -3023,6 +3373,16 @@
         }
       }
     },
+    "Pick the keys you already know. You can change this later in Settings.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виберіть клавіші, до яких ви звикли. Це можна змінити пізніше в Параметрах."
+          }
+        }
+      }
+    },
     "Plain FTP sends your password and files unencrypted.": {
       "localizations": {
         "uk": {
@@ -3069,6 +3429,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Підготовка… елементів: %lld"
+          }
+        }
+      }
+    },
+    "Previous Page": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попередня сторінка"
           }
         }
       }
@@ -3179,6 +3549,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Завершити «%@»"
+          }
+        }
+      }
+    },
+    "Reach every action from the keyboard and the command palette.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будь-яка дія доступна з клавіатури та з палітри команд."
           }
         }
       }
@@ -3853,6 +4233,16 @@
         }
       }
     },
+    "Space": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пробіл"
+          }
+        }
+      }
+    },
     "Start": {
       "localizations": {
         "uk": {
@@ -3939,6 +4329,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перейти на іншу панель"
+          }
+        }
+      }
+    },
+    "Switch to the other pane": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейти до іншої панелі"
           }
         }
       }
@@ -4343,6 +4743,16 @@
         }
       }
     },
+    "Total Commander": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total Commander"
+          }
+        }
+      }
+    },
     "Trash on left": {
       "localizations": {
         "uk": {
@@ -4389,6 +4799,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Спробувати знову"
+          }
+        }
+      }
+    },
+    "Turn on DualPane in the list. If it isn’t there, click + and choose DualPane.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увімкніть DualPane у списку. Якщо його там немає, натисніть + і виберіть DualPane."
           }
         }
       }
@@ -4593,6 +5013,16 @@
         }
       }
     },
+    "View the file": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переглянути файл"
+          }
+        }
+      }
+    },
     "Viewer": {
       "localizations": {
         "uk": {
@@ -4639,6 +5069,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "WebDAV (HTTPS)"
+          }
+        }
+      }
+    },
+    "Welcome": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вітання"
+          }
+        }
+      }
+    },
+    "Welcome to DualPane": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вітаємо в DualPane"
+          }
+        }
+      }
+    },
+    "Welcome to DualPane…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вітаємо в DualPane…"
           }
         }
       }
@@ -4693,12 +5153,32 @@
         }
       }
     },
+    "You can change any shortcut later in Settings. On a laptop, F-keys may need Fn.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будь-яке скорочення можна змінити пізніше в Параметрах. На ноутбуці для F-клавіш може знадобитися Fn."
+          }
+        }
+      }
+    },
     "You can put them back from the Trash, or with Undo.": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Їх можна повернути з Кошика або командою «Скасувати дію»."
+          }
+        }
+      }
+    },
+    "You can skip this. Folders macOS protects will then show as empty or unreadable.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей крок можна пропустити. Тоді захищені macOS папки показуватимуться порожніми або недоступними."
           }
         }
       }
@@ -4749,6 +5229,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS не довіряє сертифікату сервера (%@). Підключайтеся, лише якщо знаєте, що сервер використовує власний сертифікат."
+          }
+        }
+      }
+    },
+    "macOS hides some folders (Mail, Messages, Safari, other apps’ data, Time Machine) from apps until you allow it. A file manager needs to see them to list, copy and search everywhere. DualPane never sends your files anywhere.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS приховує від програм деякі папки (Пошта, Повідомлення, Safari, дані інших програм, Time Machine), доки ви цього не дозволите. Файловому менеджеру потрібно їх бачити, щоб показувати, копіювати й шукати всюди. DualPane ніколи нікуди не надсилає ваші файли."
           }
         }
       }
