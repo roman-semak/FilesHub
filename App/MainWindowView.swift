@@ -1,6 +1,7 @@
 import AppKit
 import Core
 import Features
+import Providers
 import SwiftUI
 import UI
 import VFS
@@ -40,6 +41,8 @@ struct MainWindowView: View {
         let model = DualPaneViewModel(left: left, right: right, sidebar: sidebar)
         // Files pasted or dropped from Finder are local files.
         model.fileURLProvider = provider
+        // Archives on this disk are read in place; others are downloaded to a temp file first (ADR 0015).
+        model.archives = LibArchiveService(localProviderID: provider.id)
         // Search uses Spotlight on this provider; the app is the place that knows it is the local disk,
         // where a path is a POSIX path.
         model.searchService = SearchService(index: SpotlightSearchEngine(
