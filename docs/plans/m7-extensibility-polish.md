@@ -218,3 +218,8 @@ Step E notes:
   still apply. A runaway script is stopped by the time limit.
 - **Themes and accessibility.** User colors can make text unreadable. "Increase contrast" and
   VoiceOver must still work; the built-in themes use system colors.
+
+## Follow-ups (wave 3)
+Open items from M5–M7 that need no accounts or signing:
+- **Search results as a folder.** "Feed to pane" shows the search results in a pane as a read-only virtual folder, where the usual commands (copy, move, Trash, view) work on them.
+- **Archive passwords.** Encrypted zip/7z/rar ask for a password. It is kept only in memory for the session (or in the Keychain if the user chooses), and a wrong password is retried.
