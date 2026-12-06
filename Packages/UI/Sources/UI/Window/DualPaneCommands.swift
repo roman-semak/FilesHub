@@ -41,8 +41,14 @@ public struct DualPaneCommands: Commands {
                 .keyboardShortcut("f")
                 .disabled(!isIdle)
             Divider()
+            Button(String(localized: "View", bundle: .module)) { perform(.view) }
+                .keyboardShortcut(Self.functionKey(NSF3FunctionKey), modifiers: [])
+                .disabled(!isIdle || model?.activePane.cursorItem.map { $0.kind == .directory } ?? true)
             Button(String(localized: "Edit", bundle: .module)) { perform(.edit) }
                 .keyboardShortcut(Self.functionKey(NSF4FunctionKey), modifiers: [])
+                .disabled(!isIdle || model?.activePane.cursorItem.map { $0.kind == .directory } ?? true)
+            Button(String(localized: "Edit in DualPane", bundle: .module)) { perform(.editBuiltIn) }
+                .keyboardShortcut(Self.functionKey(NSF4FunctionKey), modifiers: .shift)
                 .disabled(!isIdle || model?.activePane.cursorItem.map { $0.kind == .directory } ?? true)
             Button(String(localized: "Copy to Other Pane", bundle: .module)) { perform(.copyToOtherPane) }
                 .keyboardShortcut(Self.functionKey(NSF5FunctionKey), modifiers: [])

@@ -62,6 +62,8 @@ public final class DualPaneViewModel {
     @ObservationIgnored public internal(set) var searchModel: SearchModel?
     /// Whether the search window is shown.
     public internal(set) var isSearchShown = false
+    /// Viewer (F3) and built-in editor (⇧F4) windows opened from this window.
+    @ObservationIgnored public let viewers = ViewerCenter()
     @ObservationIgnored let localOpenFile: (@MainActor (FileItem) -> Void)?
     @ObservationIgnored let localPreviewURL: (@MainActor (FileItem) -> URL?)?
 
@@ -147,6 +149,8 @@ public final class DualPaneViewModel {
         case .edit: edit(from: pane(side))
         case .search: showSearch()
         case .batchRename: showBatchRename(from: side)
+        case .view: openInViewer(from: pane(side), editing: false)
+        case .editBuiltIn: openInViewer(from: pane(side), editing: true)
         default:
             if !performFileCommand(command, from: side) {
                 pane(side).perform(command)
