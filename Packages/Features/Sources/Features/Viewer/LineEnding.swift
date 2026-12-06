@@ -1,0 +1,66 @@
+import Foundation
+
+/// How lines end in a file. The editor works with `\n` and converts back on save, so a Windows
+/// file stays a Windows file.
+public enum LineEnding: String, CaseIterable, Sendable, Hashable {
+    /// Unix and macOS: `\n`.
+    case lf
+    /// Windows: `\r\n`.
+    case crlf
+    /// Classic Mac OS: `\r`.
+    case cr
+
+    /// The characters of the ending.
+    public var characters: String {
+        switch self {
+        case .lf: "\n"
+        case .crlf: "\r\n"
+        case .cr: "\r"
+        }
+    }
+
+    /// The short name shown in the status bar.
+    public var displayName: String {
+        switch self {
+        case .lf: "LF"
+        case .crlf: "CRLF"
+        case .cr: "CR"
+        }
+    }
+
+    /// The ending used most often in `text`; `.lf` when there are no line breaks.
+    public static func detect(in text: String) -> LineEnding {
+        var counts: [LineEnding: Int] = [:]
+        var previousWasCR = false
+        // Unicode scalars, not Characters: Swift treats "\r\n" as one Character.
+        for scalar in text.unicodeScalars {
+            switch scalar {
+            case "\n":
+                if previousWasCR {
+                    counts[.cr, default: 0] -= 1
+                    counts[.crlf, default: 0] += 1
+                } else {
+                    counts[.lf, default: 0] += 1
+                }
+                previousWasCR = false
+            case "\r":
+                counts[.cr, default: 0] += 1
+                previousWasCR = true
+            default:
+                previousWasCR = false
+            }
+        }
+        return [LineEnding.lf, .crlf, .cr].max { counts[$0, default: 0] < counts[$1, default: 0] } ?? .lf
+    }
+
+    /// `text` with every line break (`\r\n`, `\r`, `\n`) turned into `\n`.
+    public static func normalize(_ text: String) -> String {
+        guard text.contains("\r") else { return text }
+        return text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+    }
+
+    /// `text` (with `\n` breaks) using this ending.
+    public func apply(to text: String) -> String {
+        self == .lf ? text : text.replacingOccurrences(of: "\n", with: characters)
+    }
+}
