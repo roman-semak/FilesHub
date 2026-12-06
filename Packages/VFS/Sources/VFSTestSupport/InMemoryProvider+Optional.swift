@@ -52,3 +52,20 @@ extension InMemoryProvider: NativeCopyingProvider {
         )
     }
 }
+
+extension InMemoryProvider: AnnotatingProvider {
+    /// Attaches `annotation` to the item at `path` (or removes its note with `nil`), so tests can
+    /// fake a provider that warns about items.
+    public func annotate(_ path: VFSPath, with annotation: ItemAnnotation?) {
+        notes[path] = annotation
+    }
+
+    public func annotations(for items: [FileItem]) -> [VFSPath: ItemAnnotation] {
+        guard !notes.isEmpty else { return [:] }
+        var result: [VFSPath: ItemAnnotation] = [:]
+        for item in items {
+            result[item.path] = notes[item.path]
+        }
+        return result
+    }
+}

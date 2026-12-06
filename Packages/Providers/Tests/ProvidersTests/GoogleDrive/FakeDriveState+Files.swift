@@ -17,7 +17,34 @@ extension FakeDriveState {
             id: id, name: name, mimeType: mimeType, parents: [parent], data: data, created: counter,
             modified: modified ?? Date(timeIntervalSince1970: 1_700_000_000 + Double(counter)), target: target
         )
+        if !mimeType.hasPrefix(GoogleDriveAPI.workspacePrefix) {
+            setContent(id, data)
+        }
         return id
+    }
+
+    /// Stores `data` as the new head revision of the file `id`; older revisions are kept.
+    mutating func setContent(_ id: String, _ data: Data) {
+        guard var item = items[id] else { return }
+        counter += 1
+        let revision = "rev\(counter)"
+        item.data = data
+        item.revision = revision
+        item.revisions[revision] = data
+        items[id] = item
+    }
+
+    /// New content for the item at `path` (by names), as a new head revision.
+    mutating func replace(_ path: String, _ data: Data) {
+        guard let id = lookup(path) else { return }
+        setContent(id, data)
+    }
+
+    /// Drops every revision of the item at `path` but the head, as Drive does with old ones.
+    mutating func pruneRevisions(_ path: String) {
+        guard let id = lookup(path), var item = items[id], let head = item.revision else { return }
+        item.revisions = item.revisions.filter { $0.key == head }
+        items[id] = item
     }
 
     /// Children not in the trash, in `name,createdTime` order.
@@ -63,6 +90,7 @@ extension FakeDriveState {
         if !item.mimeType.hasPrefix(GoogleDriveAPI.workspacePrefix) {
             object["size"] = String(item.data.count)
             object["md5Checksum"] = tamperChecksums ? "0badc0de" : Self.md5(item.data)
+            object["headRevisionId"] = item.revision
         }
         if let target = item.target {
             object["shortcutDetails"] = ["targetId": target, "targetMimeType": items[target]?.mimeType ?? ""]

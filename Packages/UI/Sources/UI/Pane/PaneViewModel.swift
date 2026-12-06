@@ -38,6 +38,9 @@ public final class PaneViewModel {
     public internal(set) var isCalculatingSizes = false
     /// Increases when the user asks to toggle Quick Look; the table owns the panel and reacts.
     public internal(set) var quickLookRequest = 0
+    /// Provider notes on rows (e.g. a Google Drive duplicate name), shown as badges. Usually empty;
+    /// always empty for providers without ``ProviderCapabilities/annotations``.
+    public internal(set) var annotations: [VFSPath: ItemAnnotation] = [:]
     /// An item to put the cursor on as soon as it is listed (a new folder, a renamed file).
     @ObservationIgnored var pendingReveal: VFSPath?
 
@@ -78,6 +81,7 @@ public final class PaneViewModel {
     @ObservationIgnored var watchTask: Task<Void, Never>?
     @ObservationIgnored var flushTask: Task<Void, Never>?
     @ObservationIgnored var sizeTask: Task<Void, Never>?
+    @ObservationIgnored var annotationTask: Task<Void, Never>?
     /// Watchers of expanded subfolders.
     @ObservationIgnored var childWatchTasks: [VFSPath: Task<Void, Never>] = [:]
     @ObservationIgnored private(set) var republishTask: Task<Void, Never>?
@@ -211,6 +215,7 @@ public final class PaneViewModel {
         publishedSequence = 0
         selectedPaths = []
         cursor = nil
+        annotations = [:]
         publish(rows: [], diff: .reloadAll)
 
         let pipeline = pipeline
@@ -240,6 +245,7 @@ public final class PaneViewModel {
             await publishRows(gen: gen, pipeline: pipeline)
             guard gen == generation else { return }
             isLoading = false
+            refreshAnnotations(gen: gen)
             selectAfterLoad(child)
             onDidNavigate?(target)
         } catch {
@@ -302,6 +308,10 @@ public final class PaneViewModel {
         let diff = result.sequence == publishedSequence + 1 ? result.diff : .reloadAll
         publishedSequence = result.sequence
         publish(rows: result.rows, diff: diff)
+        // While a folder loads, its notes are asked for once at the end (in `runLoad`), not per batch.
+        if !isLoading {
+            refreshAnnotations(gen: gen)
+        }
     }
 
     private func publish(rows: [FileItem], diff: RowDiff) {
@@ -324,6 +334,8 @@ public final class PaneViewModel {
         interimInFlight = false
         sizeTask?.cancel()
         sizeTask = nil
+        annotationTask?.cancel()
+        annotationTask = nil
         isCalculatingSizes = false
         childWatchTasks.values.forEach { $0.cancel() }
         childWatchTasks = [:]

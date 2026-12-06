@@ -9,8 +9,20 @@ extension FakeDriveState {
         guard !item.mimeType.hasPrefix(GoogleDriveAPI.workspacePrefix) else {
             return Self.error(403, "fileNotDownloadable", "Only files with binary content can be downloaded")
         }
-        let data = item.data
-        guard let range, let bounds = Self.bytes(range), bounds.lowerBound < data.count else {
+        return Self.ranged(item.data, range)
+    }
+
+    /// `revisions.get?alt=media`: the content of one kept revision; `404` once it is pruned.
+    func revisionMedia(_ id: String, _ revision: String, range: String?) -> StubResponse {
+        guard let item = items[id], !item.trashed, let data = item.revisions[revision] else {
+            return Self.error(404, "revisionNotFound", "Revision not found: \(revision).")
+        }
+        return Self.ranged(data, range)
+    }
+
+    /// `data`, or the part of it a `Range` header asks for (`206`).
+    static func ranged(_ data: Data, _ range: String?) -> StubResponse {
+        guard let range, let bounds = bytes(range), bounds.lowerBound < data.count else {
             return range == nil ? StubResponse(status: 200, data: data) : StubResponse(status: 416)
         }
         return StubResponse(
@@ -87,10 +99,10 @@ extension FakeDriveState {
     private mutating func finish(_ session: Session) -> StubResponse {
         if let id = session.replacing {
             guard var item = items[id] else { return Self.notFound(id) }
-            item.data = session.data
             item.modified = session.modified ?? .now
             items[id] = item
-            return Self.json(describe(item))
+            setContent(id, session.data)
+            return items[id].map { Self.json(describe($0)) } ?? Self.notFound(id)
         }
         let id = insert(
             name: session.name ?? "Untitled", mimeType: "application/octet-stream",

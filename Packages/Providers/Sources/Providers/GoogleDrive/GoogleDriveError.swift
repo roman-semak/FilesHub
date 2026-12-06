@@ -11,6 +11,9 @@ public enum GoogleDriveError: Error, Sendable, Hashable, LocalizedError {
     case exportExtensionRequired(String)
     /// The item is a shortcut; its target is changed where the target is, not through the shortcut.
     case shortcutIsReadOnly(String)
+    /// The file was replaced while it was read and the revision the read started with is gone, so
+    /// the read stopped rather than mix old and new bytes. Holds the shown name.
+    case changedWhileReading(String)
 
     public var errorDescription: String? {
         switch self {
@@ -33,6 +36,11 @@ public enum GoogleDriveError: Error, Sendable, Hashable, LocalizedError {
         case let .shortcutIsReadOnly(name):
             String(
                 localized: "“\(name)” is a shortcut. Change the original file instead.",
+                bundle: .module
+            )
+        case let .changedWhileReading(name):
+            String(
+                localized: "“\(name)” changed on Google Drive while it was being read. Try again.",
                 bundle: .module
             )
         }

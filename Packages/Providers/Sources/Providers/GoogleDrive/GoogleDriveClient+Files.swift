@@ -2,9 +2,9 @@ import Foundation
 
 /// The Drive calls the provider makes, one method each.
 extension GoogleDriveClient {
-    /// `files.get` (metadata only).
-    func file(_ id: String) async throws -> DriveFile {
-        try await call("GET", api("files/\(id)", ["fields": GoogleDriveAPI.fileFields]), as: DriveFile.self)
+    /// `files.get` (metadata only), with `fields` (the usual ones by default).
+    func file(_ id: String, fields: String = GoogleDriveAPI.fileFields) async throws -> DriveFile {
+        try await call("GET", api("files/\(id)", ["fields": fields]), as: DriveFile.self)
     }
 
     /// One page of a folder's children (not trashed), in `name,createdTime` order.
@@ -23,9 +23,11 @@ extension GoogleDriveClient {
         return try await call("GET", api("files", query), as: DriveFileList.self)
     }
 
-    /// `range` of a file's content (`alt=media`).
-    func download(_ id: String, range: Range<Int64>) async throws -> Data {
-        var request = URLRequest(url: api("files/\(id)", ["alt": "media"]))
+    /// `range` of a file's content (`alt=media`); of `revision` (`revisions.get`) if given, so all
+    /// chunks of one read come from the same content even if the file is replaced meanwhile.
+    func download(_ id: String, revision: String? = nil, range: Range<Int64>) async throws -> Data {
+        let path = revision.map { "files/\(id)/revisions/\($0)" } ?? "files/\(id)"
+        var request = URLRequest(url: api(path, ["alt": "media"]))
         request.setValue("bytes=\(range.lowerBound)-\(range.upperBound - 1)", forHTTPHeaderField: "Range")
         let (data, response) = try await perform(request)
         // A server that ignores Range sends the whole file with 200: keep only the part asked for.

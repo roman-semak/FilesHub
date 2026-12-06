@@ -24,6 +24,7 @@ struct PaneView: View {
                     quickLookRequest: model.quickLookRequest,
                     root: model.path,
                     expandedPaths: model.expandedPaths,
+                    annotations: model.annotations,
                     sortOrder: model.sortOrder,
                     isActive: isActive,
                     accessibilityLabel: title,

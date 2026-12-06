@@ -86,6 +86,17 @@ final class FakeGoogleDrive: Sendable {
         return add(folder, name, data: data)
     }
 
+    /// Runs `change` right after the next answered call of `route`: something happens in Drive
+    /// between two requests of the provider, at a deterministic point.
+    func afterNext(_ route: String, _ change: @escaping @Sendable (inout FakeDriveState) -> Void) {
+        state.withLock { $0.afterCalls[route, default: []].append(change) }
+    }
+
+    /// Saves new content for the item at `path` as a new head revision (another device saved it).
+    func replace(_ path: String, _ data: Data) {
+        state.withLock { $0.replace(path, data) }
+    }
+
     // MARK: Inspecting
 
     /// The item at `path`, found by names (the oldest when names repeat), not trashed.
@@ -132,6 +143,9 @@ struct FakeDriveState {
         var modified: Date
         var trashed = false
         var target: String?
+        /// The head revision of a file with binary content, and the content of every revision kept.
+        var revision: String?
+        var revisions: [String: Data] = [:]
 
         var isFolder: Bool {
             mimeType == GoogleDriveAPI.folderType
@@ -158,6 +172,8 @@ struct FakeDriveState {
     var tamperChecksums = false
     var partialChunk: Int?
     var counter = 0
+    /// Changes made right after the next answered call of a route (see ``FakeGoogleDrive/afterNext(_:_:)``).
+    var afterCalls: [String: [@Sendable (inout FakeDriveState) -> Void]] = [:]
 
     // MARK: Dispatch
 
@@ -185,8 +201,14 @@ struct FakeDriveState {
             request: request, query: query, body: body,
             args: (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] ?? [:]
         )
-        return metadataCall(call) ?? contentCall(call)
+        let response = metadataCall(call) ?? contentCall(call)
             ?? StubResponse(status: 404, body: "Unknown route \(method) \(parts)")
+        if var queued = afterCalls[route], !queued.isEmpty {
+            let change = queued.removeFirst()
+            afterCalls[route] = queued
+            change(&self)
+        }
+        return response
     }
 
     /// One request, taken apart.
@@ -211,6 +233,8 @@ struct FakeDriveState {
         case ("drive", 4): fileRoute(method, query)
         // `files/{id}/copy` and `files/{id}/export`.
         case ("drive", 5): "files.\(parts[4])"
+        // `files/{id}/revisions/{revisionId}`.
+        case ("drive", 6): query["alt"] == "media" ? "revisions.media" : "revisions.get"
         default: "\(method) \(parts.joined(separator: "/"))"
         }
     }
@@ -242,6 +266,7 @@ struct FakeDriveState {
         let contentRange = call.request.value(forHTTPHeaderField: "Content-Range") ?? ""
         return switch call.route {
         case "files.media": media(call.id, range: range)
+        case "revisions.media": revisionMedia(call.id, call.last, range: range)
         case "files.export": export(call.id, as: call.query["mimeType"] ?? "")
         case "upload.start": startUpload(replacing: call.id.isEmpty ? nil : call.id, call.args)
         case "upload.chunk": chunk(call.last, range: contentRange, call.body)

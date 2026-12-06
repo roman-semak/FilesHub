@@ -11,6 +11,16 @@
         }
       }
     },
+    "Another item in this folder has the same name (“%@”) on Google Drive; this one is shown as “%@”.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інший елемент у цій папці має таку саму назву («%@») на Google Drive; цей показано як «%@»."
+          }
+        }
+      }
+    },
     "Connecting was cancelled.": {
       "localizations": {
         "uk": {
@@ -247,6 +257,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваш Google Диск заповнений."
+          }
+        }
+      }
+    },
+    "“%@” changed on Google Drive while it was being read. Try again.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» змінився на Google Drive під час читання. Спробуйте ще раз."
           }
         }
       }
