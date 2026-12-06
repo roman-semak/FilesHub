@@ -21,8 +21,8 @@ public struct DetectedEncoding: Hashable, Sendable {
 
 /// Guesses the encoding of a file from its first bytes.
 ///
-/// Order: a BOM decides; then valid UTF-8 (pure ASCII counts as UTF-8); then UTF-16 without a BOM
-/// (lots of zero bytes on one side); otherwise a single-byte code page: Windows-1251 when the
+/// Order: a BOM decides; then UTF-16 without a BOM (lots of zero bytes on one side); then valid
+/// UTF-8 (pure ASCII counts as UTF-8); otherwise a single-byte code page: Windows-1251 when the
 /// non-ASCII bytes look like Cyrillic words, Windows-1252 otherwise. The user can always switch.
 public enum EncodingDetector {
     /// Detects the encoding of `sample`, usually the first 64 KB of the file. A multi-byte UTF-8
@@ -32,11 +32,12 @@ public enum EncodingDetector {
         if let bom = detectBOM(bytes) {
             return bom
         }
-        if isValidUTF8(bytes, allowTruncatedEnd: true) {
-            return DetectedEncoding(.utf8)
-        }
+        // UTF-16 first: "A\0B\0" is valid UTF-8 too, but no real UTF-8 text is 40 % NUL bytes.
         if let utf16 = detectUTF16(bytes) {
             return DetectedEncoding(utf16)
+        }
+        if isValidUTF8(bytes, allowTruncatedEnd: true) {
+            return DetectedEncoding(.utf8)
         }
         return DetectedEncoding(looksCyrillic(bytes) ? .windows1251 : .windows1252)
     }

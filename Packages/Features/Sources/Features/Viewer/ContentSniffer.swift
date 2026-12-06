@@ -59,7 +59,12 @@ public enum ContentSniffer {
             let body = sample.dropFirst(detected.bomLength)
             let even = body.prefix(body.count - body.count % 2)
             // The sample may end in the middle of a surrogate pair: allow one cut-off unit.
-            return detected.encoding.decode(Data(even)) == nil && detected.encoding.decode(Data(even.dropLast(2))) == nil
+            guard let text = detected.encoding.decode(Data(even)) ?? detected.encoding.decode(Data(even.dropLast(2)))
+            else { return true }
+            // Binary data full of zero bytes can pass for UTF-16; real text has few control characters.
+            let scalars = text.unicodeScalars
+            let controls = scalars.count { $0.value < 0x20 && ![0x09, 0x0A, 0x0C, 0x0D, 0x1B].contains($0.value) }
+            return controls * 10 > scalars.count
         }
         var controls = 0
         for byte in sample {

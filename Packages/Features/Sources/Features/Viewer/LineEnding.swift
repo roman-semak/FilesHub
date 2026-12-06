@@ -55,12 +55,16 @@ public enum LineEnding: String, CaseIterable, Sendable, Hashable {
 
     /// `text` with every line break (`\r\n`, `\r`, `\n`) turned into `\n`.
     public static func normalize(_ text: String) -> String {
-        guard text.contains("\r") else { return text }
-        return text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+        // Scalars and NSString, not Characters: to Swift "\r\n" is one Character that neither
+        // contains "\r" nor equals "\n".
+        guard text.unicodeScalars.contains("\r") else { return text }
+        return (text as NSString)
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
     }
 
     /// `text` (with `\n` breaks) using this ending.
     public func apply(to text: String) -> String {
-        self == .lf ? text : text.replacingOccurrences(of: "\n", with: characters)
+        self == .lf ? text : (text as NSString).replacingOccurrences(of: "\n", with: characters)
     }
 }
