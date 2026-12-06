@@ -333,6 +333,36 @@
         }
       }
     },
+    "Archive": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Архів"
+          }
+        }
+      }
+    },
+    "Archive format": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Формат архіву"
+          }
+        }
+      }
+    },
+    "Archive name": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назва архіву"
+          }
+        }
+      }
+    },
     "Ask when connecting": {
       "localizations": {
         "uk": {
@@ -429,6 +459,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не вдається відкрити «%@»"
+          }
+        }
+      }
+    },
+    "Can’t open “%@” as an archive": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається відкрити «%@» як архів"
           }
         }
       }
@@ -829,6 +869,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Створити"
+          }
+        }
+      }
+    },
+    "Create Archive…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створити архів…"
+          }
+        }
+      }
+    },
+    "Create an archive of %lld items": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створити архів з елементів: %lld"
+          }
+        }
+      }
+    },
+    "Create an archive of “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створити архів з «%@»"
+          }
+        }
+      }
+    },
+    "Create archive “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створення архіву «%@»"
           }
         }
       }
@@ -1409,6 +1489,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Лише теки"
+          }
+        }
+      }
+    },
+    "Format": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Формат"
           }
         }
       }
@@ -2233,6 +2323,16 @@
         }
       }
     },
+    "Open as Archive": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити як архів"
+          }
+        }
+      }
+    },
     "Options": {
       "localizations": {
         "uk": {
@@ -2379,6 +2479,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Протокол"
+          }
+        }
+      }
+    },
+    "Put the archive in": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Куди покласти архів"
           }
         }
       }
@@ -3263,6 +3373,16 @@
         }
       }
     },
+    "The other pane’s folder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Папка іншої панелі"
+          }
+        }
+      }
+    },
     "The passphrase is wrong. Try again.": {
       "localizations": {
         "uk": {
@@ -3329,6 +3449,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Синхронізацію зупинено."
+          }
+        }
+      }
+    },
+    "This folder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця папка"
           }
         }
       }

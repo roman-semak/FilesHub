@@ -184,6 +184,28 @@ struct ArchiveProviderTests {
     }
 
     @Test
+    func tarHardLinksReadTheirTargetAndSymlinksStayLinks() async throws {
+        let temp = try TempDirectory()
+        defer { temp.remove() }
+        let source = temp.url.appendingPathComponent("src")
+        try ArchiveFixtures.makeTree(["original.txt": "shared data"], in: source)
+        try FileManager.default.linkItem(
+            at: source.appendingPathComponent("original.txt"), to: source.appendingPathComponent("hard.txt")
+        )
+        try FileManager.default.createSymbolicLink(
+            atPath: source.appendingPathComponent("soft").path, withDestinationPath: "original.txt"
+        )
+        let output = temp.url.appendingPathComponent("links.tar")
+        try ArchiveFixtures.tar(["-cf"], output: output, source: source)
+        let provider = try await ArchiveProvider.open(url: output)
+        #expect(try await provider.readAll(VFSPath("/hard.txt")) == Data("shared data".utf8))
+        #expect(try await provider.readAll(VFSPath("/original.txt")) == Data("shared data".utf8))
+        #expect(try await provider.stat(VFSPath("/hard.txt")).size == 11)
+        let link = try await provider.stat(VFSPath("/soft"))
+        #expect(link.kind == .symlink && link.symlinkTarget == "original.txt")
+    }
+
+    @Test
     func isReadOnly() async throws {
         let temp = try TempDirectory()
         defer { temp.remove() }
