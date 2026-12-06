@@ -25,6 +25,7 @@ struct PaneView: View {
                     root: model.path,
                     expandedPaths: model.expandedPaths,
                     annotations: model.annotations,
+                    gitStatus: model.gitStatus,
                     sortOrder: model.sortOrder,
                     isActive: isActive,
                     accessibilityLabel: title,
@@ -67,6 +68,9 @@ struct PaneView: View {
                 Text(String(localized: "Calculating sizes…", bundle: .module))
             }
             Spacer()
+            if let branch = model.gitStatus?.branch {
+                GitBranchLabel(branch: branch)
+            }
         }
         .font(.caption)
         .foregroundStyle(.secondary)

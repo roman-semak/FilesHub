@@ -1,4 +1,5 @@
 import Core
+import Features
 import Foundation
 import Observation
 import os
@@ -41,6 +42,8 @@ public final class PaneViewModel {
     /// Provider notes on rows (e.g. a Google Drive duplicate name), shown as badges. Usually empty;
     /// always empty for providers without ``ProviderCapabilities/annotations``.
     public internal(set) var annotations: [VFSPath: ItemAnnotation] = [:]
+    /// Git status of the folder's repository; `nil` outside a repository or without a ``gitStatusSource``.
+    public internal(set) var gitStatus: GitStatusSnapshot?
     /// An item to put the cursor on as soon as it is listed (a new folder, a renamed file).
     @ObservationIgnored var pendingReveal: VFSPath?
 
@@ -73,6 +76,8 @@ public final class PaneViewModel {
     @ObservationIgnored public var locationName: String?
     /// Called when a folder has been listed successfully (used for the sidebar's Recent list).
     @ObservationIgnored public var onDidNavigate: (@MainActor (VFSPath) -> Void)?
+    /// Reads Git status for this pane's folders. The app sets it for local panes only.
+    @ObservationIgnored public var gitStatusSource: (any GitStatusProviding)?
 
     @ObservationIgnored var pipeline = RowPipeline()
     @ObservationIgnored private var publishedSequence = 0
@@ -82,6 +87,9 @@ public final class PaneViewModel {
     @ObservationIgnored var flushTask: Task<Void, Never>?
     @ObservationIgnored var sizeTask: Task<Void, Never>?
     @ObservationIgnored var annotationTask: Task<Void, Never>?
+    @ObservationIgnored var gitTask: Task<Void, Never>?
+    /// How long to wait after file changes before running `git status` again.
+    @ObservationIgnored var gitRefreshDelay: Duration = .milliseconds(400)
     /// Watchers of expanded subfolders.
     @ObservationIgnored var childWatchTasks: [VFSPath: Task<Void, Never>] = [:]
     @ObservationIgnored private(set) var republishTask: Task<Void, Never>?
@@ -167,28 +175,6 @@ public final class PaneViewModel {
         }
     }
 
-    /// Opens a row: folders are entered, files go to ``onOpenFile``. Symlinks are entered if they
-    /// point to a folder.
-    public func open(_ item: FileItem) {
-        switch item.kind {
-        case .directory:
-            navigate(to: item.path)
-        case .symlink:
-            let gen = generation
-            Task {
-                let isFolder = await self.isListable(item.path)
-                guard gen == self.generation else { return }
-                if isFolder {
-                    self.navigate(to: item.path)
-                } else {
-                    self.onOpenFile?(item)
-                }
-            }
-        case .file, .other:
-            onOpenFile?(item)
-        }
-    }
-
     /// Called by the table when the user changes the selection.
     public func userDidSelect(_ paths: Set<VFSPath>, cursor: VFSPath?) {
         guard paths != selectedPaths || cursor != self.cursor else { return }
@@ -216,6 +202,9 @@ public final class PaneViewModel {
         selectedPaths = []
         cursor = nil
         annotations = [:]
+        if let root = gitStatus?.root, !target.hasPrefix(root) {
+            gitStatus = nil // Within one repository the old status stays until the new one arrives.
+        }
         publish(rows: [], diff: .reloadAll)
 
         let pipeline = pipeline
@@ -246,6 +235,7 @@ public final class PaneViewModel {
             guard gen == generation else { return }
             isLoading = false
             refreshAnnotations(gen: gen)
+            refreshGitStatus(gen: gen)
             selectAfterLoad(child)
             onDidNavigate?(target)
         } catch {
@@ -276,20 +266,10 @@ public final class PaneViewModel {
             await pipeline.replaceAll(all)
             await reloadExpandedChildren(gen: gen, pipeline: pipeline)
             await publishRows(gen: gen, pipeline: pipeline)
+            refreshGitStatus(gen: gen)
         } catch {
             guard gen == generation, !(error is CancellationError) else { return }
             self.error = PaneError(error)
-        }
-    }
-
-    private func isListable(_ target: VFSPath) async -> Bool {
-        do {
-            for try await _ in provider.list(target) {
-                break
-            }
-            return true
-        } catch {
-            return false
         }
     }
 
@@ -336,6 +316,8 @@ public final class PaneViewModel {
         sizeTask = nil
         annotationTask?.cancel()
         annotationTask = nil
+        gitTask?.cancel()
+        gitTask = nil
         isCalculatingSizes = false
         childWatchTasks.values.forEach { $0.cancel() }
         childWatchTasks = [:]
@@ -368,6 +350,7 @@ public extension PaneViewModel {
         sibling.previewURL = previewURL
         sibling.onDidNavigate = onDidNavigate
         sibling.locationName = locationName
+        sibling.gitStatusSource = gitStatusSource
         return sibling
     }
 }

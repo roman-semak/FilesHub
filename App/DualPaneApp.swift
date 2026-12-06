@@ -1,4 +1,5 @@
 import AppKit
+import Features
 import os
 import Providers
 import SwiftUI
@@ -15,6 +16,8 @@ struct DualPaneApp: App {
     @State private var places = LocalPlaces()
     /// Saved servers and connection prompts, shared by all windows.
     @State private var remote: RemoteServices?
+    /// Git status for local panes, shared by all windows (it finds `git` once).
+    private let gitStatus = GitStatusService()
     /// `@NSApplicationDelegateAdaptor` lets a SwiftUI app keep an AppKit delegate (here: the quit check).
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
@@ -29,7 +32,7 @@ struct DualPaneApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainWindowView(provider: localProvider, sidebar: places.sidebar, remote: remote)
+            MainWindowView(provider: localProvider, sidebar: places.sidebar, remote: remote, gitStatus: gitStatus)
                 .onAppear { appDelegate.remoteEdits = remote?.edits }
         }
         .commands {
@@ -42,6 +45,9 @@ struct DualPaneApp: App {
             DualPaneCommands()
             CompareCommands()
             PaletteCommands()
+        }
+        Settings {
+            DualPaneSettingsView()
         }
     }
 }

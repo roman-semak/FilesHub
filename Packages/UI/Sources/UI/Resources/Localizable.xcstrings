@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ (not installed)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (не встановлено)"
+          }
+        }
+      }
+    },
     "%@ Copy": {
       "localizations": {
         "uk": {
@@ -87,6 +97,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@: %@"
+          }
+        }
+      }
+    },
+    "%lld commits ahead": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "комітів попереду: %lld"
+          }
+        }
+      }
+    },
+    "%lld commits behind": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "комітів позаду: %lld"
           }
         }
       }
@@ -923,6 +953,16 @@
         }
       }
     },
+    "Couldn’t open the folder in %@.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося відкрити папку в %@."
+          }
+        }
+      }
+    },
     "Counter": {
       "localizations": {
         "uk": {
@@ -1589,6 +1629,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "З SSH config або ваше ім’я користувача Mac"
+          }
+        }
+      }
+    },
+    "Git": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git"
+          }
+        }
+      }
+    },
+    "Git branch %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гілка Git %@"
+          }
+        }
+      }
+    },
+    "Git: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git: %@"
           }
         }
       }
@@ -2423,6 +2493,16 @@
         }
       }
     },
+    "No terminal app is installed.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не встановлено жодного термінала."
+          }
+        }
+      }
+    },
     "Not Now": {
       "localizations": {
         "uk": {
@@ -2499,6 +2579,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкрити налаштування повного доступу до диска…"
+          }
+        }
+      }
+    },
+    "Open in Terminal": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити в терміналі"
+          }
+        }
+      }
+    },
+    "Open in Terminal uses": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Відкрити в терміналі» використовує"
+          }
+        }
+      }
+    },
+    "Opens the active pane’s folder (⌃⌥T).": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкриває папку активної панелі (⌃⌥T)."
           }
         }
       }
@@ -3549,6 +3659,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вкладки"
+          }
+        }
+      }
+    },
+    "Terminal": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Термінал"
           }
         }
       }

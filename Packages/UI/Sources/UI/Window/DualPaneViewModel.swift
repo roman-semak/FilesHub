@@ -74,8 +74,11 @@ public final class DualPaneViewModel {
     public var uninstallNotice: UninstallNotice?
     /// Home folder, running apps and the app picker for the uninstaller. Tests inject a fake home.
     @ObservationIgnored public var uninstallerEnvironment: UninstallerEnvironment = .live
+    /// Opens folders in the user's terminal app ("Open in Terminal"). Tests replace it.
+    @ObservationIgnored public var terminal = TerminalLauncher.live()
     @ObservationIgnored let localOpenFile: (@MainActor (FileItem) -> Void)?
     @ObservationIgnored let localPreviewURL: (@MainActor (FileItem) -> URL?)?
+    @ObservationIgnored let localGitStatus: (any GitStatusProviding)?
 
     /// Creates a window model with one tab per side.
     public init(
@@ -91,6 +94,7 @@ public final class DualPaneViewModel {
         history = OperationHistory(center: operations)
         localOpenFile = left.onOpenFile
         localPreviewURL = left.previewURL
+        localGitStatus = left.gitStatusSource
         for pane in [left, right] {
             // `weak`: the sidebar is owned by this model; panes must not keep it alive.
             pane.onDidNavigate = { [weak sidebar] in sidebar?.noteVisit($0) }
@@ -157,12 +161,21 @@ public final class DualPaneViewModel {
         case .nextTab: tabs(side).selectRelative(1)
         case .previousTab: tabs(side).selectRelative(-1)
         case .edit: edit(from: pane(side))
-        case .search: showSearch()
-        case .batchRename: showBatchRename(from: side)
+        case .search, .batchRename, .openInTerminal: performTool(command, from: side)
         default:
             if !performToolCommand(command, from: side), !performFileCommand(command, from: side) {
                 pane(side).perform(command)
             }
+        }
+    }
+
+    /// Commands that open a tool window or another app.
+    private func performTool(_ command: PaneCommand, from side: Side) {
+        switch command {
+        case .search: showSearch()
+        case .batchRename: showBatchRename(from: side)
+        case .openInTerminal: openInTerminal(from: side)
+        default: break
         }
     }
 
