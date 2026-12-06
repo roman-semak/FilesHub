@@ -36,7 +36,9 @@ extension ViewerModel {
                 let aligned = clamped / Self.hexWindowSize * Self.hexWindowSize
                 try await showHexWindow(at: aligned)
             } else {
-                try await showTextWindow(at: clamped, trimStart: clamped > 0)
+                // Near the end, start a whole window before it, so the last part isn't a lone line.
+                let start = max(0, min(clamped, file.size - Self.textWindowSize))
+                try await showTextWindow(at: start, trimStart: start > 0)
             }
         }
     }
