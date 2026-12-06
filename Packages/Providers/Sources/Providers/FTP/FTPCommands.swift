@@ -19,7 +19,9 @@ extension FTPConnection {
     /// A command starting with `*` may fail without failing the request (curl's convention).
     func commands(_ server: FTPServer, _ commands: [String]) async throws -> FTPReply {
         for command in commands where command.contains("\r") || command.contains("\n") {
-            throw RemoteError.protocolError("A name contains a line break, which FTP can’t send")
+            throw RemoteError.protocolError(
+                String(localized: "A name contains a line break, which FTP can’t send", bundle: .module)
+            )
         }
         let list = SList(commands)
         return try await perform(server, url: server.url(for: .root), configure: { easy in

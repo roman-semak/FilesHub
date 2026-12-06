@@ -79,7 +79,7 @@ struct FTPFailure: Error, Sendable {
             // dropped (``leavesConnectionInSync(_:)``); a retry runs on a fresh one.
             .connectionLost
         case CURLE_USE_SSL_FAILED:
-            .protocolError("The server doesn’t support TLS")
+            .protocolError(String(localized: "The server doesn’t support TLS", bundle: .module))
         default:
             reply == 421 ? .connectionLost : nil
         }
