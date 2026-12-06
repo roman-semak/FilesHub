@@ -36,7 +36,7 @@ enum RenameSequencer {
         var units: [RenameUnit] = []
         var ready = moves.indices.filter { occupant[$0] == nil }
         var next = 0
-        /// Runs every rename that became possible, in a stable order.
+        // Runs every rename that became possible, in a stable order.
         func drain() {
             while next < ready.count {
                 let index = ready[next]

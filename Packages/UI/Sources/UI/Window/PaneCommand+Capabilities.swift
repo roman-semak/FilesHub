@@ -9,7 +9,7 @@ extension PaneCommand {
     ///   - sameProvider: both panes show the same file system, so F6 is a `move` there.
     func isSupported(active: ProviderCapabilities, other: ProviderCapabilities, sameProvider: Bool) -> Bool {
         switch self {
-        case .rename: active.contains(.move)
+        case .rename, .batchRename: active.contains(.move)
         case .newFolder: active.contains(.makeDirectory)
         case .newFile, .paste, .moveHere: active.contains(.write)
         case .trash, .deletePermanently: active.contains(.delete)

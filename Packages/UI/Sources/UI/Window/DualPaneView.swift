@@ -49,6 +49,13 @@ public struct DualPaneView: View {
                 // A new draft (e.g. one with an error) keeps the typed text: same id, same view.
                 .id(prompt.id)
         }
+        .sheet(item: Binding(get: { model.batchRename }, set: {
+            if $0 == nil {
+                model.dismissBatchRename()
+            }
+        })) { batch in
+            BatchRenameSheet(model: batch, window: model)
+        }
         .sheet(item: Binding(get: { model.serverSheet }, set: { model.serverSheet = $0 })) { sheet in
             if let servers = model.servers {
                 ServersSheet(window: model, servers: servers, mode: sheet, startedInList: sheet == .list)

@@ -42,6 +42,9 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     case moveToOtherPane
     /// Rename the item under the cursor (⇧F6, F2).
     case rename
+    /// Rename the selection (or every item in the folder) with patterns and a preview
+    /// (⌃M, Total Commander's Multi-Rename).
+    case batchRename
     /// Create a folder here (F7).
     case newFolder
     /// Create an empty file here.
@@ -61,7 +64,8 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     public var isWindowCommand: Bool {
         switch self {
         case .switchPane, .newTab, .closeTab, .nextTab, .previousTab,
-             .copyToOtherPane, .moveToOtherPane, .edit, .rename, .newFolder, .newFile, .trash, .deletePermanently,
+             .copyToOtherPane, .moveToOtherPane, .edit, .rename, .batchRename, .newFolder, .newFile, .trash,
+             .deletePermanently,
              .copyItems, .paste, .moveHere: true
         default: false
         }
@@ -111,6 +115,7 @@ public enum PaneKeymap {
         Binding(keyCode: 97, modifiers: [], command: .moveToOtherPane), // F6
         Binding(keyCode: 97, modifiers: [.shift], command: .rename), // ⇧F6
         Binding(keyCode: 120, modifiers: [], command: .rename), // F2
+        Binding(keyCode: 46, modifiers: [.control], command: .batchRename), // ⌃M (Total Commander)
         Binding(keyCode: 98, modifiers: [], command: .newFolder), // F7
         Binding(keyCode: 45, modifiers: [.command, .shift], command: .newFolder), // ⇧⌘N (Finder)
         Binding(keyCode: 45, modifiers: [.command, .option], command: .newFile), // ⌥⌘N

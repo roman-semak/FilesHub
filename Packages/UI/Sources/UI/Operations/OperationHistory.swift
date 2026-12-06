@@ -38,17 +38,19 @@ public final class OperationHistory {
     }
 
     /// Runs a user's request and makes it undoable once it finished (even partly).
-    func run(_ request: OperationRequest) async {
+    @discardableResult
+    func run(_ request: OperationRequest) async -> OperationResult {
         let title = OperationTitle.make(for: request)
         let id = await center.run(request, title: title)
         let result = await center.result(of: id)
         let inverse = UndoPlanner.inverse(of: request, journal: result.journal)
-        guard !inverse.isEmpty else { return }
+        guard !inverse.isEmpty else { return result }
         undoStack.append(Entry(title: title, requests: inverse))
         if undoStack.count > limit {
             undoStack.removeFirst()
         }
         redoStack.removeAll()
+        return result
     }
 
     /// Undoes the last operation.

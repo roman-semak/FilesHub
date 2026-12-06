@@ -42,7 +42,8 @@ extension OperationRunner {
             do {
                 try await source.move(move.to, to: move.from)
             } catch {
-                Logger.operations.error("Batch rename rollback failed: \(error.localizedDescription, privacy: .private)")
+                Logger.operations
+                    .error("Batch rename rollback failed: \(error.localizedDescription, privacy: .private)")
                 stranded.append(move)
             }
         }

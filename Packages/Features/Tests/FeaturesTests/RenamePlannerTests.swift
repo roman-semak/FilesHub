@@ -119,7 +119,7 @@ struct RenamePlannerTests {
         #expect(after == preview.rows.map(\.newName).sorted())
         for row in preview.rows where row.item.kind == .file {
             let data = try await memory.readAll(VFSPath("/d/\(row.newName)"))
-            #expect(String(decoding: data, as: UTF8.self) == row.item.name, "content followed its file")
+            #expect(String(bytes: data, encoding: .utf8) == row.item.name, "content followed its file")
         }
     }
 
@@ -139,7 +139,7 @@ struct RenamePlannerTests {
         _ = await OperationRunner(request, resolver: StopResolver()).run()
         for (name, content) in [("1.txt", "3.txt"), ("2.txt", "2.txt"), ("3.txt", "1.txt")] {
             let data = try await memory.readAll(VFSPath("/d/\(name)"))
-            #expect(String(decoding: data, as: UTF8.self) == content)
+            #expect(String(bytes: data, encoding: .utf8) == content)
         }
     }
 }

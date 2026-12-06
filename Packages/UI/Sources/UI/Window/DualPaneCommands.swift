@@ -49,6 +49,10 @@ public struct DualPaneCommands: Commands {
             Button(String(localized: "Rename…", bundle: .module)) { perform(.rename) }
                 .keyboardShortcut(Self.functionKey(NSF6FunctionKey), modifiers: .shift)
                 .disabled(!isIdle || model?.activePane.cursor == nil || !supports(.rename))
+            // ⌃M like Total Commander: ⌘M is the system's Minimize.
+            Button(String(localized: "Batch Rename…", bundle: .module)) { perform(.batchRename) }
+                .keyboardShortcut("m", modifiers: .control)
+                .disabled(!isIdle || model?.activePane.snapshot.rows.isEmpty != false || !supports(.batchRename))
             Divider()
             Button(String(localized: "Move to Trash", bundle: .module)) { perform(.trash) }
                 .keyboardShortcut(.delete)
@@ -136,7 +140,7 @@ public struct DualPaneCommands: Commands {
 
     /// The window is showing panes, not a dialog (whose text field owns the keyboard).
     private var isIdle: Bool {
-        model.map { $0.prompt == nil && $0.operations.questions.isEmpty } ?? false
+        model.map { $0.prompt == nil && $0.batchRename == nil && $0.operations.questions.isEmpty } ?? false
     }
 
     /// The active pane's file systems can do `command` (e.g. no rename where the provider has none).

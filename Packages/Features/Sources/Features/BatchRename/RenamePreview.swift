@@ -11,6 +11,13 @@ public struct RenameRow: Sendable, Identifiable, Equatable {
     /// Problems and notes, most important first. Empty when all is well.
     public let issues: [RenameIssue]
 
+    /// Creates a row.
+    public init(item: FileItem, newName: String, issues: [RenameIssue]) {
+        self.item = item
+        self.newName = newName
+        self.issues = issues
+    }
+
     /// The item's path.
     public var id: VFSPath {
         item.path
