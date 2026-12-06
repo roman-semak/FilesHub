@@ -55,7 +55,7 @@ public final class KeyboardSettingsModel {
     /// Rows matching ``query``, grouped by category; empty categories are left out.
     public var sections: [Section] {
         let keymap = store.keymap
-        let rows = KeymapCommand.allCases.compactMap { command -> Row? in
+        let rows = store.allCommands.compactMap { command -> Row? in
             let row = makeRow(command, keymap: keymap)
             return matches(row) ? row : nil
         }
@@ -84,7 +84,7 @@ public final class KeyboardSettingsModel {
         case let .reserved(name):
             notes[command] = String(localized: "\(shortcut.displayString) is reserved for \(name).", bundle: .module)
         case let .assigned(taken) where !taken.isEmpty:
-            let titles = taken.map(\.info.title).joined(separator: ", ")
+            let titles = taken.map(store.title(of:)).joined(separator: ", ")
             notes[command] = String(
                 localized: "\(shortcut.displayString) was removed from \(titles).", bundle: .module
             )
@@ -120,7 +120,7 @@ public final class KeyboardSettingsModel {
     private func makeRow(_ command: KeymapCommand, keymap: Keymap) -> Row {
         let conflicts = keymap.conflicts(for: command.id).map { conflict in
             let others = conflict.commands.filter { $0 != command.id }
-                .compactMap { KeymapCommand(id: $0)?.info.title }.joined(separator: ", ")
+                .compactMap { KeymapCommand(id: $0).map(store.title(of:)) }.joined(separator: ", ")
             return String(
                 localized: "\(conflict.shortcut.displayString) is also assigned to \(others).", bundle: .module
             )
@@ -130,7 +130,7 @@ public final class KeyboardSettingsModel {
             shortcuts.insert(shortcuts.remove(at: index), at: 0)
         }
         return Row(
-            command: command, title: command.info.title, shortcuts: shortcuts,
+            command: command, title: store.title(of: command), shortcuts: shortcuts,
             isCustomized: store.isCustomized(command), conflicts: conflicts
         )
     }

@@ -33,6 +33,8 @@ public enum KeymapPreset: String, CaseIterable, Sendable, Identifiable {
         let base = switch command {
         case let .pane(pane): Self.totalCommander(pane)
         case let .window(window): Self.totalCommander(window)
+        // Plugin commands bring their own defaults (see ``KeymapStore/ExtraCommand``).
+        case .plugin: [String]()
         }
         guard self == .finderLike else { return base }
         return Self.finderChanges[command] ?? base

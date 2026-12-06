@@ -28,6 +28,8 @@ public final class KeymapStore {
     public private(set) var issues: [KeymapIssue] = []
     /// The last save error, if saving failed.
     public private(set) var saveError: String?
+    /// Commands added at run time (enabled plugins' commands), after the built-in ones.
+    public private(set) var extraCommands: [ExtraCommand] = []
 
     /// The `UserDefaults` key of the preset (shared with onboarding).
     public static let presetKey = "keymap.preset"
@@ -68,7 +70,7 @@ public final class KeymapStore {
 
     /// Reads `keymap.json` again.
     public func reload() {
-        let (loaded, problems) = file.load(known: .standard, reserved: Keymap.reserved)
+        let (loaded, problems) = file.load(known: baseKeymap, reserved: Keymap.reserved)
         issues = problems
         overrides = loaded
         preset = storedPreset
@@ -100,7 +102,7 @@ public final class KeymapStore {
             return .reserved(hit.name)
         }
         var taken: [KeymapCommand] = []
-        for other in KeymapCommand.allCases where other != command {
+        for other in allCommands where other != command {
             let shortcuts = keymap.shortcuts(for: other.id)
             guard shortcuts.contains(shortcut) else { continue }
             overrides.bindings[other.id] = shortcuts.filter { $0 != shortcut }
@@ -144,13 +146,28 @@ public final class KeymapStore {
     }
 
     private func commit() {
-        overrides = overrides.normalized(against: preset.keymap)
+        overrides = overrides.normalized(against: baseKeymap)
         rebuild()
         save()
     }
 
     private func rebuild() {
-        keymap = overrides.applied(to: preset.keymap)
+        keymap = overrides.applied(to: baseKeymap)
+    }
+
+    /// The preset plus the extra commands' default shortcuts. Built-in commands come first, so
+    /// they keep a shortcut a plugin also asks for (Settings shows the clash).
+    private var baseKeymap: Keymap {
+        Keymap(preset.keymap.bindings + extraCommands.map {
+            Keymap.Binding(command: $0.command.id, shortcuts: $0.defaultShortcuts)
+        })
+    }
+
+    /// Replaces the extra commands (the plugin manager calls this when plugins change).
+    public func setExtraCommands(_ commands: [ExtraCommand]) {
+        guard commands != extraCommands else { return }
+        extraCommands = commands
+        rebuild()
     }
 
     private func save() {

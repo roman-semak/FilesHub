@@ -23,7 +23,7 @@ public struct CommandInfo: Sendable {
 
 /// Groups of commands, shown as the palette's subtitle.
 public enum CommandCategory: Sendable, CaseIterable {
-    case navigation, tabs, view, file, window
+    case navigation, tabs, view, file, window, plugins
 
     /// The group's name.
     public var title: String {
@@ -33,6 +33,7 @@ public enum CommandCategory: Sendable, CaseIterable {
         case .view: String(localized: "View", bundle: .module)
         case .file: String(localized: "File", bundle: .module)
         case .window: String(localized: "Window", bundle: .module)
+        case .plugins: String(localized: "Plugins", bundle: .module)
         }
     }
 }

@@ -1,10 +1,11 @@
 /// Every command the palette offers, built from the command sources so nothing is listed by hand:
-/// all ``PaneCommand`` cases, all ``WindowCommand`` cases, and the Go menu's favorite places.
+/// all ``PaneCommand`` cases, all ``WindowCommand`` cases, the Go menu's favorite places and the
+/// commands of enabled plugins.
 @MainActor
 public enum CommandRegistry {
     /// The palette's commands for `window`, as they are right now, acting on the active pane.
     public static func descriptors(for window: DualPaneViewModel) -> [CommandDescriptor] {
-        paneCommands(window) + windowCommands(window) + places(window)
+        paneCommands(window) + windowCommands(window) + places(window) + pluginCommands(window)
     }
 
     /// The id a pane command is saved under in the recents list.
@@ -59,6 +60,23 @@ public enum CommandRegistry {
             window.history.redoTitle.map { String(localized: "Redo \($0)", bundle: .module) } ?? command.info.title
         default:
             command.info.title
+        }
+    }
+
+    private static func pluginCommands(_ window: DualPaneViewModel) -> [CommandDescriptor] {
+        (window.plugins?.commands ?? []).map { plugin in
+            let command = KeymapCommand.plugin(plugin.id)
+            return CommandDescriptor(
+                id: command.id,
+                title: plugin.title,
+                subtitle: plugin.pluginName,
+                symbol: command.info.symbol,
+                shortcut: window.keymap.displayShortcut(for: command),
+                isEnabled: window.isAvailable(command)
+            ) { [weak window] in
+                guard let window else { return }
+                window.perform(command, from: window.activeSide)
+            }
         }
     }
 

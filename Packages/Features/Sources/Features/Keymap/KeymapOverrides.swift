@@ -25,10 +25,15 @@ public struct KeymapOverrides: Sendable, Equatable {
         bindings.reduce(base) { keymap, entry in keymap.setting(entry.value, for: entry.key) }
     }
 
-    /// Drops overrides that equal the base, so the file only holds real changes.
+    /// Drops overrides that equal the base, so the file only holds real changes. Entries for
+    /// plugin commands the base doesn't know (plugin disabled or removed) are kept.
     public func normalized(against base: Keymap) -> KeymapOverrides {
         var copy = self
-        copy.bindings = bindings.filter { base.contains($0.key) && base.shortcuts(for: $0.key) != $0.value }
+        copy.bindings = bindings.filter { entry in
+            base.contains(entry.key)
+                ? base.shortcuts(for: entry.key) != entry.value
+                : Keymap.isExtensionCommand(entry.key)
+        }
         return copy
     }
 
@@ -52,7 +57,9 @@ public struct KeymapOverrides: Sendable, Equatable {
     }
 
     /// Reads `keymap.json`. Entries for unknown commands, shortcuts that don't parse and reserved
-    /// shortcuts are skipped and reported; the rest still applies.
+    /// shortcuts are skipped and reported; the rest still applies. Plugin commands
+    /// (``Keymap/isExtensionCommand(_:)``) are kept even when `known` doesn't list them: plugins
+    /// load after the keymap, and a disabled plugin must not lose its shortcuts.
     /// - Parameters:
     ///   - data: the file's bytes.
     ///   - known: the commands that exist.
@@ -64,7 +71,7 @@ public struct KeymapOverrides: Sendable, Equatable {
         var issues: [KeymapIssue] = []
         var overrides = KeymapOverrides()
         for (command, texts) in (file.bindings ?? [:]).sorted(by: { $0.key < $1.key }) {
-            guard known.contains(command) else {
+            guard known.contains(command) || Keymap.isExtensionCommand(command) else {
                 issues.append(.unknownCommand(command))
                 continue
             }

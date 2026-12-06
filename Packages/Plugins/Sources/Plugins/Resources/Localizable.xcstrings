@@ -1,0 +1,316 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ is too large.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ завеликий."
+          }
+        }
+      }
+    },
+    "Another plugin already uses the id “%@”.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інший плагін уже використовує ідентифікатор «%@»."
+          }
+        }
+      }
+    },
+    "Copy, move, rename, create folders and move to the Trash": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копіювати, переміщувати, перейменовувати, створювати папки й переміщувати в Кошик"
+          }
+        }
+      }
+    },
+    "JavaScript error on line %lld: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Помилка JavaScript у рядку %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "JavaScript error: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Помилка JavaScript: %@"
+          }
+        }
+      }
+    },
+    "Plugins can’t run on this system: scripts couldn’t be time-limited.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плагіни не можуть працювати в цій системі: не вдалося обмежити час виконання скриптів."
+          }
+        }
+      }
+    },
+    "The command id “%@” is used twice.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ідентифікатор команди «%@» використано двічі."
+          }
+        }
+      }
+    },
+    "The plugin has no commands.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плагін не має команд."
+          }
+        }
+      }
+    },
+    "The plugin id “%@” doesn’t match its folder “%@”.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ідентифікатор плагіна «%1$@» не збігається з назвою його папки «%2$@»."
+          }
+        }
+      }
+    },
+    "The plugin needs plugin API %lld, which this DualPane doesn’t have.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плагіну потрібен API плагінів версії %lld, якого немає в цій версії DualPane."
+          }
+        }
+      }
+    },
+    "The plugin needs the “%@” permission in manifest.json.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плагіну потрібен дозвіл «%@» у manifest.json."
+          }
+        }
+      }
+    },
+    "The plugin “%@” isn’t enabled.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плагін «%@» не ввімкнено."
+          }
+        }
+      }
+    },
+    "The script has no handler for the command “%@”.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У скрипті немає обробника команди «%@»."
+          }
+        }
+      }
+    },
+    "The script ran longer than %@ seconds and was stopped.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрипт працював довше ніж %@ с і був зупинений."
+          }
+        }
+      }
+    },
+    "The script registers “%@”, which manifest.json doesn’t list.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрипт реєструє «%@», якої немає в manifest.json."
+          }
+        }
+      }
+    },
+    "This location has no Trash.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У цьому місці немає Кошика."
+          }
+        }
+      }
+    },
+    "Unknown permission “%@”.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Невідомий дозвіл «%@»."
+          }
+        }
+      }
+    },
+    "dualpane.%@: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dualpane.%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "expects a command id and a function": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "очікує ідентифікатор команди й функцію"
+          }
+        }
+      }
+    },
+    "expects a path or a non-empty array of paths": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "очікує шлях або непорожній масив шляхів"
+          }
+        }
+      }
+    },
+    "expects path strings": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "очікує шляхи як рядки"
+          }
+        }
+      }
+    },
+    "main.js is missing or isn’t UTF-8 text.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "main.js відсутній або не є текстом UTF-8."
+          }
+        }
+      }
+    },
+    "manifest.json can’t be read: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається прочитати manifest.json: %@"
+          }
+        }
+      }
+    },
+    "manifest.json has no “%@”.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У manifest.json немає «%@»."
+          }
+        }
+      }
+    },
+    "manifest.json is missing.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "manifest.json відсутній."
+          }
+        }
+      }
+    },
+    "operations can only be requested while a command runs": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "операції можна запитувати лише під час виконання команди"
+          }
+        }
+      }
+    },
+    "too many operations in one command": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "забагато операцій в одній команді"
+          }
+        }
+      }
+    },
+    "“%@” isn’t a usable path.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — непридатний шлях."
+          }
+        }
+      }
+    },
+    "“%@” isn’t a valid command id.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — недопустимий ідентифікатор команди."
+          }
+        }
+      }
+    },
+    "“%@” isn’t a valid name.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — недопустима назва."
+          }
+        }
+      }
+    },
+    "“%@” isn’t a valid plugin id (use a–z, 0–9, “-” and “_”).": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — недопустимий ідентифікатор плагіна (використовуйте a–z, 0–9, «-» і «_»)."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

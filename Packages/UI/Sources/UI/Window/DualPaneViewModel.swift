@@ -3,6 +3,7 @@ import Core
 import Features
 import Observation
 import Operations
+import Plugins
 import VFS
 
 /// The two panes of a window and which one has keyboard focus.
@@ -85,6 +86,10 @@ public final class DualPaneViewModel {
     @ObservationIgnored public var archives: (any ArchiveService)?
     /// Why the last "open as archive" failed, shown as an alert.
     public internal(set) var archiveError: ConnectionFailure?
+    /// Installed plugins (shared by all windows); `nil` hides plugin commands. The app sets it.
+    @ObservationIgnored public var plugins: PluginManager?
+    /// A plugin's message or failure, shown as an alert.
+    public var pluginNotice: PluginNotice?
     @ObservationIgnored let localOpenFile: (@MainActor (FileItem) -> Void)?
     @ObservationIgnored let localPreviewURL: (@MainActor (FileItem) -> URL?)?
     @ObservationIgnored let localGitStatus: (any GitStatusProviding)?

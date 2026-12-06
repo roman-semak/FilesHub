@@ -1,6 +1,7 @@
 import AppKit
 import Features
 import os
+import Plugins
 import Providers
 import SwiftUI
 import UI
@@ -23,7 +24,9 @@ struct DualPaneApp: App {
     /// Pane themes, shared by all windows and Settings (user themes live in Application Support).
     @State private var themes = ThemeController(store: ThemeStore())
     /// The active keymap (preset + keymap.json), shared by every window, the menus and Settings.
-    @State private var keymap = KeymapStore.live()
+    @State private var keymap: KeymapStore
+    /// JavaScript plugins (all disabled until the user enables them in Settings ▸ Plugins, ADR 0016).
+    @State private var plugins: PluginManager
     /// `@NSApplicationDelegateAdaptor` lets a SwiftUI app keep an AppKit delegate (here: the quit check).
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
@@ -31,6 +34,13 @@ struct DualPaneApp: App {
         let localProvider = LocalProvider()
         self.localProvider = localProvider
         _remote = State(initialValue: RemoteServices(local: localProvider))
+        let keymap = KeymapStore.live()
+        let plugins = PluginManager.live()
+        // Enabled plugins' commands become bindable keymap commands.
+        keymap.follow(plugins)
+        _keymap = State(initialValue: keymap)
+        _plugins = State(initialValue: plugins)
+        Task { await plugins.reload() }
         Logger.app.info("DualPane launched")
         // Panes have their own tabs (⌘T); macOS window tabs would compete for the same shortcuts.
         NSWindow.allowsAutomaticWindowTabbing = false
@@ -38,12 +48,14 @@ struct DualPaneApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainWindowView(provider: localProvider, sidebar: places.sidebar, remote: remote, gitStatus: gitStatus)
-                .onAppear { appDelegate.remoteEdits = remote?.edits }
-                .presentsOnboardingAtLaunch(onboarding)
-                // Panes and path bars read the theme from the environment and follow its changes.
-                .environment(themes)
-                .environment(keymap)
+            MainWindowView(
+                provider: localProvider, sidebar: places.sidebar, remote: remote, gitStatus: gitStatus, plugins: plugins
+            )
+            .onAppear { appDelegate.remoteEdits = remote?.edits }
+            .presentsOnboardingAtLaunch(onboarding)
+            // Panes and path bars read the theme from the environment and follow its changes.
+            .environment(themes)
+            .environment(keymap)
         }
         .commands {
             CommandGroup(after: .appInfo) {
@@ -60,6 +72,7 @@ struct DualPaneApp: App {
             DualPaneSettingsView()
                 .environment(themes)
                 .environment(keymap)
+                .environment(plugins)
         }
         OnboardingScene(model: onboarding)
     }
