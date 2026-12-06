@@ -40,11 +40,17 @@ struct PrivateKeyFile: Sendable {
         guard let header = Self.header(of: text) else {
             throw RemoteError.unsupportedKey(
                 path: path,
-                reason: "Not an OpenSSH-format private key. Convert it with: ssh-keygen -p -f <file>"
+                reason: String(
+                    localized: "Not an OpenSSH-format private key. Convert it with: ssh-keygen -p -f <file>",
+                    bundle: .module
+                )
             )
         }
         guard header.keyType == "ssh-ed25519" || header.keyType == "ssh-rsa" else {
-            throw RemoteError.unsupportedKey(path: path, reason: "Key type \(header.keyType) is not supported yet.")
+            throw RemoteError.unsupportedKey(
+                path: path,
+                reason: String(localized: "Key type \(header.keyType) is not supported yet.", bundle: .module)
+            )
         }
         self.header = header
     }

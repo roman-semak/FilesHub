@@ -1,24 +1,66 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "“%@” can’t be copied or moved into itself." : {
-      "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» не можна скопіювати чи перемістити в саму себе." } } }
+  "sourceLanguage": "en",
+  "strings": {
+    "A new name can only be given to a single item.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нову назву можна задати лише для одного елемента."
+          }
+        }
+      }
     },
-    "“%@” is already in this folder." : {
-      "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» вже є в цій папці." } } }
+    "More than one item would be named “%@”.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назву «%@» отримало б більше одного елемента."
+          }
+        }
+      }
     },
-    "“%@” is not a valid name." : {
-      "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» — недопустима назва." } } }
+    "“%@” can’t be copied or moved into itself.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» не можна скопіювати чи перемістити в саму себе."
+          }
+        }
+      }
     },
-    "A new name can only be given to a single item." : {
-      "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Нову назву можна задати лише для одного елемента." } } }
+    "“%@” changed while it was being archived.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» змінився під час архівування."
+          }
+        }
+      }
     },
-    "More than one item would be named “%@”." : {
-      "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Назву «%@» отримало б більше одного елемента." } } }
+    "“%@” is already in this folder.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» вже є в цій папці."
+          }
+        }
+      }
     },
-    "“%@” changed while it was being archived." : {
-      "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» змінився під час архівування." } } }
+    "“%@” is not a valid name.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — недопустима назва."
+          }
+        }
+      }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

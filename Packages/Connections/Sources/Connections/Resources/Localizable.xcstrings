@@ -96,7 +96,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Endpoint має бути адресою http:// або https:// без пароля."
+            "value": "Адреса сервісу має починатися з http:// або https:// і не містити пароля."
           }
         }
       }
