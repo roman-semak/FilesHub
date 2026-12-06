@@ -1,0 +1,126 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "A “[” has no matching “]”. Type “[[” for a literal “[”.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«[» не має парної «]». Щоб вставити сам символ «[», введіть «[[»."
+          }
+        }
+      }
+    },
+    "An item with this name already exists.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Елемент із такою назвою вже існує."
+          }
+        }
+      }
+    },
+    "Another item gets the same name.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інший елемент отримує таку саму назву."
+          }
+        }
+      }
+    },
+    "Not allowed here: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тут не дозволено: %@"
+          }
+        }
+      }
+    },
+    "The counter settings in “%@” are not valid.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Параметри лічильника в «%@» недійсні."
+          }
+        }
+      }
+    },
+    "The name is empty.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назва порожня."
+          }
+        }
+      }
+    },
+    "The name is too long.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назва задовга."
+          }
+        }
+      }
+    },
+    "The range in “%@” is not valid.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Діапазон у «%@» недійсний."
+          }
+        }
+      }
+    },
+    "The regular expression is not valid: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Регулярний вираз недійсний: %@"
+          }
+        }
+      }
+    },
+    "Unchanged": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без змін"
+          }
+        }
+      }
+    },
+    "“%@” is not a known token.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — невідомий токен."
+          }
+        }
+      }
+    },
+    "“.” and “..” can’t be used as names.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«.» і «..» не можна використовувати як назви."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
