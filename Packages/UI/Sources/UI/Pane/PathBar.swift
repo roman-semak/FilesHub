@@ -11,6 +11,8 @@ struct PathBar: View {
     /// so the bar reads `archive.zip › inner › path`.
     var isArchive = false
     let isActive: Bool
+    /// Text color, highlight and light/dark appearance follow the panes' theme.
+    var theme = PaneTheme.standard
     let onNavigate: @MainActor (_ folder: VFSPath, _ selecting: VFSPath?) -> Void
 
     var body: some View {
@@ -21,15 +23,41 @@ struct PathBar: View {
                 .defaultScrollAnchor(.trailing)
         }
         .font(.callout.weight(isActive ? .semibold : .regular))
-        .foregroundStyle(isActive ? .primary : .secondary)
+        .foregroundStyle(theme.swiftUIColor(isActive ? .text : .secondaryText))
         .padding(.vertical, 3)
-        .background(isActive ? Color.accentColor.opacity(0.12) : Color.clear)
+        .background {
+            // `ZStack` layers the theme's background (if it has one) under the active highlight.
+            ZStack {
+                if hasOwnBackground {
+                    theme.swiftUIColor(.background)
+                }
+                if isActive {
+                    highlight
+                }
+            }
+        }
+        // A forced light/dark theme applies to the bar too; otherwise the window's own scheme.
+        .environment(\.colorScheme, theme.colorScheme ?? colorScheme)
         .accessibilityElement(children: .contain)
         // Inside an archive the archive's name leads, as on screen: "archive.zip/inner/path".
         .accessibilityLabel(String(
             localized: "Current folder: \(isArchive ? (locationName ?? "") + path.string : path.string)",
             bundle: .module
         ))
+    }
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    /// The bar paints its own background when the theme sets one or forces light/dark;
+    /// otherwise it stays transparent over the window, as before themes.
+    private var hasOwnBackground: Bool {
+        theme.theme.appearance != .system || theme.theme.colors[.background] != .system
+    }
+
+    private var highlight: Color {
+        theme.theme.colors[.selection] == .system
+            ? Color.accentColor.opacity(0.12)
+            : theme.swiftUIColor(.selection).opacity(0.25)
     }
 
     private var segments: some View {

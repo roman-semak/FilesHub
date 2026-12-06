@@ -20,6 +20,8 @@ struct DualPaneApp: App {
     private let gitStatus = GitStatusService()
     /// The welcome window's state, shared by its scene, the Help menu and the main window.
     @State private var onboarding = OnboardingModel.live()
+    /// Pane themes, shared by all windows and Settings (user themes live in Application Support).
+    @State private var themes = ThemeController(store: ThemeStore())
     /// `@NSApplicationDelegateAdaptor` lets a SwiftUI app keep an AppKit delegate (here: the quit check).
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
@@ -37,6 +39,8 @@ struct DualPaneApp: App {
             MainWindowView(provider: localProvider, sidebar: places.sidebar, remote: remote, gitStatus: gitStatus)
                 .onAppear { appDelegate.remoteEdits = remote?.edits }
                 .presentsOnboardingAtLaunch(onboarding)
+                // Panes and path bars read the theme from the environment and follow its changes.
+                .environment(themes)
         }
         .commands {
             CommandGroup(after: .appInfo) {
@@ -52,6 +56,7 @@ struct DualPaneApp: App {
         }
         Settings {
             DualPaneSettingsView()
+                .environment(themes)
         }
         OnboardingScene(model: onboarding)
     }

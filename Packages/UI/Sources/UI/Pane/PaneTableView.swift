@@ -39,6 +39,8 @@ struct PaneTableView: NSViewRepresentable {
     var annotations: [VFSPath: ItemAnnotation] = [:]
     /// Git status of the folder's repository; `nil` hides the Git column.
     var gitStatus: GitStatusSnapshot?
+    /// Colors, font and row height (see `PaneTableView+Theme.swift`).
+    var theme = PaneTheme.standard
     let sortOrder: FileSortOrder
     let isActive: Bool
     let accessibilityLabel: String
@@ -81,6 +83,10 @@ struct PaneTableView: NSViewRepresentable {
         var annotations: [VFSPath: ItemAnnotation] = [:]
         /// See ``PaneTableView/gitStatus``; updated in `PaneTableView+Git.swift`.
         var gitStatus: GitStatusSnapshot?
+        /// See ``PaneTableView/theme``; updated in `PaneTableView+Theme.swift`.
+        var theme = PaneTheme.standard
+        /// Counts theme changes applied (tests check they never reload all rows).
+        var themeUpdateCount = 0
         private var sortOrder: FileSortOrder?
         private var lastSelectionRequest = 0
         /// Set while the coordinator changes the table itself, so delegate callbacks don't echo back.
@@ -90,7 +96,7 @@ struct PaneTableView: NSViewRepresentable {
         static func makeTableView() -> PaneNSTableView {
             let tableView = PaneNSTableView()
             tableView.style = .fullWidth
-            tableView.rowHeight = 20
+            tableView.rowHeight = PaneTheme.standard.rowHeight
             tableView.usesAlternatingRowBackgroundColors = true
             tableView.allowsMultipleSelection = true
             tableView.allowsTypeSelect = true
@@ -143,6 +149,7 @@ struct PaneTableView: NSViewRepresentable {
             }
             applyAnnotations(view.annotations, to: tableView)
             applyGitStatus(view.gitStatus, to: tableView)
+            applyTheme(view.theme, to: tableView)
 
             if view.selectionRequest != lastSelectionRequest {
                 lastSelectionRequest = view.selectionRequest
@@ -249,9 +256,9 @@ struct PaneTableView: NSViewRepresentable {
                   rows.indices.contains(row)
             else { return nil }
             let item = rows[row]
-            let cell = tableView.makeView(withIdentifier: tableColumn.identifier, owner: self) as? NSTableCellView
+            let cell = tableView.makeView(withIdentifier: tableColumn.identifier, owner: self) as? PaneTextCell
                 ?? Self.makeCell(for: column)
-            cell.textField?.stringValue = Self.text(for: item, column: column)
+            configure(cell, column: column, item: item)
             if let nameCell = cell as? PaneNameCell {
                 nameCell.imageView?.image = icons.icon(for: item)
                 nameCell.configure(
@@ -259,16 +266,27 @@ struct PaneTableView: NSViewRepresentable {
                     isFolder: item.kind == .directory,
                     isExpanded: expandedPaths.contains(item.path)
                 )
-                nameCell.setAnnotation(annotations.isEmpty ? nil : annotations[item.path])
                 let path = item.path
                 nameCell.onToggle = { [weak self] in self?.actions.onToggleExpanded(path) }
-            } else if column == .git {
-                configureGitCell(cell, for: item)
             }
             return cell
         }
 
+        func tableView(_ tableView: NSTableView, rowViewForRow _: Int) -> NSTableRowView? {
+            // Row views are recycled like cells: ask the table for a spare one before making one.
+            let rowView = tableView.makeView(withIdentifier: PaneRowView.reuseIdentifier, owner: self) as? PaneRowView
+                ?? PaneRowView()
+            rowView.identifier = PaneRowView.reuseIdentifier
+            rowView.theme = theme
+            return rowView
+        }
+
+        func tableView(_ tableView: NSTableView, didAdd rowView: NSTableRowView, forRow row: Int) {
+            (rowView as? PaneRowView)?.isCursor = row == tableView.selectedRow
+        }
+
         func tableViewSelectionDidChange(_: Notification) {
+            refreshCursorRows()
             refreshQuickLook()
             guard !isUpdating else { return }
             reportSelection()

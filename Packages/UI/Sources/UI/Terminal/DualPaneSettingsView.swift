@@ -1,9 +1,12 @@
 import SwiftUI
 
-/// The app's Settings window (⌘,). Values are stored in `UserDefaults`; never secrets.
+/// The app's Settings window (⌘,): General and Appearance tabs. Values are stored in
+/// `UserDefaults` and theme files; never secrets.
 public struct DualPaneSettingsView: View {
     /// `@AppStorage` reads and writes one `UserDefaults` key and re-renders the view when it changes.
     @AppStorage(TerminalApp.preferenceKey) private var terminalApp = TerminalApp.defaultApp.rawValue
+    /// The app's themes, from the environment (`.environment(themeController)` in the app).
+    @Environment(ThemeController.self) private var themes: ThemeController?
     private let installed: Set<TerminalApp>
 
     /// Creates the view. `terminal` tells which terminal apps are installed.
@@ -12,6 +15,21 @@ public struct DualPaneSettingsView: View {
     }
 
     public var body: some View {
+        // A `TabView` inside `Settings` gets the standard toolbar-style preference tabs (⌘← / ⌘→ too).
+        TabView {
+            general
+                .tabItem { Label(String(localized: "General", bundle: .module), systemImage: "gearshape") }
+            if let themes {
+                AppearanceSettingsView(controller: themes)
+                    .frame(width: 520, height: 560)
+                    .tabItem {
+                        Label(String(localized: "Appearance", bundle: .module), systemImage: "paintpalette")
+                    }
+            }
+        }
+    }
+
+    private var general: some View {
         Form {
             Picker(String(localized: "Open in Terminal uses", bundle: .module), selection: $terminalApp) {
                 ForEach(TerminalApp.allCases) { app in

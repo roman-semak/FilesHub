@@ -32,19 +32,17 @@ extension PaneTableView.Coordinator {
     }
 
     /// Creates a reusable cell. `makeView(withIdentifier:)` returns recycled cells after the first screenful.
-    static func makeCell(for column: PaneColumn) -> NSTableCellView {
+    static func makeCell(for column: PaneColumn) -> PaneTextCell {
         if column == .name {
             let cell = PaneNameCell()
             cell.identifier = column.identifier
             return cell
         }
-        let cell = NSTableCellView()
+        let cell = PaneTextCell()
         cell.identifier = column.identifier
         let textField = NSTextField(labelWithString: "")
         textField.lineBreakMode = .byTruncatingMiddle
         textField.alignment = column.alignment
-        textField.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
-        textField.textColor = .secondaryLabelColor
         textField.translatesAutoresizingMaskIntoConstraints = false
         cell.addSubview(textField)
         cell.textField = textField
@@ -54,5 +52,23 @@ extension PaneTableView.Coordinator {
             textField.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
         ])
         return cell
+    }
+
+    /// Fills a (new or recycled) cell for `item`: text, theme font and colors, badge or Git letter.
+    func configure(_ cell: PaneTextCell, column: PaneColumn, item: FileItem) {
+        cell.textField?.stringValue = Self.text(for: item, column: column)
+        cell.markedColor = theme.color(.markedText)
+        switch column {
+        case .name:
+            cell.textField?.font = theme.font
+            cell.normalColor = theme.color(item.isHidden ? .hiddenText : .text)
+            (cell as? PaneNameCell)?.setAnnotation(annotations.isEmpty ? nil : annotations[item.path])
+        case .git:
+            cell.textField?.font = theme.secondaryFont
+            configureGitCell(cell, for: item)
+        case .size, .modified:
+            cell.textField?.font = theme.secondaryFont
+            cell.normalColor = theme.color(.secondaryText)
+        }
     }
 }

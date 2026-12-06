@@ -263,6 +263,16 @@
         }
       }
     },
+    "%lld theme files were skipped. %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропущено файлів тем: %lld. %@"
+          }
+        }
+      }
+    },
     "A file and a folder can’t replace each other.": {
       "localizations": {
         "uk": {
@@ -519,6 +529,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Бакет"
+          }
+        }
+      }
+    },
+    "Built-in themes use system colors. Duplicate one to edit it.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вбудовані теми використовують системні кольори. Створіть копію, щоб її редагувати."
           }
         }
       }
@@ -799,6 +819,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Згорнути папку"
+          }
+        }
+      }
+    },
+    "Colors": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кольори"
           }
         }
       }
@@ -1383,6 +1413,16 @@
         }
       }
     },
+    "Delete the theme “%@”?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити тему «%@»?"
+          }
+        }
+      }
+    },
     "Delete “%@”": {
       "localizations": {
         "uk": {
@@ -1549,6 +1589,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "DualPane потребує повного доступу до диска, щоб показати цю папку."
+          }
+        }
+      }
+    },
+    "Duplicate": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дублювати"
           }
         }
       }
@@ -1963,6 +2013,26 @@
         }
       }
     },
+    "Font": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шрифт"
+          }
+        }
+      }
+    },
+    "Font size: %lld pt": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розмір шрифту: %lld пт"
+          }
+        }
+      }
+    },
     "Format": {
       "localizations": {
         "uk": {
@@ -2019,6 +2089,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Повний доступ до диска увімкнено."
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загальні"
           }
         }
       }
@@ -2469,6 +2549,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Спершу клавіші Mac: ⌘↓ відкриває, ⌘⌫ переміщує в Смітник, ⌘C і ⌘V копіюють і вставляють."
+          }
+        }
+      }
+    },
+    "Make an editable copy of this theme": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створити копію цієї теми для редагування"
           }
         }
       }
@@ -3433,6 +3523,26 @@
         }
       }
     },
+    "Preview": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попередній перегляд"
+          }
+        }
+      }
+    },
+    "Preview of the theme “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попередній перегляд теми «%@»"
+          }
+        }
+      }
+    },
     "Previous Page": {
       "localizations": {
         "uk": {
@@ -3793,6 +3903,16 @@
         }
       }
     },
+    "Reveal Themes Folder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати теку тем"
+          }
+        }
+      }
+    },
     "Right modified": {
       "localizations": {
         "uk": {
@@ -3859,6 +3979,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Коренева папка"
+          }
+        }
+      }
+    },
+    "Row density": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Висота рядків"
           }
         }
       }
@@ -4413,6 +4543,26 @@
         }
       }
     },
+    "System": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Системний"
+          }
+        }
+      }
+    },
+    "System color": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Системний колір"
+          }
+        }
+      }
+    },
     "Tabs": {
       "localizations": {
         "uk": {
@@ -4629,6 +4779,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Синхронізацію зупинено."
+          }
+        }
+      }
+    },
+    "The theme file is moved to the Trash.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл теми буде переміщено в Кошик."
+          }
+        }
+      }
+    },
+    "Theme": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тема"
           }
         }
       }
@@ -4989,6 +5159,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Використовувати Spotlight, коли можливо"
+          }
+        }
+      }
+    },
+    "Use System": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Системний колір"
+          }
+        }
+      }
+    },
+    "Use the system color for %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використати системний колір для «%@»"
           }
         }
       }
