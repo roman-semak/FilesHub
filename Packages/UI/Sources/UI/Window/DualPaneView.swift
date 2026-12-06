@@ -72,6 +72,7 @@ public struct DualPaneView: View {
         })) { batch in
             BatchRenameSheet(model: batch, window: model)
         }
+        .uninstallerSheets(model)
         .sheet(item: Binding(get: { model.serverSheet }, set: { model.serverSheet = $0 })) { sheet in
             if let servers = model.servers {
                 ServersSheet(window: model, servers: servers, mode: sheet, startedInList: sheet == .list)

@@ -68,6 +68,12 @@ public final class DualPaneViewModel {
     @ObservationIgnored public var commandRecents = CommandRecents()
     /// What to run once the palette's sheet is gone.
     @ObservationIgnored var afterPaletteDismissal: (@MainActor () -> Void)?
+    /// The Uninstall App review sheet, when shown.
+    public internal(set) var uninstaller: UninstallerModel?
+    /// An uninstaller alert (refused app, failure, partial result), when shown.
+    public var uninstallNotice: UninstallNotice?
+    /// Home folder, running apps and the app picker for the uninstaller. Tests inject a fake home.
+    @ObservationIgnored public var uninstallerEnvironment: UninstallerEnvironment = .live
     @ObservationIgnored let localOpenFile: (@MainActor (FileItem) -> Void)?
     @ObservationIgnored let localPreviewURL: (@MainActor (FileItem) -> URL?)?
 
@@ -154,7 +160,7 @@ public final class DualPaneViewModel {
         case .search: showSearch()
         case .batchRename: showBatchRename(from: side)
         default:
-            if !performFileCommand(command, from: side) {
+            if !performToolCommand(command, from: side), !performFileCommand(command, from: side) {
                 pane(side).perform(command)
             }
         }

@@ -211,6 +211,11 @@ public extension PaneCommand {
                 String(localized: "Find Files…", bundle: .module), symbol: "magnifyingglass", category: .file,
                 shortcut: Key("F", .command, keyCode: 3), requires: .idle
             )
+        case .uninstallApp:
+            return CommandInfo(
+                String(localized: "Uninstall App…", bundle: .module), symbol: "trash.square", category: .file,
+                requires: .idle
+            )
         }
     }
 }

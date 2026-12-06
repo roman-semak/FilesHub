@@ -64,6 +64,9 @@ public struct DualPaneCommands: Commands {
             Button(String(localized: "Delete Immediately…", bundle: .module)) { perform(.deletePermanently) }
                 .keyboardShortcut(.delete, modifiers: [.command, .option])
                 .disabled(!hasTargets || !supports(.deletePermanently))
+            Divider()
+            Button(String(localized: "Uninstall App…", bundle: .module)) { perform(.uninstallApp) }
+                .disabled(!isIdle)
         }
         CommandGroup(replacing: .undoRedo) {
             Button(undoTitle) { undoOrRedo(isUndo: true) }
@@ -144,8 +147,9 @@ public struct DualPaneCommands: Commands {
 
     /// The window is showing panes, not a dialog (whose text field owns the keyboard).
     private var isIdle: Bool {
-        model.map { $0.prompt == nil && $0.batchRename == nil && $0.palette == nil && $0.operations.questions.isEmpty }
-            ?? false
+        guard let model else { return false }
+        return model.prompt == nil && model.batchRename == nil && model.uninstaller == nil && model.palette == nil
+            && model.operations.questions.isEmpty
     }
 
     /// The active pane's file systems can do `command` (e.g. no rename where the provider has none).

@@ -51,6 +51,16 @@
         }
       }
     },
+    "Nothing is selected.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нічого не вибрано."
+          }
+        }
+      }
+    },
     "Spotlight": {
       "localizations": {
         "uk": {
@@ -201,6 +211,16 @@
         }
       }
     },
+    "This disk has no Trash. Uninstalling only moves items to the Trash.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На цьому диску немає Кошика. Видалення програм лише переміщує елементи в Кошик."
+          }
+        }
+      }
+    },
     "This volume isn’t indexed by Spotlight.": {
       "localizations": {
         "uk": {
@@ -231,6 +251,46 @@
         }
       }
     },
+    "“%@” can’t uninstall itself.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» не може видалити саму себе."
+          }
+        }
+      }
+    },
+    "“%@” has a path that can’t be used.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шлях до «%@» не можна використати."
+          }
+        }
+      }
+    },
+    "“%@” has no bundle identifier, so its files can’t be found safely.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» не має ідентифікатора пакета, тому її файли не можна безпечно знайти."
+          }
+        }
+      }
+    },
+    "“%@” is an Apple app and can’t be uninstalled.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — програма Apple, її не можна видалити."
+          }
+        }
+      }
+    },
     "“%@” is not a known token.": {
       "localizations": {
         "uk": {
@@ -247,6 +307,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%@» — неправильний шаблон."
+          }
+        }
+      }
+    },
+    "“%@” is not an application.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» не є програмою."
+          }
+        }
+      }
+    },
+    "“%@” is outside the folders the uninstaller may change.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» лежить поза теками, які може змінювати видалення програм."
+          }
+        }
+      }
+    },
+    "“%@” is part of macOS and can’t be uninstalled.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — частина macOS, її не можна видалити."
+          }
+        }
+      }
+    },
+    "“%@” is running. Quit it, then try again.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» зараз працює. Завершіть її та спробуйте ще раз."
           }
         }
       }
