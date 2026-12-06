@@ -76,6 +76,8 @@ public final class DualPaneViewModel {
     @ObservationIgnored public var uninstallerEnvironment: UninstallerEnvironment = .live
     /// Opens folders in the user's terminal app ("Open in Terminal"). Tests replace it.
     @ObservationIgnored public var terminal = TerminalLauncher.live()
+    /// Viewer (F3) and built-in editor (⇧F4) windows opened from this window.
+    @ObservationIgnored public let viewers = ViewerCenter()
     @ObservationIgnored let localOpenFile: (@MainActor (FileItem) -> Void)?
     @ObservationIgnored let localPreviewURL: (@MainActor (FileItem) -> URL?)?
     @ObservationIgnored let localGitStatus: (any GitStatusProviding)?
@@ -163,7 +165,8 @@ public final class DualPaneViewModel {
         case .edit: edit(from: pane(side))
         case .search, .batchRename, .openInTerminal: performTool(command, from: side)
         default:
-            if !performToolCommand(command, from: side), !performFileCommand(command, from: side) {
+            if !performToolCommand(command, from: side), !performFileCommand(command, from: side),
+               !performViewerCommand(command, from: side) {
                 pane(side).perform(command)
             }
         }

@@ -50,7 +50,7 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 
 ## M6 Viewers & integrations (3 weeks)
 - [ ] Archives as folders, create archive
-- [ ] Built-in viewer and simple text editor with highlighting
+- [x] Built-in viewer and simple text editor with highlighting
 - [x] Open terminal here (Terminal, iTerm, Ghostty), Git status column
 - [x] ⌘K command palette, Quick Open
 - [x] App uninstaller (app + leftovers in `~/Library`)

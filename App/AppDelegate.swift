@@ -7,10 +7,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var remoteEdits: RemoteEditsModel?
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard let remoteEdits else { return .terminateNow }
+        let remoteEdits = remoteEdits
         // Checking and uploading are async: answer "later", then reply when we know.
         Task { @MainActor in
-            let mayQuit = await remoteEdits.prepareToQuit()
+            // Unsaved built-in editors first: the user may cancel the quit there.
+            guard await ViewerCenter.reviewUnsavedEditors() else {
+                sender.reply(toApplicationShouldTerminate: false)
+                return
+            }
+            let mayQuit = await remoteEdits?.prepareToQuit() ?? true
             sender.reply(toApplicationShouldTerminate: mayQuit)
         }
         return .terminateLater

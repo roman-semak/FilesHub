@@ -66,6 +66,11 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     case uninstallApp
     /// Open the pane's local folder in the user's terminal app (⌃⌥T).
     case openInTerminal
+    /// Show the file under the cursor in the built-in viewer: text, hex or image (F3).
+    case view
+    /// Edit the file under the cursor in the built-in text editor (⇧F4). F4 keeps opening the
+    /// default app, so both are a key away.
+    case editBuiltIn
 
     /// Commands the window handles, because they act on more than one pane or tab, or open a dialog.
     public var isWindowCommand: Bool {
@@ -73,7 +78,7 @@ public enum PaneCommand: String, CaseIterable, Sendable {
         case .switchPane, .newTab, .closeTab, .nextTab, .previousTab,
              .copyToOtherPane, .moveToOtherPane, .edit, .rename, .batchRename, .newFolder, .newFile, .trash,
              .deletePermanently, .copyItems, .paste, .moveHere, .search, .uninstallApp,
-             .openInTerminal: true
+             .openInTerminal, .view, .editBuiltIn: true
         default: false
         }
     }
@@ -117,7 +122,9 @@ public enum PaneKeymap {
         Binding(keyCode: 30, modifiers: [.command, .shift], command: .nextTab), // ⇧⌘] (Finder)
         Binding(keyCode: 33, modifiers: [.command, .shift], command: .previousTab), // ⇧⌘[ (Finder)
         // File operations: Total Commander F-keys, plus Finder's shortcuts.
+        Binding(keyCode: 99, modifiers: [], command: .view), // F3
         Binding(keyCode: 118, modifiers: [], command: .edit), // F4
+        Binding(keyCode: 118, modifiers: [.shift], command: .editBuiltIn), // ⇧F4
         Binding(keyCode: 96, modifiers: [], command: .copyToOtherPane), // F5
         Binding(keyCode: 97, modifiers: [], command: .moveToOtherPane), // F6
         Binding(keyCode: 97, modifiers: [.shift], command: .rename), // ⇧F6

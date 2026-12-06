@@ -156,6 +156,16 @@ public extension PaneCommand {
                 String(localized: "Edit", bundle: .module), symbol: "pencil", category: .file,
                 shortcut: Key("F4", keyCode: 118), requires: .cursorFile
             )
+        case .view:
+            return CommandInfo(
+                String(localized: "View", bundle: .module), symbol: "doc.text.magnifyingglass", category: .file,
+                shortcut: Key("F3", keyCode: 99), requires: .cursorFile
+            )
+        case .editBuiltIn:
+            return CommandInfo(
+                String(localized: "Edit in DualPane", bundle: .module), symbol: "square.and.pencil", category: .file,
+                shortcut: Key("F4", .shift, keyCode: 118), requires: .cursorFile
+            )
         case .moveToOtherPane:
             return CommandInfo(
                 String(localized: "Move to Other Pane", bundle: .module), symbol: "arrow.right.doc.on.clipboard",
