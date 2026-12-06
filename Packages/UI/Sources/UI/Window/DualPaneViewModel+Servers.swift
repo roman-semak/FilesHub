@@ -91,6 +91,7 @@ public extension DualPaneViewModel {
         )
         pane.onOpenFile = localOpenFile
         pane.previewURL = localPreviewURL
+        pane.gitStatusSource = localGitStatus
         pane.onDidNavigate = { [weak sidebar] in sidebar?.noteVisit($0) }
         return pane
     }

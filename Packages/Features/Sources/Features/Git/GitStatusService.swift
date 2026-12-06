@@ -24,7 +24,11 @@ public actor GitStatusService: GitStatusProviding {
     private var slowRoots: Set<VFSPath> = []
 
     /// Creates a service. Paths are POSIX paths on the local disk: give it only to local panes.
-    public init(locator: GitToolLocator = GitToolLocator(), probe: GitFileProbe = .local, timeout: Duration = .seconds(10)) {
+    public init(
+        locator: GitToolLocator = GitToolLocator(),
+        probe: GitFileProbe = .local,
+        timeout: Duration = .seconds(10)
+    ) {
         self.locator = locator
         self.probe = probe
         self.timeout = timeout

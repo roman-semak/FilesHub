@@ -11,8 +11,13 @@ struct MainWindowView: View {
     /// first time, so each window gets its own pair of panes.
     @State private var panes: DualPaneViewModel
 
-    init(provider: any FileSystemProvider, sidebar: SidebarModel, remote: RemoteServices?) {
-        let panes = Self.makePanes(provider: provider, sidebar: sidebar)
+    init(
+        provider: any FileSystemProvider,
+        sidebar: SidebarModel,
+        remote: RemoteServices?,
+        gitStatus: (any GitStatusProviding)? = nil
+    ) {
+        let panes = Self.makePanes(provider: provider, sidebar: sidebar, gitStatus: gitStatus)
         panes.servers = remote?.servers
         panes.authPrompts = remote?.prompts
         panes.remoteEdits = remote?.edits
@@ -24,7 +29,11 @@ struct MainWindowView: View {
             .frame(minWidth: 900, minHeight: 500)
     }
 
-    private static func makePanes(provider: any FileSystemProvider, sidebar: SidebarModel) -> DualPaneViewModel {
+    private static func makePanes(
+        provider: any FileSystemProvider,
+        sidebar: SidebarModel,
+        gitStatus: (any GitStatusProviding)?
+    ) -> DualPaneViewModel {
         let home = (try? VFSPath(FileManager.default.homeDirectoryForCurrentUser.path)) ?? .root
         let left = PaneViewModel(provider: provider, path: home)
         let right = PaneViewModel(provider: provider, path: home)
@@ -36,6 +45,8 @@ struct MainWindowView: View {
         for pane in [left, right] {
             pane.onOpenFile = openLocally
             pane.previewURL = localURL
+            // Git runs on local paths only, so only local panes get a Git source.
+            pane.gitStatusSource = gitStatus
         }
         let model = DualPaneViewModel(left: left, right: right, sidebar: sidebar)
         // Files pasted or dropped from Finder are local files.

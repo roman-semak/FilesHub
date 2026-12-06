@@ -4,7 +4,8 @@ import Testing
 
 /// Porcelain v2 fixtures, written the way `git status --porcelain=v2 -z --branch` prints them.
 struct GitPorcelainParserTests {
-    private let hashes = "100644 100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222"
+    private let hashes = "100644 100644 100644 "
+        + String(repeating: "1", count: 40) + " " + String(repeating: "2", count: 40)
 
     /// Joins records the way `-z` does: each one ends with a NUL.
     private func output(_ records: [String]) -> Data {

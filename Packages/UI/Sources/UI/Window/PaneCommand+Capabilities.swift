@@ -38,6 +38,9 @@ enum MoveSafety {
 public extension DualPaneViewModel {
     /// Whether `command` from the pane at `side` is possible on the file systems shown.
     func canPerform(_ command: PaneCommand, from side: Side) -> Bool {
+        if command == .openInTerminal {
+            return showsLocalDisk(side)
+        }
         let active = pane(side).provider
         let other = pane(side.other).provider
         return command.isSupported(

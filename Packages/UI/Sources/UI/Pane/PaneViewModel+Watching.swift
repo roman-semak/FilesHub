@@ -30,6 +30,8 @@ extension PaneViewModel {
         let events = pendingEvents
         pendingEvents = []
         guard gen == generation, !Task.isCancelled, !events.isEmpty else { return }
+        // Git status follows file changes, with its own (longer) debounce: `git status` is costly.
+        refreshGitStatus(gen: gen, after: gitRefreshDelay)
 
         let needsRescan = events.count > Self.maxEventsPerFlush || events.contains {
             if case .rescanNeeded = $0 {

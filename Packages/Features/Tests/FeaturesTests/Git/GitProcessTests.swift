@@ -12,7 +12,7 @@ struct GitProcessTests {
             URL(fileURLWithPath: "/bin/echo"), arguments: ["hello"], timeout: .seconds(10)
         )
         #expect(result.status == 0)
-        #expect(String(decoding: result.output, as: UTF8.self) == "hello\n")
+        #expect(String(bytes: result.output, encoding: .utf8) == "hello\n")
     }
 
     @Test func largeOutputDoesNotDeadlock() async throws {
@@ -68,7 +68,10 @@ struct GitProcessTests {
         }
         try await run(["init", "-q", "-b", "main"])
         try Data("one".utf8).write(to: root.appendingPathComponent("tracked.txt"))
-        try FileManager.default.createDirectory(at: root.appendingPathComponent("sub dir"), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(
+            at: root.appendingPathComponent("sub dir"),
+            withIntermediateDirectories: true
+        )
         try Data("x".utf8).write(to: root.appendingPathComponent("sub dir/файл.txt"))
         try await run(["add", "."])
         try await run(["-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-q", "-m", "init"])
@@ -81,9 +84,9 @@ struct GitProcessTests {
         let snapshot = try #require(await service.status(of: rootPath.appending("sub dir")))
         #expect(snapshot.root == rootPath)
         #expect(snapshot.branch.head == "main")
-        #expect(snapshot.status(of: try rootPath.appending("tracked.txt")) == .modified)
-        #expect(snapshot.status(of: try rootPath.appending("new file.txt")) == .untracked)
-        #expect(snapshot.status(of: try rootPath.appending("sub dir").appending("перейменований.txt")) == .renamed)
-        #expect(snapshot.status(of: try rootPath.appending("sub dir")) == .modified)
+        #expect(try snapshot.status(of: rootPath.appending("tracked.txt")) == .modified)
+        #expect(try snapshot.status(of: rootPath.appending("new file.txt")) == .untracked)
+        #expect(try snapshot.status(of: rootPath.appending("sub dir").appending("перейменований.txt")) == .renamed)
+        #expect(try snapshot.status(of: rootPath.appending("sub dir")) == .modified)
     }
 }

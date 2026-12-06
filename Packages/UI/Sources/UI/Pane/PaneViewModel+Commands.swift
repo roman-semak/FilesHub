@@ -12,7 +12,7 @@ extension PaneViewModel {
         case .switchPane, .newTab, .closeTab, .nextTab, .previousTab, .copyToOtherPane, .moveToOtherPane, .edit,
              .rename, .batchRename,
              .newFolder, .newFile, .trash, .deletePermanently, .copyItems, .paste, .moveHere,
-             .search:
+             .search, .openInTerminal:
             break // handled by the window
         }
     }

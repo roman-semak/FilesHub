@@ -11,6 +11,16 @@
         }
       }
     },
+    "Added": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додано"
+          }
+        }
+      }
+    },
     "An item with this name already exists.": {
       "localizations": {
         "uk": {
@@ -31,6 +41,26 @@
         }
       }
     },
+    "Conflicted": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конфлікт"
+          }
+        }
+      }
+    },
+    "Deleted": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалено"
+          }
+        }
+      }
+    },
     "Folder by folder": {
       "localizations": {
         "uk": {
@@ -41,12 +71,92 @@
         }
       }
     },
+    "Git could not be started.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося запустити Git."
+          }
+        }
+      }
+    },
+    "Git failed with status %lld.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git завершився зі статусом %lld."
+          }
+        }
+      }
+    },
+    "Git isn’t installed.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git не встановлено."
+          }
+        }
+      }
+    },
+    "Git took too long to answer.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git відповідав надто довго."
+          }
+        }
+      }
+    },
+    "Git’s output could not be read.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося прочитати вивід Git."
+          }
+        }
+      }
+    },
+    "Ignored": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ігнорується"
+          }
+        }
+      }
+    },
+    "Modified": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змінено"
+          }
+        }
+      }
+    },
     "Not allowed here: %@": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Тут не дозволено: %@"
+          }
+        }
+      }
+    },
+    "Renamed": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейменовано"
           }
         }
       }
@@ -217,6 +327,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Без змін"
+          }
+        }
+      }
+    },
+    "Untracked": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не відстежується"
+          }
+        }
+      }
+    },
+    "detached": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "відʼєднано"
+          }
+        }
+      }
+    },
+    "detached at %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "відʼєднано на %@"
           }
         }
       }

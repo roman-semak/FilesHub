@@ -1,5 +1,6 @@
 import AppKit
 import Core
+import Features
 import SwiftUI
 import VFS
 
@@ -36,6 +37,8 @@ struct PaneTableView: NSViewRepresentable {
     var expandedPaths: Set<VFSPath> = []
     /// Provider notes shown as badges in the Name column.
     var annotations: [VFSPath: ItemAnnotation] = [:]
+    /// Git status of the folder's repository; `nil` hides the Git column.
+    var gitStatus: GitStatusSnapshot?
     let sortOrder: FileSortOrder
     let isActive: Bool
     let accessibilityLabel: String
@@ -76,6 +79,8 @@ struct PaneTableView: NSViewRepresentable {
         private var expandedPaths: Set<VFSPath> = []
         /// See ``PaneTableView/annotations``; updated in `PaneTableView+Cells.swift`.
         var annotations: [VFSPath: ItemAnnotation] = [:]
+        /// See ``PaneTableView/gitStatus``; updated in `PaneTableView+Git.swift`.
+        var gitStatus: GitStatusSnapshot?
         private var sortOrder: FileSortOrder?
         private var lastSelectionRequest = 0
         /// Set while the coordinator changes the table itself, so delegate callbacks don't echo back.
@@ -98,7 +103,11 @@ struct PaneTableView: NSViewRepresentable {
                 tableColumn.minWidth = column.minWidth
                 tableColumn.resizingMask = column == .name ? [.autoresizingMask, .userResizingMask] : .userResizingMask
                 tableColumn.headerCell.alignment = column.alignment
-                tableColumn.sortDescriptorPrototype = NSSortDescriptor(key: column.sortKey.rawValue, ascending: true)
+                tableColumn.sortDescriptorPrototype = column.sortKey.map {
+                    NSSortDescriptor(key: $0.rawValue, ascending: true)
+                }
+                // Shown once the pane reports a Git repository (see PaneTableView+Git.swift).
+                tableColumn.isHidden = column == .git
                 tableView.addTableColumn(tableColumn)
             }
             return tableView
@@ -133,6 +142,7 @@ struct PaneTableView: NSViewRepresentable {
                 tableView.reloadData(forRowIndexes: affected, columnIndexes: [0])
             }
             applyAnnotations(view.annotations, to: tableView)
+            applyGitStatus(view.gitStatus, to: tableView)
 
             if view.selectionRequest != lastSelectionRequest {
                 lastSelectionRequest = view.selectionRequest
@@ -252,6 +262,8 @@ struct PaneTableView: NSViewRepresentable {
                 nameCell.setAnnotation(annotations.isEmpty ? nil : annotations[item.path])
                 let path = item.path
                 nameCell.onToggle = { [weak self] in self?.actions.onToggleExpanded(path) }
+            } else if column == .git {
+                configureGitCell(cell, for: item)
             }
             return cell
         }
@@ -284,31 +296,6 @@ struct PaneTableView: NSViewRepresentable {
             actions.onOpen(rows[row])
         }
 
-        // MARK: Cells (texts and badges: PaneTableView+Cells.swift)
-
-        /// Creates a reusable cell. `makeView(withIdentifier:)` returns recycled cells after the first screenful.
-        private static func makeCell(for column: PaneColumn) -> NSTableCellView {
-            if column == .name {
-                let cell = PaneNameCell()
-                cell.identifier = column.identifier
-                return cell
-            }
-            let cell = NSTableCellView()
-            cell.identifier = column.identifier
-            let textField = NSTextField(labelWithString: "")
-            textField.lineBreakMode = .byTruncatingMiddle
-            textField.alignment = column.alignment
-            textField.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
-            textField.textColor = .secondaryLabelColor
-            textField.translatesAutoresizingMaskIntoConstraints = false
-            cell.addSubview(textField)
-            cell.textField = textField
-            NSLayoutConstraint.activate([
-                textField.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 4),
-                textField.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -4),
-                textField.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
-            ])
-            return cell
-        }
+        // Cells (texts, badges, Git letters, cell creation): PaneTableView+Cells.swift, +Git.swift
     }
 }

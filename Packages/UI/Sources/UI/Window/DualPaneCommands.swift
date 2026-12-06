@@ -40,6 +40,9 @@ public struct DualPaneCommands: Commands {
             Button(String(localized: "Find Files…", bundle: .module)) { perform(.search) }
                 .keyboardShortcut("f")
                 .disabled(!isIdle)
+            Button(String(localized: "Open in Terminal", bundle: .module)) { perform(.openInTerminal) }
+                .keyboardShortcut("t", modifiers: [.control, .option])
+                .disabled(!isIdle || !supports(.openInTerminal))
             Divider()
             Button(String(localized: "Edit", bundle: .module)) { perform(.edit) }
                 .keyboardShortcut(Self.functionKey(NSF4FunctionKey), modifiers: [])

@@ -24,19 +24,19 @@ public enum GitPorcelainParser {
         var report = GitStatusReport()
         // Splitting bytes, not a decoded string: a NUL can't occur inside a UTF-8 character.
         var records = output.split(separator: 0, omittingEmptySubsequences: true)
-            .map { String(decoding: $0, as: UTF8.self) }[...]
+            .map { String(bytes: $0, encoding: .utf8) ?? "" }[...] // APFS names are always valid UTF-8
         while let record = records.popFirst() {
             switch record.first {
             case "#":
                 parseHeader(record, into: &report.branch)
             case "1":
                 let fields = try split(record, fieldsBeforePath: 8)
-                report.entries.append(GitStatusEntry(path: fields.path, status: ordinaryStatus(fields.xy)))
+                report.entries.append(GitStatusEntry(path: fields.path, status: ordinaryStatus(fields.code)))
             case "2":
                 let fields = try split(record, fieldsBeforePath: 9)
                 guard let original = records.popFirst() else { throw .malformedOutput(record: record) }
                 report.entries.append(GitStatusEntry(
-                    path: fields.path, status: renameStatus(fields.xy), originalPath: original
+                    path: fields.path, status: renameStatus(fields.code), originalPath: original
                 ))
             case "u":
                 let fields = try split(record, fieldsBeforePath: 10)
@@ -58,7 +58,10 @@ public enum GitPorcelainParser {
     }
 
     /// Splits off the fixed fields; the rest of the record is the path (which may contain spaces).
-    private static func split(_ record: String, fieldsBeforePath count: Int) throws(GitError) -> (xy: String, path: String) {
+    private static func split(
+        _ record: String,
+        fieldsBeforePath count: Int
+    ) throws(GitError) -> (code: String, path: String) {
         let parts = record.split(separator: " ", maxSplits: count, omittingEmptySubsequences: false)
         guard parts.count == count + 1, parts[1].count == 2, !parts[count].isEmpty else {
             throw .malformedOutput(record: record)
@@ -66,10 +69,10 @@ public enum GitPorcelainParser {
         return (String(parts[1]), String(parts[count]))
     }
 
-    /// `XY` of an ordinary record: X is the index, Y the working tree, `.` means unchanged.
-    static func ordinaryStatus(_ xy: String) -> GitFileStatus {
-        let index = xy.first
-        let tree = xy.last
+    /// The `XY` code of an ordinary record: X is the index, Y the working tree, `.` means unchanged.
+    static func ordinaryStatus(_ code: String) -> GitFileStatus {
+        let index = code.first
+        let tree = code.last
         if index == "D" || tree == "D" {
             return .deleted
         }
@@ -80,12 +83,12 @@ public enum GitPorcelainParser {
         }
     }
 
-    /// `XY` of a rename or copy record.
-    static func renameStatus(_ xy: String) -> GitFileStatus {
-        if xy.last == "D" {
+    /// The `XY` code of a rename or copy record.
+    static func renameStatus(_ code: String) -> GitFileStatus {
+        if code.last == "D" {
             return .deleted
         }
-        return xy.first == "C" ? .added : .renamed
+        return code.first == "C" ? .added : .renamed
     }
 
     private static func parseHeader(_ record: String, into branch: inout GitBranchStatus) {

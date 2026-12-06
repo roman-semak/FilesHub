@@ -47,7 +47,7 @@ public struct GitToolLocator: Sendable {
             URL(fileURLWithPath: "/usr/bin/xcode-select"), arguments: ["-p"], timeout: .seconds(5)
         ), result.status == 0
         else { return nil }
-        let path = String(decoding: result.output, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        let path = (String(bytes: result.output, encoding: .utf8) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         return path.hasPrefix("/") ? path : nil
     }
 }

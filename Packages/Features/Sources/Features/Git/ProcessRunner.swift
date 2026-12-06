@@ -134,19 +134,20 @@ private final class RunState: @unchecked Sendable {
     /// Resumes the caller once: as soon as it was stopped, or when the process exited and its
     /// output is fully read.
     private func finish() {
-        let result: (CheckedContinuation<ProcessOutput, Error>, Result<ProcessOutput, Error>)? = lock.withLock { state in
-            guard let continuation = state.continuation else { return nil }
-            let result: Result<ProcessOutput, Error>
-            switch state.stop {
-            case .cancelled: result = .failure(CancellationError())
-            case .timedOut: result = .failure(GitError.timedOut)
-            case nil:
-                guard state.isOutputClosed, let status = state.status else { return nil }
-                result = .success(ProcessOutput(status: status, output: state.output))
+        let result: (CheckedContinuation<ProcessOutput, Error>, Result<ProcessOutput, Error>)? = lock
+            .withLock { state in
+                guard let continuation = state.continuation else { return nil }
+                let result: Result<ProcessOutput, Error>
+                switch state.stop {
+                case .cancelled: result = .failure(CancellationError())
+                case .timedOut: result = .failure(GitError.timedOut)
+                case nil:
+                    guard state.isOutputClosed, let status = state.status else { return nil }
+                    result = .success(ProcessOutput(status: status, output: state.output))
+                }
+                state.continuation = nil
+                return (continuation, result)
             }
-            state.continuation = nil
-            return (continuation, result)
-        }
         if let (continuation, value) = result {
             continuation.resume(with: value)
         }

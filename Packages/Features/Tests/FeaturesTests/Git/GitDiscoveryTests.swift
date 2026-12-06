@@ -39,8 +39,8 @@ struct GitDiscoveryTests {
         try temp.makeFolder("repo/.git")
         try temp.write("repo/.git/HEAD", "ref: refs/heads/main\n")
         try temp.makeFolder("repo/src/deep")
-        let repository = GitRepository.discover(from: try temp.path("repo/src/deep"))
-        #expect(repository == GitRepository(root: try temp.path("repo")))
+        let repository = try GitRepository.discover(from: temp.path("repo/src/deep"))
+        #expect(try repository == GitRepository(root: temp.path("repo")))
     }
 
     @Test func gitFileMarksWorktreeOrSubmodule() throws {
@@ -49,8 +49,8 @@ struct GitDiscoveryTests {
         try temp.write("repo/.git/HEAD", "ref: refs/heads/main\n")
         try temp.makeFolder("repo/vendor/lib/src")
         try temp.write("repo/vendor/lib/.git", "gitdir: ../../.git/modules/lib\n")
-        let repository = GitRepository.discover(from: try temp.path("repo/vendor/lib/src"))
-        #expect(repository == GitRepository(root: try temp.path("repo/vendor/lib"), isLinked: true))
+        let repository = try GitRepository.discover(from: temp.path("repo/vendor/lib/src"))
+        #expect(try repository == GitRepository(root: temp.path("repo/vendor/lib"), isLinked: true))
     }
 
     @Test func emptyGitFolderIsNotARepository() throws {
@@ -58,7 +58,7 @@ struct GitDiscoveryTests {
         try temp.makeFolder("plain/.git")
         try temp.makeFolder("plain/sub")
         // Nothing above a temp folder is a repository either (unless /tmp is in one, which it isn't).
-        #expect(GitRepository.discover(from: try temp.path("plain/sub")) == nil)
+        #expect(try GitRepository.discover(from: temp.path("plain/sub")) == nil)
     }
 
     @Test func discoveryWithFakeProbe() throws {
@@ -70,12 +70,15 @@ struct GitDiscoveryTests {
             default: nil
             }
         }
-        #expect(GitRepository.discover(from: try VFSPath("/work/a/b"), probe: probe)?.root == (try VFSPath("/work")))
-        #expect(GitRepository.discover(from: try VFSPath("/other"), probe: probe) == nil)
+        #expect(try GitRepository.discover(from: VFSPath("/work/a/b"), probe: probe)?.root == VFSPath("/work"))
+        #expect(try GitRepository.discover(from: VFSPath("/other"), probe: probe) == nil)
     }
 
     @Test func locatorPrefersCommandLineTools() async {
-        let locator = GitToolLocator(isExecutable: { _ in true }, developerDirectory: { "/Applications/Xcode.app/Contents/Developer" })
+        let locator = GitToolLocator(
+            isExecutable: { _ in true },
+            developerDirectory: { "/Applications/Xcode.app/Contents/Developer" }
+        )
         #expect(await locator.locate()?.path == GitToolLocator.commandLineToolsGit)
     }
 
@@ -109,12 +112,15 @@ struct GitDiscoveryTests {
         let temp = try TempDir()
         try temp.makeFolder("repo/.git")
         try temp.write("repo/.git/HEAD", "ref: refs/heads/main\n")
-        let service = GitStatusService(locator: GitToolLocator(isExecutable: { _ in false }, developerDirectory: { nil }))
-        #expect(await service.status(of: try temp.path("repo")) == nil)
+        let service = GitStatusService(locator: GitToolLocator(
+            isExecutable: { _ in false },
+            developerDirectory: { nil }
+        ))
+        #expect(try await service.status(of: temp.path("repo")) == nil)
     }
 
     @Test func readerArgumentsAndEnvironment() throws {
-        let repository = GitRepository(root: try VFSPath("/my repo"))
+        let repository = try GitRepository(root: VFSPath("/my repo"))
         let arguments = GitStatusReader.arguments(for: repository)
         #expect(arguments.prefix(2) == ["-C", "/my repo"])
         #expect(arguments.contains("--porcelain=v2"))
