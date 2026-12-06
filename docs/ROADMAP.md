@@ -46,7 +46,7 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 ## M5 Power tools (3–4 weeks)
 - [x] Folder compare & sync (size / date / hash; one-way and two-way; dry-run preview)
 - [ ] Batch rename: patterns, counters, regex, case changes, preview
-- [ ] Search by name and content (Spotlight locally, own traversal for remote)
+- [x] Search by name and content (Spotlight locally, own traversal for remote)
 
 ## M6 Viewers & integrations (3 weeks)
 - [ ] Archives as folders, create archive

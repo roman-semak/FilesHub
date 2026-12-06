@@ -71,6 +71,16 @@
         }
       }
     },
+    "%lld found": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайдено: %lld"
+          }
+        }
+      }
+    },
     "%lld items": {
       "localizations": {
         "en": {
@@ -239,6 +249,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Анонімно"
+          }
+        }
+      }
+    },
+    "Any": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будь-який"
+          }
+        }
+      }
+    },
+    "Any name": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будь-яка назва"
+          }
+        }
+      }
+    },
+    "Any time": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будь-коли"
           }
         }
       }
@@ -559,6 +599,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Підключення…"
+          }
+        }
+      }
+    },
+    "Contains": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Містить"
           }
         }
       }
@@ -953,6 +1003,26 @@
         }
       }
     },
+    "Engine: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рушій: %@"
+          }
+        }
+      }
+    },
+    "Enter a name or text, then press Return.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введіть назву або текст і натисніть Return."
+          }
+        }
+      }
+    },
     "Error: %@": {
       "localizations": {
         "uk": {
@@ -979,6 +1049,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Виключити, напр. *.tmp; .git"
+          }
+        }
+      }
+    },
+    "Exclude:": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустити:"
           }
         }
       }
@@ -1043,6 +1123,16 @@
         }
       }
     },
+    "File name": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назва файлу"
+          }
+        }
+      }
+    },
     "File vs. folder": {
       "localizations": {
         "uk": {
@@ -1059,6 +1149,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Файли"
+          }
+        }
+      }
+    },
+    "Files and folders": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файли й теки"
+          }
+        }
+      }
+    },
+    "Files only": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лише файли"
+          }
+        }
+      }
+    },
+    "Find Files…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайти файли…"
+          }
+        }
+      }
+    },
+    "Folder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тека"
+          }
+        }
+      }
+    },
+    "Folders only": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лише теки"
           }
         }
       }
@@ -1153,6 +1293,16 @@
         }
       }
     },
+    "Include hidden files": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включно з прихованими файлами"
+          }
+        }
+      }
+    },
     "Item": {
       "localizations": {
         "uk": {
@@ -1179,6 +1329,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Файл ключа"
+          }
+        }
+      }
+    },
+    "Kind:": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тип:"
+          }
+        }
+      }
+    },
+    "Largest file for text search, in MB": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найбільший файл для пошуку тексту, МБ"
+          }
+        }
+      }
+    },
+    "Last 24 hours": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Останні 24 години"
+          }
+        }
+      }
+    },
+    "Last 30 days": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Останні 30 днів"
+          }
+        }
+      }
+    },
+    "Last 365 days": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Останні 365 днів"
+          }
+        }
+      }
+    },
+    "Last 7 days": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Останні 7 днів"
           }
         }
       }
@@ -1283,6 +1493,56 @@
         }
       }
     },
+    "Match": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збіг"
+          }
+        }
+      }
+    },
+    "Match case": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З урахуванням регістру"
+          }
+        }
+      }
+    },
+    "Max depth:": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Макс. глибина:"
+          }
+        }
+      }
+    },
+    "Max size (KB):": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Макс. розмір (КБ):"
+          }
+        }
+      }
+    },
+    "Min size (KB):": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мін. розмір (КБ):"
+          }
+        }
+      }
+    },
     "Mirror": {
       "localizations": {
         "uk": {
@@ -1299,6 +1559,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Змінено"
+          }
+        }
+      }
+    },
+    "Modified:": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змінено:"
           }
         }
       }
@@ -1433,12 +1703,42 @@
         }
       }
     },
+    "Name match mode": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спосіб пошуку назви"
+          }
+        }
+      }
+    },
     "Name only": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Лише назва"
+          }
+        }
+      }
+    },
+    "Name:": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назва:"
+          }
+        }
+      }
+    },
+    "Names to exclude": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назви, які пропустити"
           }
         }
       }
@@ -1673,6 +1973,16 @@
         }
       }
     },
+    "Options": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Параметри"
+          }
+        }
+      }
+    },
     "Passphrase for the key “%@”": {
       "localizations": {
         "uk": {
@@ -1849,6 +2159,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Повторити: %@"
+          }
+        }
+      }
+    },
+    "Regex": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Регулярний вираз"
           }
         }
       }
@@ -2103,6 +2423,46 @@
         }
       }
     },
+    "Search": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шукати"
+          }
+        }
+      }
+    },
+    "Search in “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук у «%@»"
+          }
+        }
+      }
+    },
+    "Search results": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Результати пошуку"
+          }
+        }
+      }
+    },
+    "Searching… %lld found": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук… знайдено: %lld"
+          }
+        }
+      }
+    },
     "Secret access key": {
       "localizations": {
         "uk": {
@@ -2189,6 +2549,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Лише відмінності"
+          }
+        }
+      }
+    },
+    "Show in Pane": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати в панелі"
           }
         }
       }
@@ -2293,6 +2663,16 @@
         }
       }
     },
+    "Skip text search above (MB):": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не шукати текст у файлах понад (МБ):"
+          }
+        }
+      }
+    },
     "Some edited files haven’t been uploaded": {
       "localizations": {
         "uk": {
@@ -2363,6 +2743,16 @@
         }
       }
     },
+    "Stopped. %lld found": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зупинено. Знайдено: %lld"
+          }
+        }
+      }
+    },
     "Sync": {
       "localizations": {
         "uk": {
@@ -2429,6 +2819,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перевірити з’єднання"
+          }
+        }
+      }
+    },
+    "Text inside files": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст у файлах"
+          }
+        }
+      }
+    },
+    "Text inside files (optional)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст у файлах (необовʼязково)"
+          }
+        }
+      }
+    },
+    "Text:": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст:"
           }
         }
       }
@@ -2773,6 +3193,16 @@
         }
       }
     },
+    "Use Spotlight when available": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використовувати Spotlight, коли можливо"
+          }
+        }
+      }
+    },
     "User": {
       "localizations": {
         "uk": {
@@ -2823,12 +3253,32 @@
         }
       }
     },
+    "Wildcards": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаблон (*, ?)"
+          }
+        }
+      }
+    },
     "You can still edit or delete this server.": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Цей сервер усе ще можна змінити або видалити."
+          }
+        }
+      }
+    },
+    "e.g. node_modules; *.o": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "напр. node_modules; *.o"
           }
         }
       }

@@ -35,6 +35,7 @@ targets:
     dependencies:
       # App = DI wiring: it is the only place where concrete providers meet the UI.
       - package: UI
+      - package: Features
       - package: Providers
       - package: Connections
       - package: VFS

@@ -56,6 +56,15 @@ public struct DualPaneView: View {
         })) { session in
             CompareSheet(model: session, onClose: model.closeCompare)
         }
+        .sheet(isPresented: Binding(get: { model.isSearchShown }, set: {
+            if !$0 {
+                model.closeSearch()
+            }
+        })) {
+            if let search = model.searchModel {
+                SearchSheet(model: search, onReveal: model.reveal, onClose: model.closeSearch)
+            }
+        }
         .sheet(item: Binding(get: { model.serverSheet }, set: { model.serverSheet = $0 })) { sheet in
             if let servers = model.servers {
                 ServersSheet(window: model, servers: servers, mode: sheet, startedInList: sheet == .list)

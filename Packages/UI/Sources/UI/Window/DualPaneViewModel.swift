@@ -1,5 +1,6 @@
 import AppKit
 import Core
+import Features
 import Observation
 import Operations
 import VFS
@@ -53,6 +54,12 @@ public final class DualPaneViewModel {
     @ObservationIgnored public var remoteEdits: RemoteEditsModel?
     /// "Open file" and Quick Look for local panes, kept to build local panes again later
     /// (e.g. when the sidebar sends a remote tab back to a local folder).
+    /// Search by name and content. The app injects one with Spotlight for the local disk.
+    @ObservationIgnored public var searchService = SearchService()
+    /// The search window's state, kept between openings; `nil` until search is first opened.
+    @ObservationIgnored public internal(set) var searchModel: SearchModel?
+    /// Whether the search window is shown.
+    public internal(set) var isSearchShown = false
     @ObservationIgnored let localOpenFile: (@MainActor (FileItem) -> Void)?
     @ObservationIgnored let localPreviewURL: (@MainActor (FileItem) -> URL?)?
 
@@ -136,6 +143,7 @@ public final class DualPaneViewModel {
         case .nextTab: tabs(side).selectRelative(1)
         case .previousTab: tabs(side).selectRelative(-1)
         case .edit: edit(from: pane(side))
+        case .search: showSearch()
         default:
             if !performFileCommand(command, from: side) {
                 pane(side).perform(command)

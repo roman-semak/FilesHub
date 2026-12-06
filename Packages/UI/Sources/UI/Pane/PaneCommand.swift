@@ -56,13 +56,15 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     case paste
     /// Move the clipboard's items here (⌥⌘V).
     case moveHere
+    /// Find files by name and content below the pane's folder (⌥F7, ⌘F).
+    case search
 
     /// Commands the window handles, because they act on more than one pane or tab, or open a dialog.
     public var isWindowCommand: Bool {
         switch self {
         case .switchPane, .newTab, .closeTab, .nextTab, .previousTab,
              .copyToOtherPane, .moveToOtherPane, .edit, .rename, .newFolder, .newFile, .trash, .deletePermanently,
-             .copyItems, .paste, .moveHere: true
+             .copyItems, .paste, .moveHere, .search: true
         default: false
         }
     }
@@ -121,6 +123,7 @@ public enum PaneKeymap {
         Binding(keyCode: 8, modifiers: [.command], command: .copyItems), // ⌘C
         Binding(keyCode: 9, modifiers: [.command], command: .paste), // ⌘V
         Binding(keyCode: 9, modifiers: [.command, .option], command: .moveHere), // ⌥⌘V (Finder)
+        Binding(keyCode: 98, modifiers: [.option], command: .search), // ⌥F7 (Total Commander)
     ]
 
     /// The command bound to a key press, if any.
