@@ -77,6 +77,7 @@ public struct DualPaneView: View {
                 ServersSheet(window: model, servers: servers, mode: sheet, startedInList: sheet == .list)
             }
         }
+        .commandPalette(model)
         // Only the key window shows connection questions, and not while a servers sheet is up
         // (that sheet shows them itself).
         .authPrompts(model.authPrompts, isEnabled: controlActiveState == .key && model.serverSheet == nil)
