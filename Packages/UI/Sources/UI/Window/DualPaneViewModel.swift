@@ -43,6 +43,8 @@ public final class DualPaneViewModel {
     @ObservationIgnored public var servers: ServersModel?
     /// Why the last "connect to server" failed, shown as an alert.
     public var connectionError: ConnectionFailure?
+    /// The Compare Folders sheet, when shown (see `DualPaneViewModel+Compare`).
+    public internal(set) var compareSession: CompareModel?
     /// The Connect to Server sheet or the server editor, when shown.
     public var serverSheet: ServerSheet?
     /// Asks for passwords and server trust while connecting (shared by all windows). The app sets it.

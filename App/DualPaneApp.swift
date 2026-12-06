@@ -40,6 +40,7 @@ struct DualPaneApp: App {
                 .disabled(!updater.canCheckForUpdates)
             }
             DualPaneCommands()
+            CompareCommands()
         }
     }
 }

@@ -1,0 +1,15 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "“%@” can’t be compared with itself or with a folder inside it." : {
+      "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "«%@» не можна порівняти із самою собою чи з папкою всередині неї." } } }
+    },
+    "The left folder can’t be read: %@" : {
+      "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Не вдається прочитати ліву папку: %@" } } }
+    },
+    "The right folder can’t be read: %@" : {
+      "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Не вдається прочитати праву папку: %@" } } }
+    }
+  },
+  "version" : "1.0"
+}
