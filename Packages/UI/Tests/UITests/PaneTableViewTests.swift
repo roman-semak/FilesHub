@@ -16,7 +16,7 @@ struct PaneTableViewTests {
         let table = PaneTableView.Coordinator.makeTableView()
         var selections: [Set<VFSPath>] = []
         var sorts: [FileSortOrder] = []
-        var commands: [PaneCommand] = []
+        var commands: [KeymapCommand] = []
         var focused = 0
 
         init() {
@@ -160,7 +160,7 @@ struct PaneTableViewTests {
         try harness.table.keyDown(with: key(36, [], "\r"))
         try harness.table.keyDown(with: key(48, [], "\t"))
         try harness.table.keyDown(with: key(0, [], "a")) // type-select, not a command
-        #expect(harness.commands == [.open, .switchPane])
+        #expect(harness.commands == [.pane(.open), .pane(.switchPane)])
     }
 
     @Test func cellTexts() throws {

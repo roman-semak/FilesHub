@@ -21,27 +21,27 @@ public enum WindowCommand: String, CaseIterable, Sendable {
         case .quickOpen:
             CommandInfo(
                 String(localized: "Quick Open…", bundle: .module), symbol: "doc.text.magnifyingglass",
-                category: .navigation, shortcut: CommandShortcut("P", .command, keyCode: 35), requires: .idle
+                category: .navigation, requires: .idle
             )
         case .compareFolders:
             CommandInfo(
                 String(localized: "Compare Folders…", bundle: .module), symbol: "rectangle.split.2x1.fill",
-                category: .window, shortcut: CommandShortcut("C", [.control, .command], keyCode: 8)
+                category: .window
             )
         case .connectToServer:
             CommandInfo(
                 String(localized: "Connect to Server…", bundle: .module), symbol: "server.rack",
-                category: .window, shortcut: CommandShortcut("K", [.shift, .command], keyCode: 40)
+                category: .window
             )
         case .undo:
             CommandInfo(
                 String(localized: "Undo", bundle: .module), symbol: "arrow.uturn.backward", category: .file,
-                shortcut: CommandShortcut("Z", .command, keyCode: 6), requires: .idle
+                requires: .idle
             )
         case .redo:
             CommandInfo(
                 String(localized: "Redo", bundle: .module), symbol: "arrow.uturn.forward", category: .file,
-                shortcut: CommandShortcut("Z", [.shift, .command], keyCode: 6), requires: .idle
+                requires: .idle
             )
         }
     }

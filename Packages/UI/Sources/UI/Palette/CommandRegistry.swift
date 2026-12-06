@@ -9,12 +9,12 @@ public enum CommandRegistry {
 
     /// The id a pane command is saved under in the recents list.
     public static func id(_ command: PaneCommand) -> String {
-        "pane.\(command.rawValue)"
+        KeymapCommand.pane(command).id
     }
 
     /// The id a window command is saved under in the recents list.
     public static func id(_ command: WindowCommand) -> String {
-        "window.\(command.rawValue)"
+        KeymapCommand.window(command).id
     }
 
     private static func paneCommands(_ window: DualPaneViewModel) -> [CommandDescriptor] {
@@ -25,7 +25,7 @@ public enum CommandRegistry {
                 title: info.title,
                 subtitle: info.category.title,
                 symbol: info.symbol,
-                shortcut: info.shortcut,
+                shortcut: window.keymap.displayShortcut(for: .pane(command)),
                 isEnabled: window.isAvailable(command)
             ) { [weak window] in
                 guard let window else { return }
@@ -42,7 +42,7 @@ public enum CommandRegistry {
                 title: title(of: command, in: window),
                 subtitle: info.category.title,
                 symbol: info.symbol,
-                shortcut: info.shortcut,
+                shortcut: window.keymap.displayShortcut(for: .window(command)),
                 isEnabled: window.canPerform(command)
             ) { [weak window] in
                 window?.perform(command)
@@ -78,14 +78,17 @@ public enum CommandRegistry {
 
 public extension DualPaneViewModel {
     /// Whether `command` can run from the active pane now: the window state it needs (a cursor,
-    /// a selection, no dialog) and the file systems' capabilities. The palette dims it otherwise.
+    /// a selection, no dialog), the file systems' capabilities, and archive support for the
+    /// archive commands. The palette dims it otherwise; the menus disable it.
     func isAvailable(_ command: PaneCommand) -> Bool {
-        isAvailable(command.info.requirement, side: activeSide) && canPerform(command, from: activeSide)
+        let needsArchives = command == .openArchive || command == .createArchive
+        return isAvailable(command.info.requirement, side: activeSide) && canPerform(command, from: activeSide)
+            && (!needsArchives || archives != nil)
     }
 
     /// The panes have the keyboard: no dialog, sheet or palette is up.
     internal var isShowingPanes: Bool {
-        prompt == nil && batchRename == nil && compareSession == nil && serverSheet == nil
+        prompt == nil && batchRename == nil && compareSession == nil && serverSheet == nil && uninstaller == nil
             && !isSearchShown && palette == nil && operations.questions.isEmpty
     }
 

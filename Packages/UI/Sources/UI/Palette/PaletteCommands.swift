@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Menu items for the ⌘K command palette (View menu) and Quick Open (⌘P, in place of Print, which
-/// a file manager doesn't have). A separate `Commands` value, like ``CompareCommands``.
+/// The ⌘K command palette's menu item (View menu). Its shortcuts are fixed (reserved in the
+/// keymap); Quick Open (⌘P) is a registry command, so ``DualPaneCommands`` puts it in place of Print.
 public struct PaletteCommands: Commands {
     @FocusedValue(\.dualPane) private var model: DualPaneViewModel?
 
@@ -9,11 +9,6 @@ public struct PaletteCommands: Commands {
     public init() {}
 
     public var body: some Commands {
-        CommandGroup(replacing: .printItem) {
-            Button(WindowCommand.quickOpen.info.title) { model?.showQuickOpen() }
-                .keyboardShortcut("p")
-                .disabled(!(model?.canShowPalette ?? false))
-        }
         CommandGroup(before: .sidebar) {
             // ⇧⌘P (VS Code, Xcode) works too: see `View.commandPalette(_:)`.
             Button(String(localized: "Command Palette…", bundle: .module)) { model?.showCommandPalette() }

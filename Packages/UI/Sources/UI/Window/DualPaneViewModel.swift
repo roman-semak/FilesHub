@@ -78,6 +78,9 @@ public final class DualPaneViewModel {
     @ObservationIgnored public var terminal = TerminalLauncher.live()
     /// Viewer (F3) and built-in editor (⇧F4) windows opened from this window.
     @ObservationIgnored public let viewers = ViewerCenter()
+    /// The active keymap: the pane keys, the palette and the menus all read it. The window view
+    /// copies it from the app's ``KeymapStore``.
+    public var keymap: Keymap = .standard
     /// Opens archives as folders and creates new ones; `nil` hides both. The app sets it.
     @ObservationIgnored public var archives: (any ArchiveService)?
     /// Why the last "open as archive" failed, shown as an alert.

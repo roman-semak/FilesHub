@@ -11,6 +11,16 @@
         }
       }
     },
+    "%@ for “%@” is reserved for %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ для «%2$@» зарезервовано для: %3$@"
+          }
+        }
+      }
+    },
     "A “[” has no matching “]”. Type “[[” for a literal “[”.": {
       "localizations": {
         "uk": {
@@ -51,6 +61,16 @@
         }
       }
     },
+    "App Switcher": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемикач програм"
+          }
+        }
+      }
+    },
     "Background": {
       "localizations": {
         "uk": {
@@ -67,6 +87,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вбудовані теми не можна змінювати. Створіть копію теми, щоб її редагувати."
+          }
+        }
+      }
+    },
+    "Close All Windows": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрити всі вікна"
+          }
+        }
+      }
+    },
+    "Close Window": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрити вікно"
           }
         }
       }
@@ -101,12 +141,32 @@
         }
       }
     },
+    "Copy": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копіювати"
+          }
+        }
+      }
+    },
     "Cursor row": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Рядок курсора"
+          }
+        }
+      }
+    },
+    "Cut": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вирізати"
           }
         }
       }
@@ -141,6 +201,16 @@
         }
       }
     },
+    "Emoji & Symbols": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Емодзі та символи"
+          }
+        }
+      }
+    },
     "File names starting with “builtin.” are reserved.": {
       "localizations": {
         "uk": {
@@ -167,6 +237,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Як у системі"
+          }
+        }
+      }
+    },
+    "Force Quit": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Примусово завершити"
+          }
+        }
+      }
+    },
+    "Full Screen": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повноекранний режим"
           }
         }
       }
@@ -291,12 +381,42 @@
         }
       }
     },
+    "Help": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Довідка"
+          }
+        }
+      }
+    },
     "Hidden items": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Приховані елементи"
+          }
+        }
+      }
+    },
+    "Hide": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сховати"
+          }
+        }
+      }
+    },
+    "Hide Others": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сховати інші"
           }
         }
       }
@@ -311,12 +431,32 @@
         }
       }
     },
+    "Input Source": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Джерело введення"
+          }
+        }
+      }
+    },
     "Light": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Світла"
+          }
+        }
+      }
+    },
+    "Lock Screen": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заблокувати екран"
           }
         }
       }
@@ -331,12 +471,42 @@
         }
       }
     },
+    "Minimize": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Згорнути"
+          }
+        }
+      }
+    },
     "Modified": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Змінено"
+          }
+        }
+      }
+    },
+    "New Window": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нове вікно"
+          }
+        }
+      }
+    },
+    "Next Window": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наступне вікно"
           }
         }
       }
@@ -357,6 +527,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нічого не вибрано."
+          }
+        }
+      }
+    },
+    "Paste": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставити"
+          }
+        }
+      }
+    },
+    "Quit": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершити"
           }
         }
       }
@@ -391,6 +581,16 @@
         }
       }
     },
+    "Screenshot": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знімок екрана"
+          }
+        }
+      }
+    },
     "Secondary text": {
       "localizations": {
         "uk": {
@@ -401,12 +601,42 @@
         }
       }
     },
+    "Select All": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрати все"
+          }
+        }
+      }
+    },
     "Selection": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Виділення"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Параметри"
+          }
+        }
+      }
+    },
+    "Show Sidebar": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати бічну панель"
           }
         }
       }
@@ -691,6 +921,16 @@
         }
       }
     },
+    "Unknown command “%@” in keymap.json": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Невідома команда «%@» у keymap.json"
+          }
+        }
+      }
+    },
     "Untracked": {
       "localizations": {
         "uk": {
@@ -751,6 +991,16 @@
         }
       }
     },
+    "keymap.json can’t be read: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається прочитати keymap.json: %@"
+          }
+        }
+      }
+    },
     "“%@” can’t be compared with itself or with a folder inside it.": {
       "localizations": {
         "uk": {
@@ -767,6 +1017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%@» не може видалити саму себе."
+          }
+        }
+      }
+    },
+    "“%@” for “%@” isn’t a valid shortcut": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1$@» для «%2$@» — некоректне сполучення клавіш"
           }
         }
       }

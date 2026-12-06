@@ -51,6 +51,26 @@
         }
       }
     },
+    "%@ is also assigned to %@.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ також призначено для: %2$@."
+          }
+        }
+      }
+    },
+    "%@ is reserved for %@.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ зарезервовано для: %2$@."
+          }
+        }
+      }
+    },
     "%@ items": {
       "localizations": {
         "uk": {
@@ -87,6 +107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ на %2$@. %3$@"
+          }
+        }
+      }
+    },
+    "%@ was removed from %@.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ прибрано з: %2$@."
           }
         }
       }
@@ -323,12 +353,32 @@
         }
       }
     },
+    "Add": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати"
+          }
+        }
+      }
+    },
     "Add Server…": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Додати сервер…"
+          }
+        }
+      }
+    },
+    "Add a shortcut to %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати сполучення клавіш для «%@»"
           }
         }
       }
@@ -419,6 +469,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вигляд"
+          }
+        }
+      }
+    },
+    "Applications": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Програми"
           }
         }
       }
@@ -1463,6 +1523,16 @@
         }
       }
     },
+    "Desktop": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Робочий стіл"
+          }
+        }
+      }
+    },
     "Destination": {
       "localizations": {
         "uk": {
@@ -1543,6 +1613,16 @@
         }
       }
     },
+    "Documents": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Документи"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "uk": {
@@ -1569,6 +1649,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не зберігати"
+          }
+        }
+      }
+    },
+    "Downloads": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантаження"
           }
         }
       }
@@ -2233,6 +2323,16 @@
         }
       }
     },
+    "Home": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дім"
+          }
+        }
+      }
+    },
     "If it stops midway, some items can be in both places.": {
       "localizations": {
         "uk": {
@@ -2334,6 +2434,16 @@
       }
     },
     "Keyboard Style": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стиль клавіатури"
+          }
+        }
+      }
+    },
+    "Keyboard style": {
       "localizations": {
         "uk": {
           "stringUnit": {
@@ -3693,6 +3803,16 @@
         }
       }
     },
+    "Recording a shortcut for %@. Press keys, or Escape to cancel.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запис сполучення клавіш для «%@». Натисніть клавіші або Escape, щоб скасувати."
+          }
+        }
+      }
+    },
     "Redo": {
       "localizations": {
         "uk": {
@@ -3769,6 +3889,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Віддалені файли, що редагуються"
+          }
+        }
+      }
+    },
+    "Remove %@ from %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прибрати %1$@ з «%2$@»"
           }
         }
       }
@@ -3883,6 +4013,56 @@
         }
       }
     },
+    "Reset %@ to default": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скинути «%@» до типового"
+          }
+        }
+      }
+    },
+    "Reset All": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скинути все"
+          }
+        }
+      }
+    },
+    "Reset All…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скинути все…"
+          }
+        }
+      }
+    },
+    "Reset all shortcuts to the keyboard style’s defaults?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скинути всі сполучення клавіш до типових для стилю?"
+          }
+        }
+      }
+    },
+    "Reset to Default": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скинути до типового"
+          }
+        }
+      }
+    },
     "Resolve…": {
       "localizations": {
         "uk": {
@@ -3909,6 +4089,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показати теку тем"
+          }
+        }
+      }
+    },
+    "Reveal keymap.json": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати keymap.json"
           }
         }
       }
@@ -4069,6 +4259,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Шукати"
+          }
+        }
+      }
+    },
+    "Search commands or shortcuts": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук команд або клавіш"
           }
         }
       }
@@ -4823,6 +5023,16 @@
         }
       }
     },
+    "This key can’t be used in a shortcut.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цю клавішу не можна використати в сполученні."
+          }
+        }
+      }
+    },
     "This location has no Trash. The items will be deleted immediately. You can’t undo this.": {
       "localizations": {
         "uk": {
@@ -4989,6 +5199,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Двостороння"
+          }
+        }
+      }
+    },
+    "Type Shortcut…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Натисніть клавіші…"
           }
         }
       }
@@ -5383,6 +5603,16 @@
         }
       }
     },
+    "Your changes stay on top of the keyboard style.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваші зміни діють поверх стилю клавіатури."
+          }
+        }
+      }
+    },
     "Your changes will be lost if you don’t save them.": {
       "localizations": {
         "uk": {
@@ -5399,6 +5629,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "напр. node_modules; *.o"
+          }
+        }
+      }
+    },
+    "keymap.json can’t be saved: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається зберегти keymap.json: %@"
           }
         }
       }

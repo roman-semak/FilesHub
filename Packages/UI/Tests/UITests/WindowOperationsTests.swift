@@ -1,5 +1,6 @@
 import AppKit
 import Core
+import Features
 import Foundation
 import Operations
 import Testing
@@ -225,7 +226,7 @@ struct WindowOperationsTests {
         for (command, presses) in keys {
             for (code, modifiers) in presses {
                 // F-keys arrive with the .function flag; it must not matter.
-                #expect(PaneKeymap.command(keyCode: code, modifiers: modifiers.union(.function)) == command)
+                #expect(Keymap.standard.paneCommand(keyCode: code, modifiers: modifiers.union(.function)) == command)
             }
         }
     }

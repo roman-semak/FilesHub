@@ -8,7 +8,9 @@ import Quartz
 /// Page Up/Down and type-to-select working.
 final class PaneNSTableView: NSTableView {
     /// Receives bound keys.
-    var onCommand: ((PaneCommand) -> Void)?
+    var onCommand: ((KeymapCommand) -> Void)?
+    /// The command a key press runs, from the active keymap (set by the coordinator).
+    var commandForKey: ((UInt16, NSEvent.ModifierFlags) -> KeymapCommand?)?
     /// Called when the table becomes first responder (clicked, or focused by Tab).
     var onFocus: (() -> Void)?
     /// Whether this pane should own keyboard focus. Applied once the table is in a window.
@@ -39,7 +41,9 @@ final class PaneNSTableView: NSTableView {
     }
 
     override func keyDown(with event: NSEvent) {
-        if let command = PaneKeymap.command(keyCode: event.keyCode, modifiers: event.modifierFlags) {
+        // Menu items with a shortcut get the key first (AppKit's key-equivalent pass), so only keys
+        // the menus don't hold reach this point: no key runs two commands.
+        if let command = commandForKey?(event.keyCode, event.modifierFlags) {
             onCommand?(command)
         } else {
             super.keyDown(with: event)
@@ -49,11 +53,11 @@ final class PaneNSTableView: NSTableView {
     /// Edit ▸ Copy / Paste send `copy:` / `paste:` to the first responder. Answering them here makes
     /// the standard menu items (and ⌘C / ⌘V) work on files while the table has focus.
     @objc func copy(_: Any?) {
-        onCommand?(.copyItems)
+        onCommand?(.pane(.copyItems))
     }
 
     @objc func paste(_: Any?) {
-        onCommand?(.paste)
+        onCommand?(.pane(.paste))
     }
 
     override func becomeFirstResponder() -> Bool {
