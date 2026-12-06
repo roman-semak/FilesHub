@@ -56,10 +56,11 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 - [x] App uninstaller (app + leftovers in `~/Library`)
 
 ## M7 Extensibility & polish (4+ weeks)
-- [ ] Plugin system (JavaScriptCore) for commands and providers
-- [ ] Themes, keymap editor, file-based config
+- [x] Plugin system (JavaScriptCore) for commands (JS providers deferred, ADR 0016)
+- [x] Themes, keymap editor, file-based config
 - [ ] Mount remote as disk (File Provider extension)
-- [ ] Onboarding, en/uk localization, website, licensing
+- [x] Onboarding, en/uk localization
+- [ ] Website, licensing (waits for Roman)
 
 ## Top risks
 - **Large directories:** async batched listing, incremental diffed table updates from day one.
