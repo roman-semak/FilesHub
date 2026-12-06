@@ -35,6 +35,8 @@ public final class DualPaneViewModel {
     public let history: OperationHistory
     /// The dialog a file command is waiting on (F5 destination, a name, a delete confirmation).
     public internal(set) var prompt: OperationPrompt?
+    /// The Batch Rename sheet (⌃M), when shown.
+    public internal(set) var batchRename: BatchRenameModel?
     /// The provider that owns file URLs pasted or dropped from other apps (the local disk).
     /// The app sets it: only the app knows which provider is the local disk.
     @ObservationIgnored public var fileURLProvider: (any FileSystemProvider)?
@@ -144,6 +146,7 @@ public final class DualPaneViewModel {
         case .previousTab: tabs(side).selectRelative(-1)
         case .edit: edit(from: pane(side))
         case .search: showSearch()
+        case .batchRename: showBatchRename(from: side)
         default:
             if !performFileCommand(command, from: side) {
                 pane(side).perform(command)

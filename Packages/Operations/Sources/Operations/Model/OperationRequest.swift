@@ -9,6 +9,8 @@ public enum OperationRequest: Sendable {
     case move(Transfer)
     /// Rename one item in place. `newName` is a single path component.
     case rename(Location, newName: String)
+    /// Rename many items in place as one operation (swaps included). See ``BatchRename``.
+    case batchRename(BatchRename)
     /// Create an empty folder at the location.
     case makeDirectory(Location)
     /// Create an empty file at the location.
@@ -24,6 +26,7 @@ public enum OperationRequest: Sendable {
         case .copy: .copy
         case .move: .move
         case .rename: .rename
+        case .batchRename: .batchRename
         case .makeDirectory: .makeDirectory
         case .makeFile: .makeFile
         case .trash: .trash
@@ -33,7 +36,7 @@ public enum OperationRequest: Sendable {
 
     /// The case of an ``OperationRequest`` without its data.
     public enum Kind: String, Sendable, Hashable {
-        case copy, move, rename, makeDirectory, makeFile, trash, delete
+        case copy, move, rename, batchRename, makeDirectory, makeFile, trash, delete
     }
 }
 

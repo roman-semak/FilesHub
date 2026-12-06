@@ -17,6 +17,8 @@ struct Planner {
             try await planTransfer(transfer, isMove: true)
         case let .rename(location, newName):
             try await planRename(location, newName: newName)
+        case let .batchRename(batch):
+            try await planBatchRename(batch)
         case let .makeDirectory(location):
             single(.makeDirectory(target: location.path, source: nil))
         case let .makeFile(location):
@@ -140,7 +142,7 @@ struct Planner {
         return plan
     }
 
-    private func stat(_ path: VFSPath, in provider: any FileSystemProvider) async throws -> FileItem {
+    func stat(_ path: VFSPath, in provider: any FileSystemProvider) async throws -> FileItem {
         do {
             return try await provider.stat(path)
         } catch let error as VFSError {

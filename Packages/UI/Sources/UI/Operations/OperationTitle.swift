@@ -11,6 +11,8 @@ enum OperationTitle {
             transferTitle(transfer, isMove: true)
         case let .rename(location, newName):
             String(localized: "Rename “\(location.path.name)” to “\(newName)”", bundle: .module)
+        case let .batchRename(batch):
+            String(localized: "Rename \(batch.entries.count) items", bundle: .module)
         case let .makeDirectory(location):
             String(localized: "New folder “\(location.path.name)”", bundle: .module)
         case let .makeFile(location):

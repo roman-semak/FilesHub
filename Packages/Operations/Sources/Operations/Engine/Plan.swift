@@ -15,6 +15,10 @@ enum Step: Sendable {
     case removeSourceFile(VFSPath)
     /// Rename in place. A taken name is an error, never a "replace".
     case rename(source: FileItem, target: VFSPath)
+    /// Renames in place that form a cycle (`a → b`, `b → a`). Run in two phases through a temporary
+    /// name and rolled back as a whole if one of them fails, so the cycle is all-or-nothing.
+    /// Counts as one item in progress.
+    case renameCycle([RenameMove])
     /// Create an empty file.
     case makeFile(VFSPath)
     /// Move to the Trash.
@@ -27,6 +31,7 @@ enum Step: Sendable {
         switch self {
         case let .makeDirectory(target, source): source?.path ?? target
         case let .copyFile(source, _, _), let .moveItem(source, _), let .rename(source, _): source.path
+        case let .renameCycle(moves): moves.first?.source.path ?? .root
         case let .removeDirectory(path), let .removeSourceFile(path), let .makeFile(path): path
         case let .trash(item), let .delete(item): item.path
         }

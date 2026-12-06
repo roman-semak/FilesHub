@@ -65,6 +65,13 @@ public struct DualPaneView: View {
                 SearchSheet(model: search, onReveal: model.reveal, onClose: model.closeSearch)
             }
         }
+        .sheet(item: Binding(get: { model.batchRename }, set: {
+            if $0 == nil {
+                model.dismissBatchRename()
+            }
+        })) { batch in
+            BatchRenameSheet(model: batch, window: model)
+        }
         .sheet(item: Binding(get: { model.serverSheet }, set: { model.serverSheet = $0 })) { sheet in
             if let servers = model.servers {
                 ServersSheet(window: model, servers: servers, mode: sheet, startedInList: sheet == .list)

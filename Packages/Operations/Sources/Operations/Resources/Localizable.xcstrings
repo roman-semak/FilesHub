@@ -12,6 +12,9 @@
     },
     "A new name can only be given to a single item." : {
       "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Нову назву можна задати лише для одного елемента." } } }
+    },
+    "More than one item would be named “%@”." : {
+      "localizations" : { "uk" : { "stringUnit" : { "state" : "translated", "value" : "Назву «%@» отримало б більше одного елемента." } } }
     }
   },
   "version" : "1.0"
