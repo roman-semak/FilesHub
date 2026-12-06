@@ -31,8 +31,9 @@ public struct LeftoverMatcher: Sendable {
         if let match = bundleIdentifierMatch(lowered, in: kind) {
             return match
         }
-        // Another vendor's id (and Apple's) is never "probably" this app's, whatever words it has.
-        if lowered.hasPrefix("com.apple.") {
+        // A name that is a bundle or group id names its owner: if it isn't this app's id (checked
+        // above), it is another app's (`com.other.notes`), whatever words it has.
+        if Self.looksLikeIdentifier(name) {
             return nil
         }
         return app.searchNames.contains { Self.containsWord($0, in: name) } ? .probable : nil
@@ -69,6 +70,11 @@ public struct LeftoverMatcher: Sendable {
             return .probable
         }
         return nil
+    }
+
+    /// Reverse-DNS style: three or more dot-separated parts and no spaces (`com.foo.bar.plist`).
+    static func looksLikeIdentifier(_ name: String) -> Bool {
+        !name.contains(" ") && name.split(separator: ".", omittingEmptySubsequences: false).count >= 3
     }
 
     /// `word` appears in `text` with no letter or digit right before or after it.
