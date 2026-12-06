@@ -149,10 +149,8 @@ public final class DualPaneViewModel {
         case .edit: edit(from: pane(side))
         case .search: showSearch()
         case .batchRename: showBatchRename(from: side)
-        case .view: openInViewer(from: pane(side), editing: false)
-        case .editBuiltIn: openInViewer(from: pane(side), editing: true)
         default:
-            if !performFileCommand(command, from: side) {
+            if !performFileCommand(command, from: side), !performViewerCommand(command, from: side) {
                 pane(side).perform(command)
             }
         }

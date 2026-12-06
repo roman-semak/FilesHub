@@ -29,7 +29,11 @@ public struct TextDocumentSaver: Sendable {
     /// - Returns: the document as saved, with the new stamp.
     /// - Throws: ``ViewerError/changedOnDisk(name:)``, ``ViewerError/cannotEncode(encoding:)``,
     ///   or the provider's error. The file is untouched when it throws.
-    public func save(_ text: String, as document: TextDocument, overwritingChanges: Bool = false) async throws -> TextDocument {
+    public func save(
+        _ text: String,
+        as document: TextDocument,
+        overwritingChanges: Bool = false
+    ) async throws -> TextDocument {
         let data = try document.encoded(text)
         let current: FileItem?
         do {

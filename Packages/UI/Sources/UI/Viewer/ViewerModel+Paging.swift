@@ -69,7 +69,7 @@ extension ViewerModel {
         let range = offset ..< min(file.size, offset + Self.textWindowSize)
         let bytes = try await file.reader.bytes(in: range)
         let decoded = TextWindowDecoder.decode(
-            bytes, at: offset, fileSize: file.size, encoding: encoding, trimStart: trimStart, trimEnd: true
+            bytes, at: offset, fileSize: file.size, encoding: encoding, trim: .init(start: trimStart, end: true)
         )
         show(decoded)
     }
@@ -80,7 +80,7 @@ extension ViewerModel {
         let start = max(0, end - Self.textWindowSize)
         let bytes = try await file.reader.bytes(in: start ..< end)
         let decoded = TextWindowDecoder.decode(
-            bytes, at: start, fileSize: file.size, encoding: encoding, trimStart: start > 0, trimEnd: false
+            bytes, at: start, fileSize: file.size, encoding: encoding, trim: .init(start: start > 0, end: false)
         )
         show(decoded)
     }

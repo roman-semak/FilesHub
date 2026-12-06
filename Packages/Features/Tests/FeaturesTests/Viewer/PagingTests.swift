@@ -8,18 +8,48 @@ import VFSTestSupport
 /// A provider that only streams from the start, to test the fallback without ranged reads.
 private struct SequentialOnly: FileSystemProvider {
     let base: InMemoryProvider
-    var id: ProviderID { base.id }
-    var capabilities: ProviderCapabilities { [] }
-    func list(_ path: VFSPath) -> AsyncThrowingStream<[FileItem], Error> { base.list(path) }
-    func stat(_ path: VFSPath) async throws -> FileItem { try await base.stat(path) }
-    func read(_ path: VFSPath, range _: Range<Int64>?) -> AsyncThrowingStream<Data, Error> { base.read(path, range: nil) }
+    var id: ProviderID {
+        base.id
+    }
+
+    var capabilities: ProviderCapabilities {
+        []
+    }
+
+    func list(_ path: VFSPath) -> AsyncThrowingStream<[FileItem], Error> {
+        base.list(path)
+    }
+
+    func stat(_ path: VFSPath) async throws -> FileItem {
+        try await base.stat(path)
+    }
+
+    func read(
+        _ path: VFSPath,
+        range _: Range<Int64>?
+    ) -> AsyncThrowingStream<Data, Error> {
+        base.read(path, range: nil)
+    }
+
     func write(_ path: VFSPath, options: WriteOptions) async throws -> any FileWriter {
         try await base.write(path, options: options)
     }
-    func move(_ from: VFSPath, to: VFSPath) async throws { try await base.move(from, to: to) }
-    func delete(_ path: VFSPath, recursive: Bool) async throws { try await base.delete(path, recursive: recursive) }
-    func makeDirectory(_ path: VFSPath) async throws { try await base.makeDirectory(path) }
-    func watch(_: VFSPath) -> AsyncStream<ChangeEvent>? { nil }
+
+    func move(_ from: VFSPath, to: VFSPath) async throws {
+        try await base.move(from, to: to)
+    }
+
+    func delete(_ path: VFSPath, recursive: Bool) async throws {
+        try await base.delete(path, recursive: recursive)
+    }
+
+    func makeDirectory(_ path: VFSPath) async throws {
+        try await base.makeDirectory(path)
+    }
+
+    func watch(_: VFSPath) -> AsyncStream<ChangeEvent>? {
+        nil
+    }
 }
 
 struct PagingTests {
@@ -46,7 +76,7 @@ struct PagingTests {
         #expect(try await reader.bytes(in: 2500 ..< 7100) == content[2500 ..< 7100])
     }
 
-    @Test func windowsJoinWithoutGapsOrBrokenCharacters() throws {
+    @Test func windowsJoinWithoutGapsOrBrokenCharacters() {
         let line = "рядок ✓ line 🎉\n"
         let text = String(repeating: line, count: 200)
         let data = Data(text.utf8)
@@ -56,7 +86,10 @@ struct PagingTests {
         while start < Int64(data.count) {
             let slice = data[Int(start) ..< min(data.count, Int(start) + 333)]
             let window = TextWindowDecoder.decode(
-                Data(slice), at: start, fileSize: Int64(data.count), encoding: encoding, trimStart: false, trimEnd: true
+                Data(slice), at: start, fileSize: Int64(data.count), encoding: encoding, trim: .init(
+                    start: false,
+                    end: true
+                )
             )
             #expect(window.byteRange.lowerBound == start)
             #expect(window.text.hasSuffix("\n") || window.byteRange.upperBound == Int64(data.count))
@@ -66,12 +99,12 @@ struct PagingTests {
         #expect(joined == text)
     }
 
-    @Test func windowInTheMiddleSkipsPartialCharactersAndLines() throws {
+    @Test func windowInTheMiddleSkipsPartialCharactersAndLines() {
         let data = Data("абв\nгде\nжзи\n".utf8)
         // Offset 1 is inside "а" (2 bytes); the window ends inside "з".
         let window = TextWindowDecoder.decode(
             Data(data[1 ..< 17]), at: 1, fileSize: Int64(data.count), encoding: DetectedEncoding(.utf8),
-            trimStart: true, trimEnd: false
+            trim: .init(start: true, end: false)
         )
         #expect(window.text == "где\nж")
         #expect(window.byteRange == 7 ..< 16)
@@ -81,11 +114,20 @@ struct PagingTests {
         let body = try #require("ab\ncd\n".data(using: .utf16LittleEndian))
         let data = Data([0xFF, 0xFE]) + body
         let encoding = DetectedEncoding(.utf16LittleEndian, hasBOM: true)
-        let whole = TextWindowDecoder.decode(data, at: 0, fileSize: Int64(data.count), encoding: encoding, trimStart: true, trimEnd: true)
+        let whole = TextWindowDecoder.decode(
+            data,
+            at: 0,
+            fileSize: Int64(data.count),
+            encoding: encoding,
+            trim: .init(start: true, end: true)
+        )
         #expect(whole.text == "ab\ncd\n")
         // Starting at an odd offset (inside "a") moves to the next unit.
         let odd = TextWindowDecoder.decode(
-            Data(data[3...]), at: 3, fileSize: Int64(data.count), encoding: encoding, trimStart: false, trimEnd: false
+            Data(data[3...]), at: 3, fileSize: Int64(data.count), encoding: encoding, trim: .init(
+                start: false,
+                end: false
+            )
         )
         #expect(odd.text == "b\ncd\n")
     }

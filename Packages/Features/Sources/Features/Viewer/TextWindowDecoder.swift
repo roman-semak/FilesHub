@@ -17,21 +17,33 @@ public struct TextWindow: Hashable, Sendable {
 /// Turns raw bytes from the middle of a file into text without broken characters at the edges.
 ///
 /// A window that starts mid-file is moved forward to the next whole character (and, with
-/// `trimStart`, to the next line); one that ends mid-file is cut at the last whole character
-/// (with `trimEnd`, after the last line break). So consecutive windows join exactly.
+/// `trim.start`, to the next line); one that ends mid-file is cut at the last whole character
+/// (with `trim.end`, after the last line break). So consecutive windows join exactly.
 public enum TextWindowDecoder {
+    /// Which edges of a window are moved to whole lines.
+    public struct LineTrim: Hashable, Sendable {
+        /// Start at the next line (ignored at the start of the file).
+        public var start: Bool
+        /// End after the last line break (ignored at the end of the file).
+        public var end: Bool
+
+        /// Creates a value.
+        public init(start: Bool, end: Bool) {
+            self.start = start
+            self.end = end
+        }
+    }
+
     /// Decodes `data`, which holds the file's bytes starting at `start`.
     /// - Parameters:
     ///   - fileSize: the file's size, to know whether the window reaches the end.
-    ///   - trimStart: start at the next line (ignored at the start of the file).
-    ///   - trimEnd: end after the last line break (ignored at the end of the file).
+    ///   - trim: which edges to move to whole lines.
     public static func decode(
         _ data: Data,
         at start: Int64,
         fileSize: Int64,
         encoding detected: DetectedEncoding,
-        trimStart: Bool,
-        trimEnd: Bool
+        trim: LineTrim
     ) -> TextWindow {
         let bytes = [UInt8](data)
         let encoding = detected.encoding
@@ -50,12 +62,12 @@ public enum TextWindowDecoder {
             upper = lower + (upper - lower) / unit * unit
             upper = dropPartialCharacter(bytes, from: lower, to: upper, encoding: encoding)
         }
-        if trimStart, start + Int64(lower) > Int64(detected.bomLength),
+        if trim.start, start + Int64(lower) > Int64(detected.bomLength),
            let lineStart = lineBreak(in: bytes, lower ..< upper, encoding: encoding, last: false)
         {
             lower = lineStart
         }
-        if trimEnd, !reachesEnd, let lineEnd = lineBreak(in: bytes, lower ..< upper, encoding: encoding, last: true) {
+        if trim.end, !reachesEnd, let lineEnd = lineBreak(in: bytes, lower ..< upper, encoding: encoding, last: true) {
             upper = lineEnd
         }
         let text = encoding.decode(Data(bytes[lower ..< upper])) ?? ""
@@ -78,7 +90,12 @@ public enum TextWindowDecoder {
     }
 
     /// Skips UTF-8 continuation bytes and UTF-16 low surrogates at the start.
-    private static func skipPartialCharacter(_ bytes: [UInt8], from lower: Int, to upper: Int, encoding: TextEncoding) -> Int {
+    private static func skipPartialCharacter(
+        _ bytes: [UInt8],
+        from lower: Int,
+        to upper: Int,
+        encoding: TextEncoding
+    ) -> Int {
         var index = lower
         switch encoding {
         case .utf8:
@@ -96,7 +113,12 @@ public enum TextWindowDecoder {
     }
 
     /// Cuts an unfinished UTF-8 sequence or a lone UTF-16 high surrogate at the end.
-    private static func dropPartialCharacter(_ bytes: [UInt8], from lower: Int, to upper: Int, encoding: TextEncoding) -> Int {
+    private static func dropPartialCharacter(
+        _ bytes: [UInt8],
+        from lower: Int,
+        to upper: Int,
+        encoding: TextEncoding
+    ) -> Int {
         switch encoding {
         case .utf8:
             // Find the lead byte of the last character and check it is complete.

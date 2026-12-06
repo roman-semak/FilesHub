@@ -41,12 +41,10 @@ public enum ContentSniffer {
         }
         // RIFF....WEBP, and ISO media "ftyp" boxes for HEIC/AVIF.
         if bytes.count >= 12 {
-            let tag = String(decoding: bytes[8 ..< 12], as: UTF8.self)
-            if bytes.starts(with: Array("RIFF".utf8)), tag == "WEBP" {
+            if bytes.starts(with: Array("RIFF".utf8)), bytes[8 ..< 12].elementsEqual("WEBP".utf8) {
                 return true
             }
-            let brand = String(decoding: bytes[4 ..< 12], as: UTF8.self)
-            return ["ftypheic", "ftypheix", "ftypmif1", "ftypavif"].contains(brand)
+            return ["ftypheic", "ftypheix", "ftypmif1", "ftypavif"].contains { bytes[4 ..< 12].elementsEqual($0.utf8) }
         }
         return false
     }

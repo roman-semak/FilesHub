@@ -19,7 +19,7 @@ struct ViewerTextView: NSViewRepresentable {
             self.model = model
         }
 
-        // `NSTextViewDelegate` isn't main-actor bound; text views only call it on the main thread.
+        /// `NSTextViewDelegate` isn't main-actor bound; text views only call it on the main thread.
         nonisolated func textDidChange(_: Notification) {
             MainActor.assumeIsolated {
                 model.textDidChange()

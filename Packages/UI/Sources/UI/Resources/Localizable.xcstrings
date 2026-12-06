@@ -51,6 +51,16 @@
         }
       }
     },
+    "%@ of file": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ файлу"
+          }
+        }
+      }
+    },
     "%@ to %@. %@": {
       "localizations": {
         "uk": {
@@ -429,6 +439,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не вдається відкрити «%@»"
+          }
+        }
+      }
+    },
+    "Can’t show this file": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається показати цей файл"
           }
         }
       }
@@ -1073,6 +1093,16 @@
         }
       }
     },
+    "Do you want to save the changes to “%@”?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зберегти зміни у «%@»?"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "uk": {
@@ -1089,6 +1119,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Готово, пропущено: %lld"
+          }
+        }
+      }
+    },
+    "Don’t Save": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не зберігати"
           }
         }
       }
@@ -1123,6 +1163,26 @@
         }
       }
     },
+    "Edit in DualPane": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Редагувати в DualPane"
+          }
+        }
+      }
+    },
+    "Editor": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Редактор"
+          }
+        }
+      }
+    },
     "Edit…": {
       "localizations": {
         "uk": {
@@ -1139,6 +1199,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Батьківська папка"
+          }
+        }
+      }
+    },
+    "Encoding": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кодування"
           }
         }
       }
@@ -1303,6 +1373,16 @@
         }
       }
     },
+    "File content": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вміст файлу"
+          }
+        }
+      }
+    },
     "File name": {
       "localizations": {
         "uk": {
@@ -1443,12 +1523,42 @@
         }
       }
     },
+    "Go to Line": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейти до рядка"
+          }
+        }
+      }
+    },
+    "Go to Position": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейти до позиції"
+          }
+        }
+      }
+    },
     "Guest": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Гість"
+          }
+        }
+      }
+    },
+    "Hex": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hex"
           }
         }
       }
@@ -1489,6 +1599,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Якщо вийти, їхні локальні копії потраплять у Кошик під час наступного запуску DualPane."
+          }
+        }
+      }
+    },
+    "Image": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зображення"
           }
         }
       }
@@ -1673,6 +1793,16 @@
         }
       }
     },
+    "Line number:": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Номер рядка:"
+          }
+        }
+      }
+    },
     "Literal [": {
       "localizations": {
         "uk": {
@@ -1779,6 +1909,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дзеркало"
+          }
+        }
+      }
+    },
+    "Mode": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Режим"
           }
         }
       }
@@ -2113,6 +2253,26 @@
         }
       }
     },
+    "Next part": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наступна частина"
+          }
+        }
+      }
+    },
+    "Next part of the file (⌥⌘↓)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наступна частина файлу (⌥⌘↓)"
+          }
+        }
+      }
+    },
     "No file operations": {
       "localizations": {
         "uk": {
@@ -2203,6 +2363,16 @@
         }
       }
     },
+    "Nothing to save.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нічого зберігати."
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "uk": {
@@ -2239,6 +2409,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Параметри"
+          }
+        }
+      }
+    },
+    "Overwrite": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перезаписати"
+          }
+        }
+      }
+    },
+    "Overwrite it with your version, or reload it and lose your changes?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перезаписати його вашою версією чи перезавантажити й втратити ваші зміни?"
           }
         }
       }
@@ -2323,6 +2513,16 @@
         }
       }
     },
+    "Percent of the file (0–100):": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відсоток файлу (0–100):"
+          }
+        }
+      }
+    },
     "Plain FTP sends your password and files unencrypted.": {
       "localizations": {
         "uk": {
@@ -2343,6 +2543,16 @@
         }
       }
     },
+    "Plain Text": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звичайний текст"
+          }
+        }
+      }
+    },
     "Port": {
       "localizations": {
         "uk": {
@@ -2359,6 +2569,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Підготовка… елементів: %lld"
+          }
+        }
+      }
+    },
+    "Previous part": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попередня частина"
+          }
+        }
+      }
+    },
+    "Previous part of the file (⌥⌘↑)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попередня частина файлу (⌥⌘↑)"
           }
         }
       }
@@ -2399,6 +2629,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Все одно вийти"
+          }
+        }
+      }
+    },
+    "Read the file in another encoding": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прочитати файл в іншому кодуванні"
           }
         }
       }
@@ -3173,12 +3413,32 @@
         }
       }
     },
+    "Syntax colouring": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підсвічування синтаксису"
+          }
+        }
+      }
+    },
     "Test Connection": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Перевірити з’єднання"
+          }
+        }
+      }
+    },
+    "Text": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст"
           }
         }
       }
@@ -3203,12 +3463,32 @@
         }
       }
     },
+    "Text ⌘1, Hex ⌘2, Image ⌘3": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст ⌘1, Hex ⌘2, Зображення ⌘3"
+          }
+        }
+      }
+    },
     "Text:": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Текст:"
+          }
+        }
+      }
+    },
+    "The file couldn’t be saved.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося зберегти файл."
           }
         }
       }
@@ -3349,6 +3629,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Тут немає Кошика. Елементи буде видалено одразу. Цю дію не можна скасувати."
+          }
+        }
+      }
+    },
+    "This location is read-only.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це місце доступне лише для читання."
           }
         }
       }
@@ -3613,6 +3903,26 @@
         }
       }
     },
+    "View": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переглянути"
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переглядач"
+          }
+        }
+      }
+    },
     "Waiting for the browser…": {
       "localizations": {
         "uk": {
@@ -3673,12 +3983,42 @@
         }
       }
     },
+    "Wrap Lines": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переносити рядки"
+          }
+        }
+      }
+    },
+    "Wrap long lines (⌥Z)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переносити довгі рядки (⌥Z)"
+          }
+        }
+      }
+    },
     "You can still edit or delete this server.": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Цей сервер усе ще можна змінити або видалити."
+          }
+        }
+      }
+    },
+    "Your changes will be lost if you don’t save them.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо не зберегти зміни, їх буде втрачено."
           }
         }
       }
@@ -3739,6 +4079,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не вдалося обробити «%@»."
+          }
+        }
+      }
+    },
+    "“%@” was changed by another app since you opened it.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» змінила інша програма, відколи ви його відкрили."
           }
         }
       }

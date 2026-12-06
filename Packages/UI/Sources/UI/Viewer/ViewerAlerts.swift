@@ -31,7 +31,10 @@ enum ViewerAlerts {
     static func conflict(name: String, on window: NSWindow) async -> ConflictAnswer {
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = String(localized: "“\(name)” was changed by another app since you opened it.", bundle: .module)
+        alert.messageText = String(
+            localized: "“\(name)” was changed by another app since you opened it.",
+            bundle: .module
+        )
         alert.informativeText = String(
             localized: "Overwrite it with your version, or reload it and lose your changes?",
             bundle: .module

@@ -31,6 +31,16 @@
         }
       }
     },
+    "Cyrillic (Windows-1251)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кирилиця (Windows-1251)"
+          }
+        }
+      }
+    },
     "Folder by folder": {
       "localizations": {
         "uk": {
@@ -47,6 +57,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Тут не дозволено: %@"
+          }
+        }
+      }
+    },
+    "Some characters can’t be saved as %@.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Деякі символи не можна зберегти як %@."
           }
         }
       }
@@ -141,6 +161,16 @@
         }
       }
     },
+    "The file can’t be read as %@.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл не вдається прочитати як %@."
+          }
+        }
+      }
+    },
     "The left folder can’t be read: %@": {
       "localizations": {
         "uk": {
@@ -221,12 +251,62 @@
         }
       }
     },
+    "Western (ISO Latin 1)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Західна (ISO Latin 1)"
+          }
+        }
+      }
+    },
+    "Western (Mac OS Roman)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Західна (Mac OS Roman)"
+          }
+        }
+      }
+    },
+    "Western (Windows-1252)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Західна (Windows-1252)"
+          }
+        }
+      }
+    },
     "“%@” can’t be compared with itself or with a folder inside it.": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "«%@» не можна порівняти із самою собою чи з папкою всередині неї."
+          }
+        }
+      }
+    },
+    "“%@” is larger than %@ and can only be viewed.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» більший за %@, його можна лише переглядати."
+          }
+        }
+      }
+    },
+    "“%@” is not a file.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» не є файлом."
           }
         }
       }
@@ -241,12 +321,32 @@
         }
       }
     },
+    "“%@” is not a text file.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» не є текстовим файлом."
+          }
+        }
+      }
+    },
     "“%@” is not a valid pattern.": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "«%@» — неправильний шаблон."
+          }
+        }
+      }
+    },
+    "“%@” was changed by another app since you opened it.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» змінила інша програма, відколи ви його відкрили."
           }
         }
       }

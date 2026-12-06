@@ -128,7 +128,9 @@ public final class ViewerModel: Identifiable {
             if case let .text(detected) = opened.kind {
                 encoding = detected
             }
-            let sample = String(decoding: (try? await opened.reader.bytes(in: 0 ..< 256)) ?? Data(), as: UTF8.self)
+            // Latin-1 decodes any bytes; only an ASCII `#!` line matters here.
+            let head = await (try? opened.reader.bytes(in: 0 ..< 256)) ?? Data()
+            let sample = String(bytes: head, encoding: .isoLatin1) ?? ""
             language = SyntaxLanguage.detect(fileName: path.name, firstLine: sample.split(separator: "\n").first)
             await show(defaultMode(for: opened))
         } catch {

@@ -6,7 +6,8 @@ struct HighlighterTests {
     /// The tokens of `text` as (kind, substring) pairs, for readable expectations.
     private func tokens(_ language: SyntaxLanguage, _ text: String) -> [(SyntaxTokenKind, String)] {
         let string = text as NSString
-        return SyntaxHighlighter(language: language).tokens(in: text).map { ($0.kind, string.substring(with: $0.range)) }
+        return SyntaxHighlighter(language: language).tokens(in: text)
+            .map { ($0.kind, string.substring(with: $0.range)) }
     }
 
     private func kinds(_ language: SyntaxLanguage, _ text: String, of kind: SyntaxTokenKind) -> [String] {

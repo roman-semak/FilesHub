@@ -46,12 +46,16 @@ struct ViewerView: View {
                 ProgressView()
             }
         } else {
-            ViewerTextView(model: model, wrapsLines: model.wrapsLines && model.mode == .text, isEditable: model.isEditable)
-                .overlay(alignment: .top) {
-                    if model.isLoading {
-                        ProgressView().controlSize(.small).padding(8)
-                    }
+            ViewerTextView(
+                model: model,
+                wrapsLines: model.wrapsLines && model.mode == .text,
+                isEditable: model.isEditable
+            )
+            .overlay(alignment: .top) {
+                if model.isLoading {
+                    ProgressView().controlSize(.small).padding(8)
                 }
+            }
         }
     }
 }
@@ -141,8 +145,9 @@ private struct ViewerBar: View {
     private var status: String {
         var parts: [String] = []
         if let window = model.window, let size = model.file?.size, size > 0 {
-            let percent = Int(Double(window.upperBound) / Double(size) * 100)
-            parts.append(String(localized: "\(percent)% of file", bundle: .module))
+            // A formatted percentage keeps a literal "%" out of the localisation key.
+            let percent = (Double(window.upperBound) / Double(size)).formatted(.percent.precision(.fractionLength(0)))
+            parts.append(String(localized: "\(percent) of file", bundle: .module))
         }
         if model.mode == .text, let lineEnding = model.document?.lineEnding {
             parts.append(lineEnding.displayName)

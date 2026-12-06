@@ -16,7 +16,7 @@ import AppKit
 extension ViewerWindowController {
     private enum KeyCode {
         static let escape: UInt16 = 53
-        static let f3: UInt16 = 99
+        static let functionKey3: UInt16 = 99
         static let downArrow: UInt16 = 125
         static let upArrow: UInt16 = 126
     }
@@ -26,7 +26,9 @@ extension ViewerWindowController {
         if modifiers.isEmpty, handlePlainKey(event) {
             return true
         }
-        if modifiers == [.command, .option], [KeyCode.downArrow, KeyCode.upArrow].contains(event.keyCode), model.isPaged {
+        if modifiers == [.command, .option], [KeyCode.downArrow, KeyCode.upArrow].contains(event.keyCode),
+           model.isPaged
+        {
             let forward = event.keyCode == KeyCode.downArrow
             Task {
                 if forward {
@@ -47,7 +49,7 @@ extension ViewerWindowController {
 
     private func handlePlainKey(_ event: NSEvent) -> Bool {
         switch event.keyCode {
-        case KeyCode.f3:
+        case KeyCode.functionKey3:
             window?.performClose(nil)
             return true
         case KeyCode.escape:
@@ -74,12 +76,11 @@ extension ViewerWindowController {
     }
 
     private func handleCommandKey(_ key: String, modifiers: NSEvent.ModifierFlags) -> Bool {
+        if let action = findAction(key, modifiers: modifiers) {
+            finder(action)
+            return true
+        }
         switch (key, modifiers) {
-        case ("f", [.command]): finder(.showFindInterface)
-        case ("f", [.command, .option]) where model.isEditable: finder(.showReplaceInterface)
-        case ("g", [.command]): finder(.nextMatch)
-        case ("g", [.command, .shift]): finder(.previousMatch)
-        case ("e", [.command]): finder(.setSearchString)
         case ("l", [.command]): Task { await goToLine() }
         case ("s", [.command]) where model.isEditable: Task { await save() }
         case ("1", [.command]): Task { await model.show(.text) }
@@ -88,6 +89,18 @@ extension ViewerWindowController {
         default: return false
         }
         return true
+    }
+
+    /// The find-bar action for ⌘F, ⌥⌘F, ⌘G, ⇧⌘G and ⌘E.
+    private func findAction(_ key: String, modifiers: NSEvent.ModifierFlags) -> NSTextFinder.Action? {
+        switch (key, modifiers) {
+        case ("f", [.command]): .showFindInterface
+        case ("f", [.command, .option]) where model.isEditable: .showReplaceInterface
+        case ("g", [.command]): .nextMatch
+        case ("g", [.command, .shift]): .previousMatch
+        case ("e", [.command]): .setSearchString
+        default: nil
+        }
     }
 
     /// Runs a find-bar action. `NSTextView` reads the action from the sender's `tag`, as if it came

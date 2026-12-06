@@ -6,7 +6,11 @@ import Testing
 @MainActor
 struct SyntaxColorizerTests {
     private func color(at index: Int, in textView: NSTextView) -> NSColor? {
-        textView.layoutManager?.temporaryAttribute(.foregroundColor, atCharacterIndex: index, effectiveRange: nil) as? NSColor
+        textView.layoutManager?.temporaryAttribute(
+            .foregroundColor,
+            atCharacterIndex: index,
+            effectiveRange: nil
+        ) as? NSColor
     }
 
     private func waitFor(_ condition: () -> Bool) async throws {

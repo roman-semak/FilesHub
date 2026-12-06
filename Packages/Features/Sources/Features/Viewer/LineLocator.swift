@@ -8,7 +8,11 @@ public enum LineLocator {
         var current = 1
         var location = 0
         while current < max(1, line), location < text.length {
-            let found = text.range(of: "\n", options: .literal, range: NSRange(location: location, length: text.length - location))
+            let found = text.range(
+                of: "\n",
+                options: .literal,
+                range: NSRange(location: location, length: text.length - location)
+            )
             guard found.location != NSNotFound else { return text.length }
             location = NSMaxRange(found)
             current += 1
@@ -22,7 +26,11 @@ public enum LineLocator {
         var count = 1
         var searchFrom = 0
         while searchFrom < end {
-            let found = text.range(of: "\n", options: .literal, range: NSRange(location: searchFrom, length: end - searchFrom))
+            let found = text.range(
+                of: "\n",
+                options: .literal,
+                range: NSRange(location: searchFrom, length: end - searchFrom)
+            )
             guard found.location != NSNotFound else { break }
             count += 1
             searchFrom = NSMaxRange(found)

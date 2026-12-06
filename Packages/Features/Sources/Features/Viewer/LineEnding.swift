@@ -2,13 +2,14 @@ import Foundation
 
 /// How lines end in a file. The editor works with `\n` and converts back on save, so a Windows
 /// file stays a Windows file.
+/// The case names are the usual two-letter ones (LF, CR), hence the lint exceptions.
 public enum LineEnding: String, CaseIterable, Sendable, Hashable {
     /// Unix and macOS: `\n`.
-    case lf
+    case lf // swiftlint:disable:this identifier_name
     /// Windows: `\r\n`.
     case crlf
     /// Classic Mac OS: `\r`.
-    case cr
+    case cr // swiftlint:disable:this identifier_name
 
     /// The characters of the ending.
     public var characters: String {

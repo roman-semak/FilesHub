@@ -5,8 +5,14 @@ import Testing
 struct EncodingDetectionTests {
     @Test func bomDecides() {
         #expect(EncodingDetector.detect(Data([0xEF, 0xBB, 0xBF, 0x41])) == DetectedEncoding(.utf8, hasBOM: true))
-        #expect(EncodingDetector.detect(Data([0xFF, 0xFE, 0x41, 0x00])) == DetectedEncoding(.utf16LittleEndian, hasBOM: true))
-        #expect(EncodingDetector.detect(Data([0xFE, 0xFF, 0x00, 0x41])) == DetectedEncoding(.utf16BigEndian, hasBOM: true))
+        #expect(EncodingDetector.detect(Data([0xFF, 0xFE, 0x41, 0x00])) == DetectedEncoding(
+            .utf16LittleEndian,
+            hasBOM: true
+        ))
+        #expect(EncodingDetector.detect(Data([0xFE, 0xFF, 0x00, 0x41])) == DetectedEncoding(
+            .utf16BigEndian,
+            hasBOM: true
+        ))
     }
 
     @Test func asciiAndValidUTF8AreUTF8() {
@@ -70,6 +76,9 @@ struct EncodingDetectionTests {
 
     @Test func utf16TextIsNotBinary() throws {
         let data = try #require("Text in UTF-16".data(using: .utf16LittleEndian))
-        #expect(ContentSniffer.classify(Data([0xFF, 0xFE]) + data) == .text(DetectedEncoding(.utf16LittleEndian, hasBOM: true)))
+        #expect(ContentSniffer.classify(Data([0xFF, 0xFE]) + data) == .text(DetectedEncoding(
+            .utf16LittleEndian,
+            hasBOM: true
+        )))
     }
 }
