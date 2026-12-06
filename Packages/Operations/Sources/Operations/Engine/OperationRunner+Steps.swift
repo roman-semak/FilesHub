@@ -25,6 +25,8 @@ extension OperationRunner {
             try await trash(item)
         case let .delete(item):
             try await source.delete(item.path, recursive: false)
+        case let .createArchive(job, members):
+            return try await createArchive(job, members: members)
         }
         return .done
     }

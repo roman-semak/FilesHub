@@ -19,6 +19,8 @@ public enum OperationRequest: Sendable {
     case trash(any FileSystemProvider, [VFSPath])
     /// Delete items permanently. The UI must have confirmed this explicitly.
     case delete(any FileSystemProvider, [VFSPath])
+    /// Pack items into a new archive file (zip, tar.gz). See ``ArchiveCreation``.
+    case createArchive(ArchiveCreation)
 
     /// A short verb for logs and the operations list.
     public var kind: Kind {
@@ -31,12 +33,13 @@ public enum OperationRequest: Sendable {
         case .makeFile: .makeFile
         case .trash: .trash
         case .delete: .delete
+        case .createArchive: .createArchive
         }
     }
 
     /// The case of an ``OperationRequest`` without its data.
     public enum Kind: String, Sendable, Hashable {
-        case copy, move, rename, batchRename, makeDirectory, makeFile, trash, delete
+        case copy, move, rename, batchRename, makeDirectory, makeFile, trash, delete, createArchive
     }
 }
 

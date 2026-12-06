@@ -56,6 +56,7 @@ public actor OperationRunner {
             (location.provider, location.provider)
         case let .trash(provider, _), let .delete(provider, _): (provider, provider)
         case let .batchRename(batch): (batch.provider, batch.provider)
+        case let .createArchive(job): (job.source, job.destination)
         }
     }
 
@@ -158,7 +159,7 @@ public actor OperationRunner {
             skippedPaths.contains { $0.hasPrefix(path) } ? false : nil
         case let .delete(item):
             skippedPaths.contains { $0.hasPrefix(item.path) } ? true : nil
-        case .removeSourceFile, .makeFile, .trash, .rename, .renameCycle:
+        case .removeSourceFile, .makeFile, .trash, .rename, .renameCycle, .createArchive:
             nil
         case let .makeDirectory(_, source):
             source.flatMap { item in isUnderSkipped(item.path) ? true : nil }
@@ -185,7 +186,7 @@ public actor OperationRunner {
             skippedPaths.append(path)
         case let .renameCycle(moves):
             skippedPaths += moves.map(\.source.path)
-        case .makeFile:
+        case .makeFile, .createArchive:
             break
         }
     }

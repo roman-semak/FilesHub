@@ -13,6 +13,8 @@ public enum UndoPlanner {
             trash(created(journal), in: transfer.destination)
         case let .makeDirectory(location), let .makeFile(location):
             trash(created(journal), in: location.provider)
+        case let .createArchive(job):
+            trash(created(journal), in: job.destination)
         case let .move(transfer):
             moves(journal, from: transfer.destination, to: transfer.source)
         case let .rename(location, _):

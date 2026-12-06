@@ -30,6 +30,7 @@ struct PlannerTests {
             case let .makeFile(path): "touch \(path)"
             case let .trash(item): "trash \(item.path)"
             case let .delete(item): "delete \(item.path)"
+            case let .createArchive(job, members): "pack \(members.map(\.entryPath)) → \(job.target)"
             }
         }
     }
