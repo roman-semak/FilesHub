@@ -62,6 +62,12 @@ public final class DualPaneViewModel {
     @ObservationIgnored public internal(set) var searchModel: SearchModel?
     /// Whether the search window is shown.
     public internal(set) var isSearchShown = false
+    /// The ⌘K command palette or Quick Open, when shown (see `DualPaneViewModel+Palette`).
+    public internal(set) var palette: PaletteOverlay?
+    /// Recently run palette commands. The app may replace it (tests use their own defaults suite).
+    @ObservationIgnored public var commandRecents = CommandRecents()
+    /// What to run once the palette's sheet is gone.
+    @ObservationIgnored var afterPaletteDismissal: (@MainActor () -> Void)?
     @ObservationIgnored let localOpenFile: (@MainActor (FileItem) -> Void)?
     @ObservationIgnored let localPreviewURL: (@MainActor (FileItem) -> URL?)?
 

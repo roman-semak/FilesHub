@@ -52,7 +52,7 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 - [ ] Archives as folders, create archive
 - [ ] Built-in viewer and simple text editor with highlighting
 - [ ] Open terminal here (Terminal, iTerm, Ghostty), Git status column
-- [ ] ⌘K command palette, Quick Open
+- [x] ⌘K command palette, Quick Open
 - [ ] App uninstaller (app + leftovers in `~/Library`)
 
 ## M7 Extensibility & polish (4+ weeks)

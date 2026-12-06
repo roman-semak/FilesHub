@@ -41,6 +41,7 @@ struct DualPaneApp: App {
             }
             DualPaneCommands()
             CompareCommands()
+            PaletteCommands()
         }
     }
 }
