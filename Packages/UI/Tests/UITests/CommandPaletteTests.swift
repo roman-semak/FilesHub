@@ -81,7 +81,7 @@ struct CommandPaletteTests {
         #expect(!window.isAvailable(.back))
         #expect(window.isAvailable(.newFolder))
         #expect(window.isAvailable(.goUp))
-        window.left.userDidSelect([], cursor: try VFSPath("/left/a.txt"))
+        try window.left.userDidSelect([], cursor: VFSPath("/left/a.txt"))
         #expect(window.isAvailable(.trash))
         #expect(window.isAvailable(.edit))
 

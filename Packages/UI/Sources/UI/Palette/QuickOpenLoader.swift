@@ -75,7 +75,8 @@ public struct QuickOpenLoader: Sendable {
                 do {
                     var count = 0
                     for try await hits in engine.search(query, in: provider) {
-                        let batch = hits.prefix(limits.maxEntries - count).map { QuickOpenEntry(item: $0.item, root: root) }
+                        let batch = hits.prefix(limits.maxEntries - count)
+                            .map { QuickOpenEntry(item: $0.item, root: root) }
                         count += batch.count
                         continuation.yield(batch)
                         // Leaving the loop drops the engine's stream, which cancels its walk.

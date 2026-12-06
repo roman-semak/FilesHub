@@ -68,7 +68,6 @@ public extension PaneCommand {
     ///
     /// The switch is exhaustive on purpose: a new ``PaneCommand`` case doesn't compile until it is
     /// described here, and then it shows up in the palette by itself.
-    // swiftlint:disable:next cyclomatic_complexity function_body_length
     var info: CommandInfo {
         typealias Key = CommandShortcut
         switch self {

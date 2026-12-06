@@ -41,6 +41,16 @@
         }
       }
     },
+    "%@ items": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Елементів: %@"
+          }
+        }
+      }
+    },
     "%@ of %@": {
       "localizations": {
         "uk": {
@@ -543,6 +553,36 @@
         }
       }
     },
+    "Collapse Folder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Згорнути папку"
+          }
+        }
+      }
+    },
+    "Command": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Command"
+          }
+        }
+      }
+    },
+    "Command Palette…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Палітра команд…"
+          }
+        }
+      }
+    },
     "Commands": {
       "localizations": {
         "uk": {
@@ -703,6 +743,16 @@
         }
       }
     },
+    "Control": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        }
+      }
+    },
     "Copies new and newer files both ways. Nothing is deleted; conflicts are listed.": {
       "localizations": {
         "uk": {
@@ -749,6 +799,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Копіювати елементів (%lld) до:"
+          }
+        }
+      }
+    },
+    "Copy Items to Clipboard": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопіювати елементи в буфер"
           }
         }
       }
@@ -1233,6 +1293,16 @@
         }
       }
     },
+    "Expand Folder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розгорнути папку"
+          }
+        }
+      }
+    },
     "Extension": {
       "localizations": {
         "uk": {
@@ -1289,6 +1359,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обране"
+          }
+        }
+      }
+    },
+    "File": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл"
           }
         }
       }
@@ -1439,6 +1519,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перехід"
+          }
+        }
+      }
+    },
+    "Go to %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейти до: %@"
+          }
+        }
+      }
+    },
+    "Go to file": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейти до файлу"
           }
         }
       }
@@ -1669,6 +1769,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ліворуч:"
+          }
+        }
+      }
+    },
+    "Listing… %@ items": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перелік… елементів: %@"
           }
         }
       }
@@ -2133,6 +2243,16 @@
         }
       }
     },
+    "No matching commands": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає відповідних команд"
+          }
+        }
+      }
+    },
     "No remote files are being edited": {
       "localizations": {
         "uk": {
@@ -2233,6 +2353,16 @@
         }
       }
     },
+    "Option": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option"
+          }
+        }
+      }
+    },
     "Options": {
       "localizations": {
         "uk": {
@@ -2279,6 +2409,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Пароль для «%@»"
+          }
+        }
+      }
+    },
+    "Paste Items Here": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставити елементи сюди"
           }
         }
       }
@@ -2389,6 +2529,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Швидкий перегляд"
+          }
+        }
+      }
+    },
+    "Quick Open…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Швидке відкриття…"
           }
         }
       }
@@ -2853,6 +3003,16 @@
         }
       }
     },
+    "Shift": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        }
+      }
+    },
     "Show Hidden Files": {
       "localizations": {
         "uk": {
@@ -2899,6 +3059,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показати в панелі"
+          }
+        }
+      }
+    },
+    "Show or Hide Hidden Files": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати або сховати приховані файли"
           }
         }
       }
@@ -3103,12 +3273,32 @@
         }
       }
     },
+    "Stopped at %@ items": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зупинено на %@ елементах"
+          }
+        }
+      }
+    },
     "Stopped. %lld found": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Зупинено. Знайдено: %lld"
+          }
+        }
+      }
+    },
+    "Switch to Other Pane": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейти на іншу панель"
           }
         }
       }
@@ -3169,6 +3359,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Синхронізація… %lld з %lld операцій"
+          }
+        }
+      }
+    },
+    "Tabs": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вкладки"
           }
         }
       }
@@ -3483,6 +3683,16 @@
         }
       }
     },
+    "Type a command": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введіть команду"
+          }
+        }
+      }
+    },
     "UPPER CASE": {
       "localizations": {
         "uk": {
@@ -3613,6 +3823,16 @@
         }
       }
     },
+    "View": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вигляд"
+          }
+        }
+      }
+    },
     "Waiting for the browser…": {
       "localizations": {
         "uk": {
@@ -3673,6 +3893,16 @@
         }
       }
     },
+    "Window": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вікно"
+          }
+        }
+      }
+    },
     "You can still edit or delete this server.": {
       "localizations": {
         "uk": {
@@ -3723,6 +3953,16 @@
         }
       }
     },
+    "unavailable": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "недоступно"
+          }
+        }
+      }
+    },
     "“%@” changed on the server": {
       "localizations": {
         "uk": {
@@ -3749,6 +3989,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "…і ще %lld."
+          }
+        }
+      }
+    },
+    "↩ Show in Pane   ⌘↩ Open": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "↩ Показати в панелі   ⌘↩ Відкрити"
           }
         }
       }

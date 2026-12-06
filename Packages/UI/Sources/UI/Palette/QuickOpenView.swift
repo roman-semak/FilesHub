@@ -88,11 +88,21 @@ struct QuickOpenView: View {
     }
 
     /// The match split into the name (title) and the enclosing folder path (subtitle).
-    static func parts(of result: QuickOpenResult) -> (name: [Range<Int>], folder: String, folderHighlights: [Range<Int>]) {
+    static func parts(of result: QuickOpenResult) -> Parts {
         let offset = result.entry.nameOffset
         let name = FuzzyMatch(score: 0, positions: result.match.positions.filter { $0 >= offset }.map { $0 - offset })
-        let folder = String(result.entry.relativePath.prefix(max(0, offset - 1)))
         let inFolder = FuzzyMatch(score: 0, positions: result.match.positions.filter { $0 < offset - 1 })
-        return (name.ranges, folder, inFolder.ranges)
+        return Parts(
+            name: name.ranges,
+            folder: String(result.entry.relativePath.prefix(max(0, offset - 1))),
+            folderHighlights: inFolder.ranges
+        )
+    }
+
+    /// A result's name and folder, each with its highlighted characters.
+    struct Parts {
+        let name: [Range<Int>]
+        let folder: String
+        let folderHighlights: [Range<Int>]
     }
 }

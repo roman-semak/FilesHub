@@ -66,13 +66,13 @@ public final class CommandPaletteModel: Identifiable {
     private func refilter() {
         let matcher = FuzzyMatcher(query)
         let recentIDs = recents.ids
-        var ranked: [(row: Row, score: Int, order: Int)] = []
+        var ranked: [Ranked] = []
         for (order, command) in commands.enumerated() {
             guard let match = matcher.match(command.title) else { continue }
             let recency = recentIDs.firstIndex(of: command.id).map { recents.limit - $0 } ?? 0
             // Without a query recency alone orders the list; with one it breaks near-ties.
             let score = matcher.isEmpty ? recency : match.score + recency * 2
-            ranked.append((Row(command: command, highlights: match.ranges), score, order))
+            ranked.append(Ranked(row: Row(command: command, highlights: match.ranges), score: score, order: order))
         }
         ranked.sort { lhs, rhs in
             if lhs.row.command.isEnabled != rhs.row.command.isEnabled {
@@ -82,5 +82,12 @@ public final class CommandPaletteModel: Identifiable {
         }
         rows = ranked.map(\.row)
         selection = rows.isEmpty ? nil : 0
+    }
+
+    /// A row with its sort keys.
+    private struct Ranked {
+        let row: Row
+        let score: Int
+        let order: Int
     }
 }

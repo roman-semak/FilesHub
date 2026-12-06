@@ -52,7 +52,7 @@ struct PaletteSearchField: NSViewRepresentable {
             }
         }
 
-        func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+        func control(_: NSControl, textView _: NSTextView, doCommandBy selector: Selector) -> Bool {
             let event = NSApp.currentEvent
             let withCommand = event?.modifierFlags.contains(.command) == true
             switch selector {

@@ -89,7 +89,6 @@ public extension DualPaneViewModel {
             && !isSearchShown && palette == nil && operations.questions.isEmpty
     }
 
-    // swiftlint:disable:next cyclomatic_complexity
     internal func isAvailable(_ requirement: CommandRequirement, side: Side) -> Bool {
         let pane = pane(side)
         switch requirement {
