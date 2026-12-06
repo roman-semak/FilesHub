@@ -61,13 +61,16 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     case moveHere
     /// Find files by name and content below the pane's folder (⌥F7, ⌘F).
     case search
+    /// Uninstall the `.app` under the cursor (or one picked in `/Applications`): the app and its
+    /// leftovers in `~/Library` go to the Trash after review.
+    case uninstallApp
 
     /// Commands the window handles, because they act on more than one pane or tab, or open a dialog.
     public var isWindowCommand: Bool {
         switch self {
         case .switchPane, .newTab, .closeTab, .nextTab, .previousTab,
              .copyToOtherPane, .moveToOtherPane, .edit, .rename, .batchRename, .newFolder, .newFile, .trash,
-             .deletePermanently, .copyItems, .paste, .moveHere, .search: true
+             .deletePermanently, .copyItems, .paste, .moveHere, .search, .uninstallApp: true
         default: false
         }
     }

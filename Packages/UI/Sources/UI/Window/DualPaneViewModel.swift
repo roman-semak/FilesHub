@@ -62,6 +62,12 @@ public final class DualPaneViewModel {
     @ObservationIgnored public internal(set) var searchModel: SearchModel?
     /// Whether the search window is shown.
     public internal(set) var isSearchShown = false
+    /// The Uninstall App review sheet, when shown.
+    public internal(set) var uninstaller: UninstallerModel?
+    /// An uninstaller alert (refused app, failure, partial result), when shown.
+    public var uninstallNotice: UninstallNotice?
+    /// Home folder, running apps and the app picker for the uninstaller. Tests inject a fake home.
+    @ObservationIgnored public var uninstallerEnvironment: UninstallerEnvironment = .live
     @ObservationIgnored let localOpenFile: (@MainActor (FileItem) -> Void)?
     @ObservationIgnored let localPreviewURL: (@MainActor (FileItem) -> URL?)?
 
@@ -147,6 +153,7 @@ public final class DualPaneViewModel {
         case .edit: edit(from: pane(side))
         case .search: showSearch()
         case .batchRename: showBatchRename(from: side)
+        case .uninstallApp: showUninstaller(from: side)
         default:
             if !performFileCommand(command, from: side) {
                 pane(side).perform(command)
