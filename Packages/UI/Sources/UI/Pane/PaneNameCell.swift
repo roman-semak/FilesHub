@@ -6,7 +6,7 @@ import VFS
 ///
 /// The table stays a flat `NSTableView` (expanded children are just extra rows), so indentation is
 /// drawn by the cell itself instead of by `NSOutlineView`.
-final class PaneNameCell: NSTableCellView {
+final class PaneNameCell: PaneTextCell {
     static let indentPerLevel: CGFloat = 16
 
     let disclosure = NSButton()

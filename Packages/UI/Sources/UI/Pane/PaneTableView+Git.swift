@@ -27,25 +27,25 @@ extension PaneTableView.Coordinator {
     }
 
     /// Shows `item`'s status in a Git cell (or clears it), with a tooltip and a VoiceOver label.
-    func configureGitCell(_ cell: NSTableCellView, for item: FileItem) {
+    func configureGitCell(_ cell: PaneTextCell, for item: FileItem) {
         let status = gitStatus?.status(of: item.path)
         cell.textField?.stringValue = status?.letter ?? ""
-        cell.textField?.textColor = status.map(Self.color) ?? .secondaryLabelColor
+        cell.normalColor = theme.color(status.map(Self.colorRole) ?? .secondaryText)
         cell.toolTip = status?.title
         cell.textField?.setAccessibilityLabel(
             status.map { String(localized: "Git: \($0.title)", bundle: .module) } ?? ""
         )
     }
 
-    private static func color(for status: GitFileStatus) -> NSColor {
+    private static func colorRole(for status: GitFileStatus) -> ThemeColorRole {
         switch status {
-        case .modified: .systemOrange
-        case .added: .systemGreen
-        case .deleted: .systemRed
-        case .renamed: .systemBlue
-        case .untracked: .systemTeal
-        case .conflicted: .systemPurple
-        case .ignored: .tertiaryLabelColor
+        case .modified: .gitModified
+        case .added: .gitAdded
+        case .deleted: .gitDeleted
+        case .renamed: .gitRenamed
+        case .untracked: .gitUntracked
+        case .conflicted: .gitConflicted
+        case .ignored: .gitIgnored
         }
     }
 }

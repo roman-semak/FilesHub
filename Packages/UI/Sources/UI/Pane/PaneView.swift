@@ -10,10 +10,17 @@ struct PaneView: View {
     let onCommand: @MainActor (PaneCommand) -> Void
     let onActivate: @MainActor () -> Void
     var onDrop: @MainActor (FilePasteboard.Content, VFSPath, DropDecision) -> Bool = { _, _, _ in false }
+    /// The app's themes. Optional in the environment, so previews and tests work without one.
+    @Environment(ThemeController.self) private var themes: ThemeController?
 
     var body: some View {
+        let theme = themes?.paneTheme ?? .standard
+        content(theme: theme)
+    }
+
+    private func content(theme: PaneTheme) -> some View {
         VStack(spacing: 0) {
-            header
+            header(theme: theme)
             Divider()
             ZStack {
                 PaneTableView(
@@ -26,6 +33,7 @@ struct PaneView: View {
                     expandedPaths: model.expandedPaths,
                     annotations: model.annotations,
                     gitStatus: model.gitStatus,
+                    theme: theme,
                     sortOrder: model.sortOrder,
                     isActive: isActive,
                     accessibilityLabel: title,
@@ -50,9 +58,13 @@ struct PaneView: View {
         }
     }
 
-    private var header: some View {
+    private func header(theme: PaneTheme) -> some View {
         PathBar(
-            path: model.path, locationName: model.locationName, isArchive: model.onExitRoot != nil, isActive: isActive
+            path: model.path,
+            locationName: model.locationName,
+            isArchive: model.onExitRoot != nil,
+            isActive: isActive,
+            theme: theme
         ) { folder, child in
             onActivate()
             model.navigate(to: folder, selecting: child)

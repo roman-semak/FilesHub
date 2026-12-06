@@ -18,6 +18,8 @@ struct DualPaneApp: App {
     @State private var remote: RemoteServices?
     /// Git status for local panes, shared by all windows (it finds `git` once).
     private let gitStatus = GitStatusService()
+    /// Pane themes, shared by all windows and Settings (user themes live in Application Support).
+    @State private var themes = ThemeController(store: ThemeStore())
     /// `@NSApplicationDelegateAdaptor` lets a SwiftUI app keep an AppKit delegate (here: the quit check).
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
@@ -34,6 +36,8 @@ struct DualPaneApp: App {
         WindowGroup {
             MainWindowView(provider: localProvider, sidebar: places.sidebar, remote: remote, gitStatus: gitStatus)
                 .onAppear { appDelegate.remoteEdits = remote?.edits }
+                // Panes and path bars read the theme from the environment and follow its changes.
+                .environment(themes)
         }
         .commands {
             CommandGroup(after: .appInfo) {
@@ -48,6 +52,7 @@ struct DualPaneApp: App {
         }
         Settings {
             DualPaneSettingsView()
+                .environment(themes)
         }
     }
 }

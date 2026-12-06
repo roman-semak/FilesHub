@@ -15,6 +15,28 @@ final class PaneNSTableView: NSTableView {
     var wantsFocus = false
     /// Feeds the Quick Look panel while this table controls it.
     weak var previewController: (any QLPreviewPanelDataSource & QLPreviewPanelDelegate)?
+    /// A theme's stripe color. `nil` uses AppKit's own alternating rows
+    /// (`usesAlternatingRowBackgroundColors`), which can't take custom colors.
+    var stripeColor: NSColor? {
+        didSet { needsDisplay = true }
+    }
+
+    /// Paints the theme's stripes behind the rows (and below the last one, like AppKit does).
+    /// Rows have transparent backgrounds, so overriding this one method colors the whole table.
+    override func drawBackground(inClipRect clipRect: NSRect) {
+        super.drawBackground(inClipRect: clipRect)
+        let height = rowHeight + intercellSpacing.height
+        guard let stripeColor, height > 0 else { return }
+        stripeColor.setFill()
+        var row = Int(max(clipRect.minY, 0) / height)
+        while CGFloat(row) * height < clipRect.maxY {
+            if row % 2 == 1 {
+                NSRect(x: clipRect.minX, y: CGFloat(row) * height, width: clipRect.width, height: height)
+                    .fill(using: .sourceOver)
+            }
+            row += 1
+        }
+    }
 
     override func keyDown(with event: NSEvent) {
         if let command = PaneKeymap.command(keyCode: event.keyCode, modifiers: event.modifierFlags) {
