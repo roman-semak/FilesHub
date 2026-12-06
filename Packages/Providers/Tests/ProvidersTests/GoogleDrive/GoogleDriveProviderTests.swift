@@ -176,7 +176,43 @@ struct GoogleDriveProviderTests {
         let provider = try await setup.provider(chunkSize: 4)
         setup.fake.put("/f.txt", Data("0123456789".utf8))
         #expect(try await provider.readAll(path("/f.txt"), range: 1 ..< 9) == Data("12345678".utf8))
-        #expect(setup.fake.calls.filter { $0 == "files.media" }.count == 2)
+        // Both chunks come from the head revision, not from "whatever the file is now".
+        #expect(setup.fake.calls.filter { $0 == "revisions.media" }.count == 2)
+        #expect(!setup.fake.calls.contains("files.media"))
+    }
+
+    @Test func readKeepsToTheRevisionItStartedWith() async throws {
+        let provider = try await setup.provider(chunkSize: 4)
+        setup.fake.put("/f.txt", Data("old content!".utf8))
+        // Another device saves a new version right after the first chunk was sent.
+        setup.fake.afterNext("revisions.media") { $0.replace("/f.txt", Data("NEW CONTENT!".utf8)) }
+        #expect(try await provider.readAll(path("/f.txt")) == Data("old content!".utf8))
+        // The next read starts on the new head revision.
+        #expect(try await provider.readAll(path("/f.txt")) == Data("NEW CONTENT!".utf8))
+    }
+
+    @Test func readFailsWhenItsRevisionIsPrunedMidway() async throws {
+        let provider = try await setup.provider(chunkSize: 4)
+        setup.fake.put("/f.txt", Data("old content!".utf8))
+        setup.fake.afterNext("revisions.media") { state in
+            state.replace("/f.txt", Data("NEW CONTENT!".utf8))
+            state.pruneRevisions("/f.txt")
+        }
+        let received = OSAllocatedUnfairLock(initialState: Data())
+        await expectDriveError(.changedWhileReading("f.txt")) {
+            for try await chunk in try provider.read(path("/f.txt"), range: nil) {
+                received.withLock { $0.append(chunk) }
+            }
+        }
+        // Never a mix of old and new bytes: only what came from the old revision.
+        #expect(received.withLock { $0 } == Data("old ".utf8))
+    }
+
+    @Test func readOfAFileDeletedMidwayIsNotFound() async throws {
+        let provider = try await setup.provider(chunkSize: 4)
+        let id = setup.fake.put("/f.txt", Data("old content!".utf8))
+        setup.fake.afterNext("revisions.media") { $0.items[id] = nil }
+        await expectVFSError("notFound") { _ = try await provider.readAll(path("/f.txt")) }
     }
 
     @Test func readingAFolderOrTheRootThrows() async throws {

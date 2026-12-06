@@ -10,6 +10,8 @@ enum GoogleDriveAPI {
     /// The fields the provider reads of a file. Asking only for these keeps answers small.
     static let fileFields =
         "id,name,mimeType,size,modifiedTime,createdTime,md5Checksum,shortcutDetails(targetId,targetMimeType)"
+    /// What a read asks for: also the head revision, which the read's chunks are then pinned to.
+    static let readFields = "\(fileFields),headRevisionId"
     static let listFields = "nextPageToken,files(\(fileFields))"
 
     /// A string literal for a `q` search: `'…'` with `'` and `\` escaped.
@@ -87,9 +89,12 @@ struct DriveFile: Decodable, Sendable {
     let createdTime: Date?
     let md5Checksum: String?
     let shortcutDetails: Shortcut?
+    /// The current revision of a file with binary content (only when asked for, see
+    /// ``GoogleDriveAPI/readFields``); Workspace files and folders have none.
+    let headRevisionId: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, name, mimeType, size, modifiedTime, createdTime, md5Checksum, shortcutDetails
+        case id, name, mimeType, size, modifiedTime, createdTime, md5Checksum, shortcutDetails, headRevisionId
     }
 
     init(from decoder: any Decoder) throws {
@@ -107,6 +112,7 @@ struct DriveFile: Decodable, Sendable {
         createdTime = try container.decodeIfPresent(Date.self, forKey: .createdTime)
         md5Checksum = try container.decodeIfPresent(String.self, forKey: .md5Checksum)
         shortcutDetails = try container.decodeIfPresent(Shortcut.self, forKey: .shortcutDetails)
+        headRevisionId = try container.decodeIfPresent(String.self, forKey: .headRevisionId)
     }
 }
 

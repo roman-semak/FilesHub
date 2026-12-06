@@ -31,6 +31,16 @@
         }
       }
     },
+    "%@: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %@"
+          }
+        }
+      }
+    },
     "%lld items": {
       "localizations": {
         "en": {
@@ -1173,6 +1183,16 @@
         }
       }
     },
+    "Note": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Примітка"
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "uk": {
@@ -2069,6 +2089,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Очікування…"
+          }
+        }
+      }
+    },
+    "Warning": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попередження"
           }
         }
       }

@@ -27,6 +27,8 @@ public struct ProviderCapabilities: OptionSet, Hashable, Sendable {
     /// `move` is not atomic: it copies, then deletes the source (S3 has no rename). A failure
     /// mid-way can leave both copies, never none. The UI should say so before big moves.
     public static let moveIsCopy = ProviderCapabilities(rawValue: 1 << 8)
+    /// The provider conforms to ``AnnotatingProvider`` (it attaches notes, e.g. warnings, to items).
+    public static let annotations = ProviderCapabilities(rawValue: 1 << 9)
 
     /// A fully writable file system.
     public static let readWrite: ProviderCapabilities = [.write, .move, .delete, .makeDirectory]

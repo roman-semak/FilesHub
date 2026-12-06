@@ -10,7 +10,8 @@ import VFS
 /// the actor (see ``GoogleDriveTuning/listingLifetime``). Quirks, modelled rather than hidden:
 /// - **Duplicate names.** A folder may hold several items with one name. All are listed, the
 ///   later ones numbered (`a.txt`, `a (2).txt`; see ``GoogleDriveNames``), and
-///   ``isDuplicate(_:)`` tells which items share a name. Reading, renaming, trashing or deleting
+///   ``isDuplicate(_:)`` tells which items share a name (the panes show it as a warning through
+///   ``annotations(for:)``, see ``AnnotatingProvider``). Reading, renaming, trashing or deleting
 ///   one is fine (it is addressed by id); writing or copying onto such a name is refused with
 ///   ``GoogleDriveError/ambiguousName(_:)``, since it isn't clear which item is meant.
 /// - **Google Docs, Sheets, Slides, Drawings** are listed as `.docx`, `.xlsx`, `.pptx`, `.pdf`
@@ -20,6 +21,9 @@ import VFS
 /// - **Shortcuts** show as their target: a folder shortcut lists the target folder, a file
 ///   shortcut reads the target. Moving, trashing or deleting one acts on the shortcut itself;
 ///   writing through one is refused.
+/// - Reads are ranged requests on the revision that was current when the read started
+///   (`headRevisionId`), so a file replaced mid-read is not mixed; if that revision is pruned
+///   meanwhile, the read fails with ``GoogleDriveError/changedWhileReading(_:)``.
 /// - `/` is allowed in Drive names and is shown as `／`.
 /// - Only My Drive is shown; shared drives and "Shared with me" are not listed (yet).
 /// - `delete` is permanent; ``trash(_:)`` uses Drive's own trash (restorable on drive.google.com
@@ -29,7 +33,9 @@ public actor GoogleDriveProvider: FileSystemProvider, NativeCopyingProvider, Tra
     static let logger = Logger(subsystem: "app.dualpane", category: "gdrive")
 
     public nonisolated let id: ProviderID
-    public nonisolated let capabilities: ProviderCapabilities = [.readWrite, .randomAccess, .nativeCopy, .trash]
+    public nonisolated let capabilities: ProviderCapabilities = [
+        .readWrite, .randomAccess, .nativeCopy, .trash, .annotations,
+    ]
 
     private let oauth: OAuthSession
     nonisolated let client: GoogleDriveClient
@@ -90,7 +96,7 @@ public actor GoogleDriveProvider: FileSystemProvider, NativeCopyingProvider, Tra
     // MARK: Duplicates
 
     /// Whether the item at `path` shares its Drive name with another item in its folder (it is
-    /// listed as `name` or `name (2)`…). The UI shows a warning badge for these.
+    /// listed as `name` or `name (2)`…). The panes learn it through ``annotations(for:)``.
     public func isDuplicate(_ path: VFSPath) async throws -> Bool {
         guard let parent = path.parent else { return false }
         let listing = try await listing(parent)

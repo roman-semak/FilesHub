@@ -1,6 +1,7 @@
 import AppKit
 import Core
 import SwiftUI
+import VFS
 
 /// Callbacks from the table to the pane model.
 struct PaneTableActions {
@@ -33,6 +34,8 @@ struct PaneTableView: NSViewRepresentable {
     /// The pane's folder; tree depth is measured from it.
     var root = VFSPath.root
     var expandedPaths: Set<VFSPath> = []
+    /// Provider notes shown as badges in the Name column.
+    var annotations: [VFSPath: ItemAnnotation] = [:]
     let sortOrder: FileSortOrder
     let isActive: Bool
     let accessibilityLabel: String
@@ -71,6 +74,8 @@ struct PaneTableView: NSViewRepresentable {
         private var lastQuickLookRequest = 0
         private(set) var root = VFSPath.root
         private var expandedPaths: Set<VFSPath> = []
+        /// See ``PaneTableView/annotations``; updated in `PaneTableView+Cells.swift`.
+        var annotations: [VFSPath: ItemAnnotation] = [:]
         private var sortOrder: FileSortOrder?
         private var lastSelectionRequest = 0
         /// Set while the coordinator changes the table itself, so delegate callbacks don't echo back.
@@ -127,6 +132,7 @@ struct PaneTableView: NSViewRepresentable {
                 let affected = IndexSet(rows.indices.filter { toggled.contains(rows[$0].path) })
                 tableView.reloadData(forRowIndexes: affected, columnIndexes: [0])
             }
+            applyAnnotations(view.annotations, to: tableView)
 
             if view.selectionRequest != lastSelectionRequest {
                 lastSelectionRequest = view.selectionRequest
@@ -243,6 +249,7 @@ struct PaneTableView: NSViewRepresentable {
                     isFolder: item.kind == .directory,
                     isExpanded: expandedPaths.contains(item.path)
                 )
+                nameCell.setAnnotation(annotations.isEmpty ? nil : annotations[item.path])
                 let path = item.path
                 nameCell.onToggle = { [weak self] in self?.actions.onToggleExpanded(path) }
             }
@@ -277,15 +284,7 @@ struct PaneTableView: NSViewRepresentable {
             actions.onOpen(rows[row])
         }
 
-        // MARK: Cells
-
-        static func text(for item: FileItem, column: PaneColumn) -> String {
-            switch column {
-            case .name: item.name
-            case .size: item.size?.formatted(.byteCount(style: .file)) ?? "—"
-            case .modified: item.modified?.formatted(date: .numeric, time: .shortened) ?? "—"
-            }
-        }
+        // MARK: Cells (texts and badges: PaneTableView+Cells.swift)
 
         /// Creates a reusable cell. `makeView(withIdentifier:)` returns recycled cells after the first screenful.
         private static func makeCell(for column: PaneColumn) -> NSTableCellView {

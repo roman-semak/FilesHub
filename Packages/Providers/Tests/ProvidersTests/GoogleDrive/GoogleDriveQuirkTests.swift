@@ -36,6 +36,34 @@ struct GoogleDriveQuirkTests {
         #expect(try await !provider.isDuplicate(path("/D/b.txt")))
     }
 
+    @Test func duplicatesAreAnnotatedWithAWarning() async throws {
+        let provider = try await setup.provider()
+        #expect(provider.capabilities.contains(.annotations))
+        setup.fake.add("/D", "a.txt", data: Data("first".utf8))
+        setup.fake.add("/D", "a.txt", data: Data("second".utf8))
+        setup.fake.add("/D", "b.txt", data: Data("b".utf8))
+        setup.fake.add("/E", "c.txt", data: Data("c".utf8))
+        let items = try await provider.listAll(path("/D")) + provider.listAll(path("/E"))
+        let calls = setup.fake.calls.count
+        let notes = await provider.annotations(for: items)
+        #expect(try Set(notes.keys) == [path("/D/a.txt"), path("/D/a (2).txt")])
+        let note = try #require(notes[path("/D/a (2).txt")])
+        #expect(note.severity == .warning)
+        #expect(note.message == GoogleDriveProvider.duplicateMessage(drive: "a.txt", shown: "a (2).txt"))
+        #expect(note.message.contains("a (2).txt"))
+        // Answered from the listings just made: no requests.
+        #expect(setup.fake.calls.count == calls)
+    }
+
+    @Test func itemsOfFoldersNotListedGetNoAnnotation() async throws {
+        let provider = try await setup.provider()
+        setup.fake.add("/D", "a.txt")
+        setup.fake.add("/D", "a.txt")
+        let unlisted = try [FileItem(path: path("/D/a.txt"), kind: .file), FileItem(path: .root, kind: .directory)]
+        #expect(await provider.annotations(for: unlisted).isEmpty)
+        #expect(await provider.annotations(for: []).isEmpty)
+    }
+
     @Test func numbersSkipNamesThatAreTaken() async throws {
         let provider = try await setup.provider()
         setup.fake.add("/D", "a.txt", data: Data("first".utf8))

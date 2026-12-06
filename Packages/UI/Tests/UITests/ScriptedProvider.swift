@@ -91,6 +91,12 @@ struct ScriptedProvider: FileSystemProvider {
     }
 }
 
+extension ScriptedProvider: AnnotatingProvider {
+    func annotations(for items: [FileItem]) async -> [VFSPath: ItemAnnotation] {
+        await base.annotations(for: items)
+    }
+}
+
 /// Keeps the continuation of every watch stream so tests can emit events.
 /// `@unchecked Sendable`: the dictionary is protected by `lock`.
 final class WatchHub: @unchecked Sendable {
@@ -113,6 +119,7 @@ extension PaneViewModel {
     func settle() async {
         await loadTask?.value
         await republishTask?.value
+        await annotationTask?.value
     }
 
     /// Waits until the watcher has scheduled a flush, then waits for the flush itself.

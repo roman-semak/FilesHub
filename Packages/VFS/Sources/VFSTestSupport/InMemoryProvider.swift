@@ -15,11 +15,15 @@ public actor InMemoryProvider: FileSystemProvider {
     }
 
     public nonisolated let id: ProviderID
-    public nonisolated let capabilities: ProviderCapabilities = [.readWrite, .randomAccess, .trash, .nativeCopy]
+    public nonisolated let capabilities: ProviderCapabilities = [
+        .readWrite, .randomAccess, .trash, .nativeCopy, .annotations,
+    ]
 
     private let batchSize: Int
     let chunkSize: Int
     var nodes: [VFSPath: Node] = [.root: .directory(created: .now)]
+    /// Notes set with ``annotate(_:with:)`` (see ``AnnotatingProvider``).
+    var notes: [VFSPath: ItemAnnotation] = [:]
 
     /// - Parameters:
     ///   - batchSize: items per `list` batch. Keep it small in tests to exercise batching.
