@@ -17,8 +17,8 @@ covers every string added before it.
 | C ✅ | **Onboarding.** A first-launch window: what DualPane is, Full Disk Access (why, how to grant it, check the state, open System Settings), default keymap choice (Total Commander or Finder-like), theme, and a short tour of the core keys. Reopen it from Help. Shown once per major version. | UI/Onboarding, App | state machine, "shown once" flag, FDA check stubbed |
 | D ✅ | **Plugin system (JavaScriptCore).** Plugins are folders with `manifest.json` + `main.js` in `~/Library/Application Support/DualPane/Plugins`. A plugin can add commands (palette and keymap), read the selection and paths, run file operations through the operation engine (never direct writes), and show messages. Each plugin runs in its own `JSContext` on its own actor, with a time limit per call and no network or file access beyond the API. Plugins are disabled until the user enables them. ADR 0016. Providers written in JS are out of scope for M7. | Plugins (new), UI, App | manifest parsing, API surface, time limit, errors from JS, disabled by default, operations go through the engine |
 | E ✅ | **en/uk localization audit.** Every user-visible string goes through `String(localized:)`; every catalog has `uk` for every key, with no stale keys; plurals use string catalog variations; a test or script fails CI on a missing `uk` translation. | all | catalog completeness check |
-| F | **Mount remote as disk (File Provider extension).** Needs a new app extension target, its own entitlements and signing (Apple Team ID): waits for Roman. | App, new target | — |
-| G | **Licensing.** Needs a decision on the model (paid, trial, donation) and a license service account: waits for Roman. | — | — |
+| F | **Mount remote as disk (local WebDAV + `mount_webdav`).** No Apple Developer account, so no File Provider extension. Instead, a WebDAV server bound to 127.0.0.1 serves any provider, and the system `mount_webdav` mounts it in Finder (ADR 0017). | App, new target | — |
+| G ✅ | **Licensing.** Dropped: the app is free and open source (ADR 0002 amendment). | — | — |
 
 Wave 1: A, B and C in parallel. Wave 2: D and E. F and G wait for Roman.
 

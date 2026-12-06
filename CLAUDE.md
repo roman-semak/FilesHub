@@ -10,7 +10,8 @@ remote (SFTP/FTP/SMB/WebDAV) and cloud (S3, Google Drive, Dropbox) file systems 
 abstraction.
 
 - Target: macOS 14+ (Apple Silicon first, Intel supported)
-- Distribution: Developer ID + notarization + Sparkle. **Not** Mac App Store, **no App Sandbox**
+- Distribution: ad-hoc signed builds on GitHub Releases (no Apple Developer account: no Developer ID,
+  notarization, Sparkle or File Provider; ADR 0002 amendment). Free / open source. **Not** Mac App Store, **no App Sandbox**
   (a file manager needs Full Disk Access).
 - Owner: Roman — senior frontend engineer (Angular/React), newer to Swift. When you introduce a
   non-obvious Swift/AppKit pattern, add a 1–2 line comment explaining *why*, and mention it in your
@@ -148,14 +149,14 @@ protocol FileSystemProvider: Sendable {
 
 ## Roadmap (summary — details in docs/ROADMAP.md)
 
-- [ ] **M0 Foundation** — XcodeGen, packages skeleton, CI (build+test+lint), signing & notarization, Sparkle stub
+- [ ] **M0 Foundation** — XcodeGen, packages skeleton, CI (build+test+lint), ad-hoc release build, GitHub update check
 - [x] **M1 Local dual-pane MVP** — virtualized panes, columns/sorting, keyboard nav, history, tabs, sidebar, path bar, FSEvents live refresh, Quick Look, hidden files
 - [x] **M2 File operations** — copy/move/delete/rename/mkdir, operation queue (progress/pause/cancel), conflict dialog, drag & drop (incl. Finder), undo for basic ops
 - [x] **M3 Remote I** — SFTP (password, keys, ssh config), FTP/FTPS, connection manager + Keychain, edit-remote-file-locally with auto upload
 - [x] **M4 Remote II** — S3-compatible, WebDAV, SMB, Google Drive & Dropbox (OAuth); real-account checks pending
 - [x] **M5 Power tools** — folder compare & sync (dry-run preview), batch rename (patterns, counters, regex, preview), search by name/content
 - [x] **M6 Viewers & integrations** — archives as folders + create archive, built-in viewer/text editor, open in terminal, Git status column, ⌘K palette, Quick Open, app uninstaller
-- [ ] **M7 Extensibility & polish** — plugin system (JavaScriptCore), themes, keymap editor, mount remote as disk (File Provider extension), onboarding, en/uk localization, licensing; done except File Provider and licensing (wait for Roman)
+- [ ] **M7 Extensibility & polish** — plugin system (JavaScriptCore), themes, keymap editor, mount remote as disk (local WebDAV + mount_webdav), onboarding, en/uk localization; licensing dropped (free/open source); open: mount as disk
 
 ## Performance budgets (benchmarks in CI)
 - Open local folder with 100k entries: first rows visible < 300 ms, full list < 2 s
