@@ -1,5 +1,6 @@
 import AppKit
 import Core
+import Features
 import Foundation
 import Testing
 import VFS
@@ -81,7 +82,7 @@ struct TerminalTests {
 
         #expect(window.canPerform(.openInTerminal, from: .left))
         #expect(!window.canPerform(.openInTerminal, from: .right))
-        #expect(PaneKeymap.command(keyCode: 17, modifiers: [.control, .option]) == .openInTerminal)
+        #expect(Keymap.standard.paneCommand(keyCode: 17, modifiers: [.control, .option]) == .openInTerminal)
 
         window.perform(.openInTerminal, from: .right)
         window.perform(.openInTerminal, from: .left)

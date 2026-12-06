@@ -1,5 +1,6 @@
 import AppKit
 import Core
+import Features
 import Foundation
 import Operations
 import Testing
@@ -113,8 +114,8 @@ struct ArchiveUITests {
     }
 
     @Test func controlPageDownOpensAnyFileAsArchive() async throws {
-        #expect(PaneKeymap.command(keyCode: 121, modifiers: .control) == .openArchive)
-        #expect(PaneKeymap.command(keyCode: 96, modifiers: .option) == .createArchive)
+        #expect(Keymap.standard.paneCommand(keyCode: 121, modifiers: .control) == .openArchive)
+        #expect(Keymap.standard.paneCommand(keyCode: 96, modifiers: .option) == .createArchive)
         let (window, _) = try await makeWindow()
         try put(cursorOn: "a.txt", in: window.left)
         window.perform(.openArchive, from: .left)

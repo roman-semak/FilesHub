@@ -13,7 +13,7 @@ covers every string added before it.
 | # | Step | Packages | Tests |
 |---|---|---|---|
 | A ✅ | **Themes.** A `Theme` model (pane colors for text, selection, cursor row, marked items, hidden items, Git states, row stripes; pane font and size; row density) with built-in Light, Dark and "Follow system", plus user themes as JSON files in `~/Library/Application Support/DualPane/Themes`. A Settings ▸ Appearance tab to pick, duplicate and edit a theme with a live preview. Panes and path bars read the theme through the environment / a `ThemeStore`, and changes apply without a restart. Invalid theme files are reported and skipped, never crash. | Features/Themes, UI | decode/encode, defaults for missing keys, invalid files, contrast fallback, store reload |
-| B | **Keymap editor and file-based config.** A `Keymap` that maps command ids (`PaneCommand` / `WindowCommand`) to shortcuts, with the Total Commander defaults as the base layer and user overrides in `~/Library/Application Support/DualPane/keymap.json`. Conflict detection (same shortcut twice, system shortcuts like ⌘Q). Settings ▸ Keyboard tab: searchable list of commands, record a shortcut, reset one or all. Menus, the pane key handling and the palette all read the keymap, so the menu items come from the command registry (the M6 follow-up). | UI (Palette, Window, Pane), Features | defaults equal today's shortcuts, overrides, conflicts, round-trip, menus and palette agree |
+| B ✅ | **Keymap editor and file-based config.** A `Keymap` that maps command ids (`PaneCommand` / `WindowCommand`) to shortcuts, with the Total Commander defaults as the base layer and user overrides in `~/Library/Application Support/DualPane/keymap.json`. Conflict detection (same shortcut twice, system shortcuts like ⌘Q). Settings ▸ Keyboard tab: searchable list of commands, record a shortcut, reset one or all. Menus, the pane key handling and the palette all read the keymap, so the menu items come from the command registry (the M6 follow-up). | UI (Palette, Window, Pane), Features | defaults equal today's shortcuts, overrides, conflicts, round-trip, menus and palette agree |
 | C ✅ | **Onboarding.** A first-launch window: what DualPane is, Full Disk Access (why, how to grant it, check the state, open System Settings), default keymap choice (Total Commander or Finder-like), theme, and a short tour of the core keys. Reopen it from Help. Shown once per major version. | UI/Onboarding, App | state machine, "shown once" flag, FDA check stubbed |
 | D | **Plugin system (JavaScriptCore).** Plugins are folders with `manifest.json` + `main.js` in `~/Library/Application Support/DualPane/Plugins`. A plugin can add commands (palette and keymap), read the selection and paths, run file operations through the operation engine (never direct writes), and show messages. Each plugin runs in its own `JSContext` on its own actor, with a time limit per call and no network or file access beyond the API. Plugins are disabled until the user enables them. ADR 0016. Providers written in JS are out of scope for M7. | Plugins (new), UI, App | manifest parsing, API surface, time limit, errors from JS, disabled by default, operations go through the engine |
 | E | **en/uk localization audit.** Every user-visible string goes through `String(localized:)`; every catalog has `uk` for every key, with no stale keys; plurals use string catalog variations; a test or script fails CI on a missing `uk` translation. | all | catalog completeness check |
@@ -21,6 +21,56 @@ covers every string added before it.
 | G | **Licensing.** Needs a decision on the model (paid, trial, donation) and a license service account: waits for Roman. | — | — |
 
 Wave 1: A, B and C in parallel. Wave 2: D and E. F and G wait for Roman.
+
+Step B notes:
+- **Model** (`Features/Keymap`, no AppKit): `KeyShortcut` (hardware key code + ⌃⌥⇧⌘, equal by
+  code and modifiers; `"shift+cmd+n"` spelling), `KeyName` (key names ↔ ANSI key codes ↔ symbols),
+  `Keymap` (command id → ordered shortcuts; the command listed first *owns* a shared shortcut, so a
+  key runs one command; `conflicts` lists clashes), `KeymapOverrides` (JSON codec; unknown ids,
+  unparsable and reserved shortcuts are reported as `KeymapIssue` and skipped), `KeymapFile`
+  (injectable folder, atomic write), `ReservedShortcut.system` (⌘Q, ⌘H, ⌥⌘H, ⌘M, ⌘,, ⌘Tab,
+  ⌘Space, ⌘W, ⌘N, ⌘X, ⌘A, screenshots…; ⌘C / ⌘V are allowed only for copy items / paste).
+- **Ids**: `KeymapCommand` (`.pane(PaneCommand)` / `.window(WindowCommand)`), ids `pane.<case>` /
+  `window.<case>`, the same as the palette's recents. Renaming a case breaks saved keymaps; a test
+  pins the full list.
+- **Presets** (`KeymapPreset`, public): `totalCommander` (default, exactly the M6 shortcuts:
+  `PaneKeymap` + the menus, menu shortcut first; a test holds the literal table) and `finderLike`
+  (Return renames, ⌘O / ⌘↓ open, Backspace doesn't go up, no F2 / F7 / F8 / ⇧F8). The preset is the
+  `keymap.preset` `UserDefaults` key that onboarding writes (`totalCommander` | `finderLike`, unknown
+  → Total Commander); `keymap.json` only holds per-command overrides:
+  `{"version": 1, "bindings": {"pane.reload": ["f9"], "pane.newTab": []}}` (a listed command gets
+  exactly those shortcuts; `[]` unbinds).
+- **One source of truth**: `KeymapStore` (`@MainActor @Observable`, one per app, `.live()` reloads
+  on app activation and on `UserDefaults` changes) is put in the environment of the windows and
+  Settings and handed to `DualPaneCommands`. Each `DualPaneViewModel.keymap` copies it; the pane
+  table (`PaneNSTableView.keyDown`), the palette (`CommandRegistry`) and the menus read it. `PaneKeymap`
+  and `CommandInfo.shortcut` are gone.
+- **Menus** come from the registry: `MenuLayout` only says where each command goes (File, Print slot,
+  Undo/Redo, after Paste, View, Go, Commands); title, enabled state (the palette's `isAvailable`) and
+  shortcut come from the command and the keymap, and SwiftUI rebuilds them when the store changes.
+  `CompareCommands` is folded into the "Commands" menu; Quick Open moved from `PaletteCommands`.
+  A menu item shows the first shortcut its command *owns* that a menu can hold (⌘ or ⌃, or an F-key);
+  bare keys (Return, Tab, Space, arrows, letters) stay with the pane, so text fields keep them.
+  AppKit offers key equivalents to the menus before `keyDown`, so a key is handled by its menu item
+  or by the pane, never both; a test checks no two items share a key and each item's key resolves
+  to its own command, also after remapping. Tab / ← / → / ⌘C / ⌘V commands stay without menu items
+  (Edit ▸ Copy / Paste still reach the table through the responder chain).
+- **Settings ▸ Keyboard** (`KeyboardSettingsView` + `KeyboardSettingsModel`): keyboard style picker,
+  search (title, id or shortcut), commands grouped by category, removable shortcut chips, "Add"
+  records the next key press with an `NSEvent` local monitor (Esc cancels; the event is swallowed, so
+  ⌘Q is recorded and refused), reset one / Reset All… (confirmation), "Reveal keymap.json", file
+  issues and save errors shown on top. Recording a key another command has moves it (the other
+  command's row says so); reserved keys are refused inline; conflicts from a hand-edited file are
+  shown on both rows. `DualPaneSettingsView` became a `TabView` (General + Keyboard; the Keyboard
+  tab shows when a store is in the environment).
+- Decisions: palette ⌘K / ⇧⌘P and the Go menu's place shortcuts (⇧⌘H, ⇧⌘D, ⇧⌘O, ⌥⌘L, ⇧⌘A) are fixed
+  and reserved, not remappable. Choosing a preset keeps the user's overrides on top. The palette and
+  Settings show the menu's shortcut when there is one, else the first owned one. Archive commands are
+  now unavailable in the palette too when the window has no archive service (matching the menus),
+  and the uninstaller sheet counts as a dialog for the palette.
+- Not verified by hand: menus rebuilding live, the recorder and VoiceOver output in the running app
+  (covered by model tests only). Menu key equivalents are character-based, so on non-US layouts a
+  menu shortcut may not fire and the pane's key-code lookup handles it instead (same as M6).
 
 Step C notes:
 - `UI/Onboarding`: `OnboardingScene` (a single-instance `Window`, id `onboarding`, 600×460),

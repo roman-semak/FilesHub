@@ -1,7 +1,5 @@
-import AppKit
-
-/// Everything a pane can do from the keyboard. Menus, the key map and (in M6) the ⌘K palette all
-/// dispatch these, so each action is defined once.
+/// Everything a pane can do from the keyboard. Menus, the keymap (``KeymapPreset``) and the ⌘K
+/// palette all dispatch these, so each action is defined once.
 public enum PaneCommand: String, CaseIterable, Sendable {
     /// Open the folder (or file) under the cursor.
     case open
@@ -87,74 +85,5 @@ public enum PaneCommand: String, CaseIterable, Sendable {
              .openArchive, .createArchive: true
         default: false
         }
-    }
-}
-
-/// Default key bindings (Total Commander + Finder conventions). It's a table, so the M7 keymap editor can replace it.
-///
-/// Bindings use hardware key codes, not characters. With a Ukrainian layout the `[` key produces
-/// "х", so character-based matching would break ⌘[ for half our users.
-public enum PaneKeymap {
-    struct Binding {
-        let keyCode: UInt16
-        let modifiers: NSEvent.ModifierFlags
-        let command: PaneCommand
-    }
-
-    private static let relevantModifiers: NSEvent.ModifierFlags = [.command, .shift, .option, .control]
-
-    static let bindings: [Binding] = [
-        Binding(keyCode: 36, modifiers: [], command: .open), // Return
-        Binding(keyCode: 76, modifiers: [], command: .open), // keypad Enter
-        Binding(keyCode: 125, modifiers: [.command], command: .open), // ⌘↓ (Finder)
-        Binding(keyCode: 51, modifiers: [], command: .goUp), // Backspace (Total Commander)
-        Binding(keyCode: 126, modifiers: [.command], command: .goUp), // ⌘↑ (Finder)
-        Binding(keyCode: 33, modifiers: [.command], command: .back), // ⌘[
-        Binding(keyCode: 30, modifiers: [.command], command: .forward), // ⌘]
-        Binding(keyCode: 48, modifiers: [], command: .switchPane), // Tab
-        Binding(keyCode: 48, modifiers: [.shift], command: .switchPane), // ⇧Tab
-        Binding(keyCode: 47, modifiers: [.command, .shift], command: .toggleHidden), // ⌘⇧.
-        Binding(keyCode: 15, modifiers: [.command], command: .reload), // ⌘R
-        Binding(keyCode: 49, modifiers: [], command: .quickLook), // Space (Finder)
-        Binding(keyCode: 16, modifiers: [.command], command: .quickLook), // ⌘Y (Finder)
-        Binding(keyCode: 49, modifiers: [.option], command: .calculateSizes), // ⌥Space
-        Binding(keyCode: 1, modifiers: [.command, .option], command: .calculateSizes), // ⌥⌘S
-        Binding(keyCode: 124, modifiers: [], command: .expand), // → (Finder list view)
-        Binding(keyCode: 123, modifiers: [], command: .collapse), // ←
-        Binding(keyCode: 17, modifiers: [.command], command: .newTab), // ⌘T
-        Binding(keyCode: 13, modifiers: [.control], command: .closeTab), // ⌃W (Total Commander)
-        Binding(keyCode: 48, modifiers: [.control], command: .nextTab), // ⌃Tab
-        Binding(keyCode: 48, modifiers: [.control, .shift], command: .previousTab), // ⌃⇧Tab
-        Binding(keyCode: 30, modifiers: [.command, .shift], command: .nextTab), // ⇧⌘] (Finder)
-        Binding(keyCode: 33, modifiers: [.command, .shift], command: .previousTab), // ⇧⌘[ (Finder)
-        // File operations: Total Commander F-keys, plus Finder's shortcuts.
-        Binding(keyCode: 99, modifiers: [], command: .view), // F3
-        Binding(keyCode: 118, modifiers: [], command: .edit), // F4
-        Binding(keyCode: 118, modifiers: [.shift], command: .editBuiltIn), // ⇧F4
-        Binding(keyCode: 96, modifiers: [], command: .copyToOtherPane), // F5
-        Binding(keyCode: 97, modifiers: [], command: .moveToOtherPane), // F6
-        Binding(keyCode: 97, modifiers: [.shift], command: .rename), // ⇧F6
-        Binding(keyCode: 120, modifiers: [], command: .rename), // F2
-        Binding(keyCode: 46, modifiers: [.control], command: .batchRename), // ⌃M (Total Commander)
-        Binding(keyCode: 98, modifiers: [], command: .newFolder), // F7
-        Binding(keyCode: 45, modifiers: [.command, .shift], command: .newFolder), // ⇧⌘N (Finder)
-        Binding(keyCode: 45, modifiers: [.command, .option], command: .newFile), // ⌥⌘N
-        Binding(keyCode: 100, modifiers: [], command: .trash), // F8
-        Binding(keyCode: 51, modifiers: [.command], command: .trash), // ⌘⌫ (Finder)
-        Binding(keyCode: 100, modifiers: [.shift], command: .deletePermanently), // ⇧F8
-        Binding(keyCode: 51, modifiers: [.command, .option], command: .deletePermanently), // ⌥⌘⌫ (Finder)
-        Binding(keyCode: 8, modifiers: [.command], command: .copyItems), // ⌘C
-        Binding(keyCode: 9, modifiers: [.command], command: .paste), // ⌘V
-        Binding(keyCode: 9, modifiers: [.command, .option], command: .moveHere), // ⌥⌘V (Finder)
-        Binding(keyCode: 98, modifiers: [.option], command: .search), // ⌥F7 (Total Commander)
-        Binding(keyCode: 17, modifiers: [.control, .option], command: .openInTerminal), // ⌃⌥T
-        Binding(keyCode: 121, modifiers: [.control], command: .openArchive), // ⌃PageDown (Total Commander)
-        Binding(keyCode: 96, modifiers: [.option], command: .createArchive), // ⌥F5 (Total Commander)
-    ]
-
-    /// The command bound to a key press, if any.
-    public static func command(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) -> PaneCommand? {
-        let pressed = modifiers.intersection(relevantModifiers)
-        return bindings.first { $0.keyCode == keyCode && $0.modifiers == pressed }?.command
     }
 }

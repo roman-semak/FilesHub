@@ -1,4 +1,5 @@
 import Core
+import Features
 import Foundation
 import Testing
 import VFS
@@ -334,20 +335,20 @@ struct DualPaneViewModelTests {
 
 struct PaneKeymapTests {
     @Test func defaultBindings() {
-        #expect(PaneKeymap.command(keyCode: 36, modifiers: []) == .open)
-        #expect(PaneKeymap.command(keyCode: 51, modifiers: []) == .goUp)
-        #expect(PaneKeymap.command(keyCode: 126, modifiers: .command) == .goUp)
-        #expect(PaneKeymap.command(keyCode: 33, modifiers: .command) == .back)
-        #expect(PaneKeymap.command(keyCode: 48, modifiers: .shift) == .switchPane)
-        #expect(PaneKeymap.command(keyCode: 47, modifiers: [.command, .shift]) == .toggleHidden)
-        #expect(PaneKeymap.command(keyCode: 49, modifiers: []) == .quickLook)
-        #expect(PaneKeymap.command(keyCode: 16, modifiers: .command) == .quickLook)
-        #expect(PaneKeymap.command(keyCode: 17, modifiers: .command) == .newTab)
-        #expect(PaneKeymap.command(keyCode: 48, modifiers: .control) == .nextTab)
-        #expect(PaneKeymap.command(keyCode: 48, modifiers: [.control, .shift]) == .previousTab)
+        #expect(Keymap.standard.paneCommand(keyCode: 36, modifiers: []) == .open)
+        #expect(Keymap.standard.paneCommand(keyCode: 51, modifiers: []) == .goUp)
+        #expect(Keymap.standard.paneCommand(keyCode: 126, modifiers: .command) == .goUp)
+        #expect(Keymap.standard.paneCommand(keyCode: 33, modifiers: .command) == .back)
+        #expect(Keymap.standard.paneCommand(keyCode: 48, modifiers: .shift) == .switchPane)
+        #expect(Keymap.standard.paneCommand(keyCode: 47, modifiers: [.command, .shift]) == .toggleHidden)
+        #expect(Keymap.standard.paneCommand(keyCode: 49, modifiers: []) == .quickLook)
+        #expect(Keymap.standard.paneCommand(keyCode: 16, modifiers: .command) == .quickLook)
+        #expect(Keymap.standard.paneCommand(keyCode: 17, modifiers: .command) == .newTab)
+        #expect(Keymap.standard.paneCommand(keyCode: 48, modifiers: .control) == .nextTab)
+        #expect(Keymap.standard.paneCommand(keyCode: 48, modifiers: [.control, .shift]) == .previousTab)
         // Irrelevant flags (caps lock, function) are ignored; extra real modifiers are not.
-        #expect(PaneKeymap.command(keyCode: 36, modifiers: [.capsLock]) == .open)
-        #expect(PaneKeymap.command(keyCode: 36, modifiers: [.option]) == nil)
-        #expect(PaneKeymap.command(keyCode: 0, modifiers: []) == nil, "plain letters are left for type-select")
+        #expect(Keymap.standard.paneCommand(keyCode: 36, modifiers: [.capsLock]) == .open)
+        #expect(Keymap.standard.paneCommand(keyCode: 36, modifiers: [.option]) == nil)
+        #expect(Keymap.standard.paneCommand(keyCode: 0, modifiers: []) == nil, "plain letters are left for type-select")
     }
 }

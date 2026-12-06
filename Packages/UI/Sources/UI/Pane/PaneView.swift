@@ -1,5 +1,6 @@
 import AppKit
 import Core
+import Features
 import SwiftUI
 
 /// One pane: current path, the file table, a status bar and an error overlay.
@@ -7,7 +8,9 @@ struct PaneView: View {
     let model: PaneViewModel
     let isActive: Bool
     let title: String
-    let onCommand: @MainActor (PaneCommand) -> Void
+    let onCommand: @MainActor (KeymapCommand) -> Void
+    /// The active keymap.
+    var keymap = Keymap.standard
     let onActivate: @MainActor () -> Void
     var onDrop: @MainActor (FilePasteboard.Content, VFSPath, DropDecision) -> Bool = { _, _, _ in false }
     /// The app's themes. Optional in the environment, so previews and tests work without one.
@@ -42,6 +45,7 @@ struct PaneView: View {
                         onOpen: { model.open($0) },
                         onSort: { model.sortOrder = $0 },
                         onCommand: onCommand,
+                        keymap: keymap,
                         onFocus: onActivate,
                         previewURL: { model.previewURL?($0) },
                         onToggleExpanded: { model.toggleExpanded($0) },

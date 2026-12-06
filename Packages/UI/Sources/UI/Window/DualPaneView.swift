@@ -4,6 +4,9 @@ import SwiftUI
 public struct DualPaneView: View {
     private let model: DualPaneViewModel
     @Environment(\.controlActiveState) private var controlActiveState
+    /// The app's keymap, if the app provides one (previews and tests don't). The optional form of
+    /// `@Environment(Type.self)` returns `nil` instead of crashing when nothing was injected.
+    @Environment(KeymapStore.self) private var keymapStore: KeymapStore?
 
     /// Creates the view. Call order doesn't matter: both panes start loading when it appears.
     public init(model: DualPaneViewModel) {
@@ -118,6 +121,12 @@ public struct DualPaneView: View {
         // Lets the menu bar (DualPaneCommands) reach the model of the focused window.
         .focusedSceneValue(\.dualPane, model)
         .onAppear { model.start() }
+        // Each window keeps a copy of the active keymap; `initial: true` also copies it on appear.
+        .onChange(of: keymapStore?.keymap, initial: true) { _, keymap in
+            if let keymap {
+                model.keymap = keymap
+            }
+        }
     }
 
     private func pane(_ side: DualPaneViewModel.Side, title: String) -> some View {
@@ -132,6 +141,7 @@ public struct DualPaneView: View {
                 isActive: model.activeSide == side,
                 title: title,
                 onCommand: { model.perform($0, from: side) },
+                keymap: model.keymap,
                 onActivate: { model.activate(side) },
                 onDrop: { content, folder, decision in
                     model.drop(content, into: folder, on: side, isMove: decision == .move)

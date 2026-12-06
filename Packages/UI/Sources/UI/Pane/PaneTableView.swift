@@ -9,7 +9,9 @@ struct PaneTableActions {
     var onSelect: @MainActor (Set<VFSPath>, VFSPath?) -> Void = { _, _ in }
     var onOpen: @MainActor (FileItem) -> Void = { _ in }
     var onSort: @MainActor (FileSortOrder) -> Void = { _ in }
-    var onCommand: @MainActor (PaneCommand) -> Void = { _ in }
+    var onCommand: @MainActor (KeymapCommand) -> Void = { _ in }
+    /// The active keymap, which turns key presses into commands.
+    var keymap = Keymap.standard
     var onFocus: @MainActor () -> Void = {}
     var previewURL: @MainActor (FileItem) -> URL? = { _ in nil }
     var onToggleExpanded: @MainActor (VFSPath) -> Void = { _ in }
@@ -126,6 +128,7 @@ struct PaneTableView: NSViewRepresentable {
             tableView.target = self
             tableView.doubleAction = #selector(doubleClicked(_:))
             tableView.onCommand = { [weak self] in self?.actions.onCommand($0) }
+            tableView.commandForKey = { [weak self] in self?.actions.keymap.command(keyCode: $0, modifiers: $1) }
             tableView.onFocus = { [weak self] in self?.actions.onFocus() }
             tableView.previewController = self
             tableView.registerForDraggedTypes([.fileURL, FilePasteboard.itemType])

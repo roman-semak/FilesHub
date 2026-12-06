@@ -41,8 +41,8 @@ struct SearchUITests {
 
     @Test func searchCommandOpensSearchForTheActivePane() async throws {
         let window = try await makeWindow()
-        #expect(PaneKeymap.command(keyCode: 98, modifiers: .option) == .search)
-        #expect(PaneKeymap.command(keyCode: 98, modifiers: []) == .newFolder)
+        #expect(Keymap.standard.paneCommand(keyCode: 98, modifiers: .option) == .search)
+        #expect(Keymap.standard.paneCommand(keyCode: 98, modifiers: []) == .newFolder)
         window.activate(.right)
         window.perform(.search, from: .right)
         #expect(window.isSearchShown)

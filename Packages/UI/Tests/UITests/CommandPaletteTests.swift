@@ -1,5 +1,6 @@
 import AppKit
 import Core
+import Features
 import Foundation
 import Testing
 import VFS
@@ -60,19 +61,19 @@ struct CommandPaletteTests {
         #expect(ids.count == CommandRegistry.descriptors(for: window).count, "ids are unique")
     }
 
-    @Test func shownShortcutsAreTheBoundOnes() {
-        // Menu-only shortcuts (the pane key map has another key for these).
-        let menuOnly: Set<PaneCommand> = [.search]
-        for command in PaneCommand.allCases where !menuOnly.contains(command) {
-            guard let shortcut = command.info.shortcut else { continue }
+    @Test func shownShortcutsAreTheBoundOnes() async throws {
+        let window = try await makeWindow()
+        for descriptor in CommandRegistry.descriptors(for: window) {
+            guard let shortcut = descriptor.shortcut, let command = KeymapCommand(id: descriptor.id) else { continue }
             #expect(
-                PaneKeymap.command(keyCode: shortcut.keyCode, modifiers: shortcut.eventModifiers) == command,
+                window.keymap.command(keyCode: shortcut.keyCode, modifiers: shortcut.eventModifiers) == command,
                 "\(command) shows \(shortcut.displayString)"
             )
         }
-        #expect(PaneCommand.newFolder.info.shortcut?.displayString == "⇧⌘N")
-        #expect(PaneCommand.copyToOtherPane.info.shortcut?.displayString == "F5")
-        #expect(PaneCommand.deletePermanently.info.shortcut?.displayString == "⌥⌘⌫")
+        let shown = Dictionary(uniqueKeysWithValues: CommandRegistry.descriptors(for: window).map { ($0.id, $0) })
+        #expect(shown["pane.newFolder"]?.shortcut?.displayString == "⇧⌘N")
+        #expect(shown["pane.copyToOtherPane"]?.shortcut?.displayString == "F5")
+        #expect(shown["pane.deletePermanently"]?.shortcut?.displayString == "⌥⌘⌫")
     }
 
     @Test func enabledStateFollowsCursorAndCapabilities() async throws {

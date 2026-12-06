@@ -22,6 +22,8 @@ struct DualPaneApp: App {
     @State private var onboarding = OnboardingModel.live()
     /// Pane themes, shared by all windows and Settings (user themes live in Application Support).
     @State private var themes = ThemeController(store: ThemeStore())
+    /// The active keymap (preset + keymap.json), shared by every window, the menus and Settings.
+    @State private var keymap = KeymapStore.live()
     /// `@NSApplicationDelegateAdaptor` lets a SwiftUI app keep an AppKit delegate (here: the quit check).
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
@@ -41,6 +43,7 @@ struct DualPaneApp: App {
                 .presentsOnboardingAtLaunch(onboarding)
                 // Panes and path bars read the theme from the environment and follow its changes.
                 .environment(themes)
+                .environment(keymap)
         }
         .commands {
             CommandGroup(after: .appInfo) {
@@ -49,14 +52,14 @@ struct DualPaneApp: App {
                 }
                 .disabled(!updater.canCheckForUpdates)
             }
-            DualPaneCommands()
-            CompareCommands()
+            DualPaneCommands(keymap: keymap)
             PaletteCommands()
             OnboardingCommands()
         }
         Settings {
             DualPaneSettingsView()
                 .environment(themes)
+                .environment(keymap)
         }
         OnboardingScene(model: onboarding)
     }

@@ -19,9 +19,9 @@ struct ViewerTests {
     }
 
     @Test func keysOpenTheViewerAndEditor() {
-        #expect(PaneKeymap.command(keyCode: 99, modifiers: []) == .view)
-        #expect(PaneKeymap.command(keyCode: 118, modifiers: []) == .edit)
-        #expect(PaneKeymap.command(keyCode: 118, modifiers: [.shift]) == .editBuiltIn)
+        #expect(Keymap.standard.paneCommand(keyCode: 99, modifiers: []) == .view)
+        #expect(Keymap.standard.paneCommand(keyCode: 118, modifiers: []) == .edit)
+        #expect(Keymap.standard.paneCommand(keyCode: 118, modifiers: [.shift]) == .editBuiltIn)
         #expect(PaneCommand.view.isWindowCommand && PaneCommand.editBuiltIn.isWindowCommand)
     }
 

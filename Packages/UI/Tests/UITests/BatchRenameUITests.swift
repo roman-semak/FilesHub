@@ -114,7 +114,7 @@ struct BatchRenameUITests {
     }
 
     @Test func commandIsKeyboardReachableAndNeedsRename() {
-        #expect(PaneKeymap.command(keyCode: 46, modifiers: [.control]) == .batchRename)
+        #expect(Keymap.standard.paneCommand(keyCode: 46, modifiers: [.control]) == .batchRename)
         #expect(PaneCommand.batchRename.isWindowCommand)
         #expect(PaneCommand.batchRename.isSupported(active: [.move], other: [], sameProvider: true))
         #expect(!PaneCommand.batchRename.isSupported(active: [.write], other: [], sameProvider: true))
