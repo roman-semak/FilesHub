@@ -26,7 +26,10 @@ extension DualPaneViewModel {
             startTransfer(from: side, isMove: command == .moveToOtherPane)
         case .rename:
             guard let item = pane.cursorItem, let folder = item.path.parent else { break }
-            prompt = .name(NameDraft(purpose: .rename(item), provider: pane.provider, folder: folder, name: item.name))
+            // A results pane renames the real file, so the dialog works on the searched file system.
+            prompt = .name(NameDraft(
+                purpose: .rename(item), provider: pane.operationProvider, folder: folder, name: item.name
+            ))
         case .newFolder, .newFile:
             let isFolder = command == .newFolder
             prompt = .name(NameDraft(
@@ -40,7 +43,11 @@ extension DualPaneViewModel {
         case .deletePermanently:
             let items = pane.operationTargets
             if !items.isEmpty {
-                prompt = .deletion(DeletionDraft(provider: pane.provider, items: items, trashUnavailable: false))
+                prompt = .deletion(DeletionDraft(
+                    provider: pane.operationProvider,
+                    items: items,
+                    trashUnavailable: false
+                ))
             }
         case .copyItems:
             copyToPasteboard(from: pane)
@@ -60,7 +67,7 @@ extension DualPaneViewModel {
         let items = source.operationTargets
         guard !items.isEmpty else { return }
         prompt = .transfer(TransferDraft(
-            isMove: isMove, source: source.provider, items: items,
+            isMove: isMove, source: source.operationProvider, items: items,
             destination: target.provider, destinationPath: target.path.string
         ))
     }
@@ -135,12 +142,13 @@ extension DualPaneViewModel {
     private func moveToTrash(from pane: PaneViewModel) {
         let items = pane.operationTargets
         guard !items.isEmpty else { return }
-        guard pane.provider.capabilities.contains(.trash) else {
+        let provider = pane.operationProvider
+        guard provider.capabilities.contains(.trash) else {
             // Never fall back to deleting silently: ask first.
-            prompt = .deletion(DeletionDraft(provider: pane.provider, items: items, trashUnavailable: true))
+            prompt = .deletion(DeletionDraft(provider: provider, items: items, trashUnavailable: true))
             return
         }
-        let request = OperationRequest.trash(pane.provider, items.map(\.path))
+        let request = OperationRequest.trash(provider, items.map(\.path))
         Task { await history.run(request) }
     }
 
@@ -161,7 +169,12 @@ extension DualPaneViewModel {
     private func copyToPasteboard(from pane: PaneViewModel) {
         let items = pane.operationTargets
         guard !items.isEmpty else { return }
-        FilePasteboard.write(items, provider: pane.provider.id, fileURL: { pane.previewURL?($0) }, to: pasteboard)
+        FilePasteboard.write(
+            items,
+            provider: pane.operationProvider.id,
+            fileURL: { pane.previewURL?($0) },
+            to: pasteboard
+        )
     }
 
     private func paste(into pane: PaneViewModel, isMove: Bool) {
@@ -190,14 +203,15 @@ extension DualPaneViewModel {
         let paths: [VFSPath]
         switch content {
         case let .items(providerID, items):
-            source = [left, right].first { $0.provider.id == providerID }?.provider
+            source = [left, right].first { $0.operationProvider.id == providerID }?.operationProvider
                 ?? fileURLProvider.flatMap { $0.id == providerID ? $0 : nil }
             paths = items
         case let .fileURLs(items):
             source = fileURLProvider
             paths = items
         }
-        guard let source else { return false }
+        // A results pane is read-only: nothing can be pasted or dropped into it.
+        guard let source, !pane.isResultsList else { return false }
         let transfer = Transfer(from: source, items: paths, to: pane.provider, folder: folder)
         if isMove, MoveSafety.isCopyThenDelete(from: source, to: pane.provider) {
             // Paste and drop have no dialog of their own, so this one asks before the move starts.

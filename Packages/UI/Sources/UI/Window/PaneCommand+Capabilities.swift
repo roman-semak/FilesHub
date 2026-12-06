@@ -4,18 +4,29 @@ extension PaneCommand {
     /// Whether the file systems involved can do this command at all. Menus disable it otherwise,
     /// and the keyboard just beeps.
     /// - Parameters:
-    ///   - active: capabilities of the pane the command comes from (for paste: where items land).
-    ///   - other: capabilities of the other pane (the destination of F5/F6).
+    ///   - active: capabilities of the file system the pane's *items* are on (what rename, Trash and
+    ///     F6 act on).
+    ///   - other: capabilities of the other pane's folder (the destination of F5/F6).
     ///   - sameProvider: both panes show the same file system, so F6 is a `move` there.
-    func isSupported(active: ProviderCapabilities, other: ProviderCapabilities, sameProvider: Bool) -> Bool {
-        switch self {
-        case .rename, .batchRename: active.contains(.move)
-        case .newFolder: active.contains(.makeDirectory)
-        case .newFile, .paste, .moveHere: active.contains(.write)
+    ///   - folder: capabilities of the pane's own folder, which creating things (new folder, paste,
+    ///     batch rename) needs. It differs from `active` only in a search-results pane, whose
+    ///     folder is read-only while its items are real files. `nil` means the same as `active`.
+    func isSupported(
+        active: ProviderCapabilities,
+        other: ProviderCapabilities,
+        sameProvider: Bool,
+        folder: ProviderCapabilities? = nil
+    ) -> Bool {
+        let folder = folder ?? active
+        return switch self {
+        case .rename: active.contains(.move)
+        case .batchRename: folder.contains(.move)
+        case .newFolder: folder.contains(.makeDirectory)
+        case .newFile, .paste, .moveHere: folder.contains(.write)
         case .trash, .deletePermanently: active.contains(.delete)
         case .copyToOtherPane: other.contains(.write)
         // The archive goes to the other pane, or next to the items when the other pane is read-only.
-        case .createArchive: other.contains(.write) || active.contains(.write)
+        case .createArchive: other.contains(.write) || folder.contains(.write)
         case .moveToOtherPane:
             // Across file systems a move is a copy and then a delete of the source.
             if sameProvider {
@@ -43,10 +54,12 @@ public extension DualPaneViewModel {
         if command == .openInTerminal {
             return showsLocalDisk(side)
         }
-        let active = pane(side).provider
+        let source = pane(side)
+        let active = source.operationProvider
         let other = pane(side.other).provider
         return command.isSupported(
-            active: active.capabilities, other: other.capabilities, sameProvider: active.id == other.id
+            active: active.capabilities, other: other.capabilities, sameProvider: active.id == other.id,
+            folder: source.provider.capabilities
         )
     }
 }

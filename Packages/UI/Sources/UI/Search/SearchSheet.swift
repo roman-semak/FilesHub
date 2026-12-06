@@ -4,11 +4,13 @@ import SwiftUI
 
 /// The search window (⌥F7 / ⌘F): a form, the streaming results and a status line.
 ///
-/// Keys: Return in a field or ⌘Return searches; Return or double-click on a result shows it in the
-/// pane (⌘R does too); Esc stops a running search, or closes the window when nothing runs.
+/// Keys: Return in a field or ⌘Return searches; Return or double-click on a result reveals it in its
+/// folder (⌘R does too); ⇧⌘Return shows all results in the pane as a read-only folder; Esc stops a
+/// running search, or closes the window when nothing runs.
 struct SearchSheet: View {
     @Bindable var model: SearchModel
     let onReveal: @MainActor (SearchHit) -> Void
+    let onShowResults: @MainActor () -> Void
     let onClose: @MainActor () -> Void
     @FocusState private var nameFocused: Bool
 
@@ -87,13 +89,19 @@ struct SearchSheet: View {
 
     private var buttons: some View {
         HStack {
-            Button(String(localized: "Show in Pane", bundle: .module)) {
+            Button(String(localized: "Reveal in Folder", bundle: .module)) {
                 if let hit = model.selection.flatMap(model.hit(at:)) {
                     onReveal(hit)
                 }
             }
             .keyboardShortcut("r")
             .disabled(model.selection == nil)
+            Button(String(localized: "Show All in Pane", bundle: .module)) { onShowResults() }
+                // The same key as the menu item (Commands ▸ Show Search Results in Pane): a sheet
+                // has its own key window, so the menu doesn't see the window's focused values here.
+                .keyboardShortcut(.return, modifiers: [.command, .shift])
+                .disabled(model.phase == .searching || model.hits.isEmpty)
+                .help(String(localized: "Show the results as a folder in the pane", bundle: .module))
             Spacer()
             if model.phase == .searching {
                 Button(String(localized: "Stop", bundle: .module)) { model.stop() }

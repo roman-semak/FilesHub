@@ -84,6 +84,10 @@ public final class PaneViewModel {
     /// Set on panes that browse an archive: going up from the archive's root calls it with this
     /// pane, and the window puts the containing folder back.
     @ObservationIgnored public var onExitRoot: (@MainActor (PaneViewModel) -> Void)?
+    /// Set on search-results panes: leaves the results for a real folder. Arguments: this pane, the
+    /// folder to show (`nil` = the one the search started from) and the item to put the cursor on.
+    /// The window sets it, because only the window can swap a tab's provider.
+    @ObservationIgnored public var onLeaveResults: (@MainActor (PaneViewModel, VFSPath?, VFSPath?) -> Void)?
 
     @ObservationIgnored var pipeline = RowPipeline()
     @ObservationIgnored private var publishedSequence = 0
@@ -165,7 +169,13 @@ public final class PaneViewModel {
 
     /// History back.
     public func goBack() {
-        guard let target = history.goBack(from: path) else { return }
+        guard let target = history.goBack(from: path) else {
+            // A results pane has no history of its own: "back" returns to the folder before the search.
+            if isResultsList {
+                onExitRoot?(self)
+            }
+            return
+        }
         load(target, selecting: nil)
     }
 
@@ -350,6 +360,7 @@ public extension PaneViewModel {
         sibling.gitStatusSource = gitStatusSource
         sibling.onOpenArchive = onOpenArchive
         sibling.onExitRoot = onExitRoot
+        sibling.onLeaveResults = onLeaveResults
         return sibling
     }
 }

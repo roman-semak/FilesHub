@@ -39,7 +39,7 @@ extension DualPaneViewModel {
         guard let archives else { return }
         Task {
             do {
-                let provider = try await archives.open(item, in: outer.provider)
+                let provider = try await archives.open(item, in: outer.operationProvider)
                 let pane = makeArchivePane(provider, named: item, outer: outer)
                 for side in [Side.left, .right] where tabs(side).contains(outer) {
                     tabs(side).replace(outer, with: pane)
@@ -103,10 +103,11 @@ extension DualPaneViewModel {
         let other = self.pane(side.other)
         let otherFolder = other.provider.capabilities.contains(.write) ? Location(other.provider, other.path) : nil
         prompt = .archive(ArchiveDraft(
-            source: pane.provider,
+            source: pane.operationProvider,
             items: items,
             folder: pane.path,
-            otherFolder: otherFolder
+            otherFolder: otherFolder,
+            allowsSameFolder: !pane.isResultsList
         ))
     }
 

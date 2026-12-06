@@ -41,6 +41,9 @@ public final class SearchModel {
     public private(set) var root: VFSPath
     /// The result selected in the table.
     public var selection: VFSPath?
+    /// The query of the current (or last) search, as it was when the search started. The form may
+    /// have been edited since.
+    public private(set) var query: SearchQuery?
 
     /// The file system searched.
     @ObservationIgnored public private(set) var provider: any FileSystemProvider
@@ -64,6 +67,7 @@ public final class SearchModel {
         selection = nil
         engine = nil
         fallback = nil
+        query = nil
         phase = .idle
         runID += 1
     }
@@ -79,6 +83,7 @@ public final class SearchModel {
         fallback = nil
         phase = .searching
         let query = form.query(root: root)
+        self.query = query
         let provider = provider
         let service = service
         // The task inherits the main actor: it only appends batches. `service.start` is a

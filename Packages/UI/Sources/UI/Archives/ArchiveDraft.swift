@@ -26,11 +26,16 @@ public struct ArchiveDraft {
 
     /// Creates a draft. The name defaults to the single item's name (without extension), or the
     /// folder's name for several items.
-    init(source: any FileSystemProvider, items: [FileItem], folder: VFSPath, otherFolder: Location?) {
+    /// - Parameter allowsSameFolder: `false` when `folder` isn't where the items are (a search
+    ///   results pane), so the archive can only go to the other pane.
+    init(
+        source: any FileSystemProvider, items: [FileItem], folder: VFSPath, otherFolder: Location?,
+        allowsSameFolder: Bool = true
+    ) {
         self.source = source
         self.items = items
         self.otherFolder = otherFolder
-        sameFolder = source.capabilities.contains(.write) ? Location(source, folder) : nil
+        sameFolder = allowsSameFolder && source.capabilities.contains(.write) ? Location(source, folder) : nil
         toOtherPane = otherFolder != nil
         name = Self.suggestedName(items: items, folder: folder)
     }

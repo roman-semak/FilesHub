@@ -33,6 +33,7 @@ struct PaneView: View {
                     selectionRequest: model.selectionRequest,
                     quickLookRequest: model.quickLookRequest,
                     root: model.path,
+                    isFlat: model.isResultsList,
                     expandedPaths: model.expandedPaths,
                     annotations: model.annotations,
                     gitStatus: model.gitStatus,
@@ -49,7 +50,7 @@ struct PaneView: View {
                         onFocus: onActivate,
                         previewURL: { model.previewURL?($0) },
                         onToggleExpanded: { model.toggleExpanded($0) },
-                        providerID: model.provider.id,
+                        providerID: model.operationProvider.id,
                         onDrop: onDrop
                     )
                 )
@@ -66,7 +67,8 @@ struct PaneView: View {
         PathBar(
             path: model.path,
             locationName: model.locationName,
-            isArchive: model.onExitRoot != nil,
+            isArchive: model.onExitRoot != nil && !model.isResultsList,
+            isResults: model.isResultsList,
             isActive: isActive,
             theme: theme
         ) { folder, child in
@@ -86,6 +88,13 @@ struct PaneView: View {
                 Text(String(localized: "Calculating sizes…", bundle: .module))
             }
             Spacer()
+            if model.isResultsList, let folder = model.cursorItem?.path.parent {
+                // Where the highlighted result lives; the rows only show file names.
+                Text(folder.string)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .help(folder.string)
+            }
             if let branch = model.gitStatus?.branch {
                 GitBranchLabel(branch: branch)
             }
