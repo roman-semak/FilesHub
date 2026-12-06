@@ -44,7 +44,7 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 - [x] Google Drive and Dropbox via OAuth (API quotas, Google app verification) — tested against in-memory fakes; a real-account check needs the client ids in `Config/Secrets.xcconfig`, and Google app verification is still open
 
 ## M5 Power tools (3–4 weeks)
-- [ ] Folder compare & sync (size / date / hash; one-way and two-way; dry-run preview)
+- [x] Folder compare & sync (size / date / hash; one-way and two-way; dry-run preview)
 - [ ] Batch rename: patterns, counters, regex, case changes, preview
 - [ ] Search by name and content (Spotlight locally, own traversal for remote)
 
