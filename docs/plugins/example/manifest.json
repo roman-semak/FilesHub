@@ -1,0 +1,13 @@
+{
+  "id": "example",
+  "name": "Example Plugin",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "description": "Shows the selection, creates a dated folder and copies the selection to the other pane.",
+  "commands": [
+    { "id": "showSelection", "title": "Show Selected Names", "shortcut": "ctrl+opt+i" },
+    { "id": "datedFolder", "title": "New Folder Named After Today" },
+    { "id": "copyOver", "title": "Copy Selection to Other Pane Without Asking" }
+  ],
+  "permissions": ["operations"]
+}

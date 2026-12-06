@@ -36,6 +36,14 @@ public struct Keymap: Sendable, Equatable {
         rebuildOwners()
     }
 
+    /// The id prefix of commands added at run time by plugins (`plugin.<pluginId>.<commandId>`).
+    public static let extensionPrefix = "plugin."
+
+    /// Whether `id` names a plugin command (which may come and go while the app runs).
+    public static func isExtensionCommand(_ id: String) -> Bool {
+        id.hasPrefix(extensionPrefix)
+    }
+
     /// All command ids, in order.
     public var commands: [String] {
         bindings.map(\.command)

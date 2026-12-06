@@ -1,6 +1,7 @@
 import AppKit
 import Core
 import Features
+import Plugins
 import Providers
 import SwiftUI
 import UI
@@ -16,12 +17,14 @@ struct MainWindowView: View {
         provider: any FileSystemProvider,
         sidebar: SidebarModel,
         remote: RemoteServices?,
-        gitStatus: (any GitStatusProviding)? = nil
+        gitStatus: (any GitStatusProviding)? = nil,
+        plugins: PluginManager? = nil
     ) {
         let panes = Self.makePanes(provider: provider, sidebar: sidebar, gitStatus: gitStatus)
         panes.servers = remote?.servers
         panes.authPrompts = remote?.prompts
         panes.remoteEdits = remote?.edits
+        panes.plugins = plugins
         _panes = State(initialValue: panes)
     }
 

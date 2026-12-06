@@ -943,6 +943,16 @@
         }
       }
     },
+    "Commands: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Команди: %@"
+          }
+        }
+      }
+    },
     "Compare": {
       "localizations": {
         "uk": {
@@ -1749,6 +1759,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Редагувати…"
+          }
+        }
+      }
+    },
+    "Enable %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увімкнути «%@»"
           }
         }
       }
@@ -3233,6 +3253,26 @@
         }
       }
     },
+    "No network or file access; files change only through DualPane’s operations.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без доступу до мережі й файлів; файли змінюються лише через операції DualPane."
+          }
+        }
+      }
+    },
+    "No plugins installed. Add a plugin folder to the Plugins folder, then Reload.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плагінів не встановлено. Додайте папку плагіна в папку Plugins і натисніть «Оновити»."
+          }
+        }
+      }
+    },
     "No remote files are being edited": {
       "localizations": {
         "uk": {
@@ -3613,6 +3653,26 @@
         }
       }
     },
+    "Plugins": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плагіни"
+          }
+        }
+      }
+    },
+    "Plugins are JavaScript you install yourself. They run only when enabled.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плагіни — це JavaScript, який ви встановлюєте самі. Вони працюють лише після увімкнення."
+          }
+        }
+      }
+    },
     "Port": {
       "localizations": {
         "uk": {
@@ -3779,6 +3839,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Будь-яка дія доступна з клавіатури та з палітри команд."
+          }
+        }
+      }
+    },
+    "Read the Plugins folder again and restart enabled plugins": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знову прочитати папку Plugins і перезапустити увімкнені плагіни"
           }
         }
       }
@@ -4079,6 +4149,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Продовжити"
+          }
+        }
+      }
+    },
+    "Reveal Plugins Folder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати папку плагінів"
           }
         }
       }
@@ -4529,6 +4609,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не шукати текст у файлах понад (МБ):"
+          }
+        }
+      }
+    },
+    "Skipped": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропущено"
           }
         }
       }
@@ -5709,6 +5799,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не вдалося обробити «%@»."
+          }
+        }
+      }
+    },
+    "“%@” failed": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Помилка в «%@»"
           }
         }
       }

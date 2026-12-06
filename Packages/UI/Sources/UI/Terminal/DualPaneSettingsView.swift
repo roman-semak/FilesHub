@@ -1,7 +1,8 @@
+import Plugins
 import SwiftUI
 
-/// The app's Settings window (⌘,): General, Appearance and Keyboard tabs. Values are stored in
-/// `UserDefaults`, theme files and `keymap.json`; never secrets.
+/// The app's Settings window (⌘,): General, Appearance, Keyboard and Plugins tabs. Values are
+/// stored in `UserDefaults`, theme files and `keymap.json`; never secrets.
 public struct DualPaneSettingsView: View {
     /// `@AppStorage` reads and writes one `UserDefaults` key and re-renders the view when it changes.
     @AppStorage(TerminalApp.preferenceKey) private var terminalApp = TerminalApp.defaultApp.rawValue
@@ -9,6 +10,8 @@ public struct DualPaneSettingsView: View {
     @Environment(ThemeController.self) private var themes: ThemeController?
     /// The app's keymap, injected with `.environment(_:)`; the Keyboard tab needs it.
     @Environment(KeymapStore.self) private var keymap: KeymapStore?
+    /// The app's plugins, injected with `.environment(_:)`; the Plugins tab needs it.
+    @Environment(PluginManager.self) private var plugins: PluginManager?
     private let installed: Set<TerminalApp>
 
     /// Creates the view. `terminal` tells which terminal apps are installed.
@@ -31,6 +34,12 @@ public struct DualPaneSettingsView: View {
             if let keymap {
                 KeyboardSettingsView(store: keymap)
                     .tabItem { Label(String(localized: "Keyboard", bundle: .module), systemImage: "keyboard") }
+            }
+            if let plugins {
+                PluginsSettingsView(manager: plugins)
+                    .tabItem {
+                        Label(String(localized: "Plugins", bundle: .module), systemImage: "puzzlepiece.extension")
+                    }
             }
         }
     }

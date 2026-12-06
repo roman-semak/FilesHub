@@ -25,6 +25,7 @@ packages:
   Operations: { path: Packages/Operations }
   Features: { path: Packages/Features }
   UI: { path: Packages/UI }
+  Plugins: { path: Packages/Plugins }
 
 targets:
   DualPane:
@@ -35,6 +36,7 @@ targets:
     dependencies:
       # App = DI wiring: it is the only place where concrete providers meet the UI.
       - package: UI
+      - package: Plugins
       - package: Features
       - package: Providers
       - package: Connections
@@ -103,3 +105,4 @@ schemes:
         - package: Operations/OperationsTests
         - package: Features/FeaturesTests
         - package: UI/UITests
+        - package: Plugins/PluginsTests

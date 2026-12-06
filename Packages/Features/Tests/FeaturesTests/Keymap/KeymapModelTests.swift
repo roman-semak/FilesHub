@@ -84,6 +84,18 @@ struct KeymapModelTests {
         #expect(issues.allSatisfy { $0.errorDescription?.isEmpty == false })
     }
 
+    @Test func pluginEntriesSurviveWhileThePluginIsMissing() throws {
+        let base = try Keymap([.init(command: "pane.reload", shortcuts: [shortcut("cmd+r")])])
+        let json = #"{"bindings": {"plugin.tools.run": ["ctrl+opt+r"]}}"#
+        let (overrides, issues) = try KeymapOverrides.decode(Data(json.utf8), known: base, reserved: [])
+        #expect(issues.isEmpty)
+        #expect(try overrides.bindings == ["plugin.tools.run": [shortcut("ctrl+opt+r")]])
+        #expect(overrides.normalized(against: base) == overrides, "kept for when the plugin comes back")
+        #expect(overrides.applied(to: base) == base, "but not applied while the keymap doesn't know it")
+        #expect(Keymap.isExtensionCommand("plugin.tools.run"))
+        #expect(!Keymap.isExtensionCommand("pane.reload"))
+    }
+
     @Test func reservedShortcutsAllowTheirOwnCommand() throws {
         let reserved = ReservedShortcut.system(copyCommand: "pane.copyItems")
         #expect(try ReservedShortcut.match(shortcut("cmd+c"), for: "pane.copyItems", in: reserved) == nil)

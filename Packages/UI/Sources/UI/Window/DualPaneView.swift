@@ -118,6 +118,7 @@ public struct DualPaneView: View {
         } message: { failure in
             Text(failure.message)
         }
+        .pluginAlerts(model)
         // Lets the menu bar (DualPaneCommands) reach the model of the focused window.
         .focusedSceneValue(\.dualPane, model)
         .onAppear { model.start() }
