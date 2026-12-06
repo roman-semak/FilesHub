@@ -93,14 +93,14 @@ struct ArchiveUITests {
         #expect(window.left.snapshot.rows.map(\.name) == ["inner"])
         #expect(opened.names.isEmpty, "an archive isn't handed to the default app")
 
-        window.left.navigate(to: try VFSPath("/inner"))
+        try window.left.navigate(to: VFSPath("/inner"))
         try await waitFor { !window.left.isLoading && window.left.snapshot.rows.count == 1 }
         window.left.goUp()
         try await waitFor { window.left.path == .root && !window.left.isLoading }
         window.left.goUp()
         try await waitFor { window.left.provider.id == memory.id && !window.left.isLoading }
-        #expect(window.left.path == (try VFSPath("/left")))
-        #expect(window.left.cursor == (try VFSPath("/left/x.zip")), "the cursor comes back to the archive")
+        #expect(try window.left.path == VFSPath("/left"))
+        #expect(try window.left.cursor == VFSPath("/left/x.zip"), "the cursor comes back to the archive")
         #expect(window.left.onExitRoot == nil, "back on the disk, not in an archive")
     }
 
@@ -142,7 +142,7 @@ struct ArchiveUITests {
             return
         }
         #expect(draft.name == "a")
-        #expect(draft.destination?.path == (try VFSPath("/right")))
+        #expect(try draft.destination?.path == VFSPath("/right"))
         #expect(draft.fileName == "a.zip")
         #expect(CreateArchiveForm.title(draft) == "Create an archive of “a.txt”")
 
@@ -159,7 +159,7 @@ struct ArchiveUITests {
         #expect(await window.confirmArchive(draft))
         try await waitFor { window.operations.items.contains { !$0.isActive } }
         let made = try await memory.readAll(VFSPath("/right/packed.tar.gz"))
-        #expect(String(decoding: made, as: UTF8.self) == "[a.txt]a<end>")
+        #expect(String(bytes: made, encoding: .utf8) == "[a.txt]a<end>")
     }
 
     @Test func createArchiveCanStayInThisFolder() async throws {
@@ -171,7 +171,7 @@ struct ArchiveUITests {
             return
         }
         draft.toOtherPane = false
-        #expect(draft.destination?.path == (try VFSPath("/left")))
+        #expect(try draft.destination?.path == VFSPath("/left"))
         #expect(await window.confirmArchive(draft))
         try await waitFor { window.operations.items.contains { !$0.isActive } }
         #expect(try await memory.stat(VFSPath("/left/a.zip")).kind == .file)

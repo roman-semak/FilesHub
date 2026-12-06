@@ -201,24 +201,6 @@ public final class PaneViewModel {
         }
     }
 
-    /// Called by the table when the user changes the selection.
-    public func userDidSelect(_ paths: Set<VFSPath>, cursor: VFSPath?) {
-        guard paths != selectedPaths || cursor != self.cursor else { return }
-        selectedPaths = paths
-        self.cursor = cursor
-    }
-
-    /// Whether ``goUp()`` goes somewhere: a parent folder, or out of an archive.
-    public var canGoUp: Bool {
-        !path.isRoot || onExitRoot != nil
-    }
-
-    /// The row under the cursor.
-    public var cursorItem: FileItem? {
-        guard let cursor else { return nil }
-        return snapshot.rows.first { $0.path == cursor }
-    }
-
     // MARK: Loading
 
     private func load(_ target: VFSPath, selecting child: VFSPath?) {

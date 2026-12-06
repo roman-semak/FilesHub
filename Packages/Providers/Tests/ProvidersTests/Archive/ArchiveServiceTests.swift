@@ -1,8 +1,8 @@
 import Core
 import Foundation
-@testable import Providers
 import Testing
 import VFS
+@testable import Providers
 
 /// Opening archives through the service (local and spooled), and creating them with the encoder.
 struct ArchiveServiceTests {

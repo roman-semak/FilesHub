@@ -49,7 +49,11 @@ public struct ArchiveProvider: FileSystemProvider {
 
     /// Opens the archive at a local `url` (tests, and archives on the local disk).
     /// - Parameter displayName: the archive's name for messages; defaults to the file name.
-    public static func open(url: URL, displayName: String? = nil, batchSize: Int = 500) async throws -> ArchiveProvider {
+    public static func open(
+        url: URL,
+        displayName: String? = nil,
+        batchSize: Int = 500
+    ) async throws -> ArchiveProvider {
         let name = displayName ?? url.lastPathComponent
         return try await open(.local(url, displayName: name), batchSize: batchSize)
     }
@@ -120,7 +124,7 @@ public struct ArchiveProvider: FileSystemProvider {
         return AsyncThrowingStream(unfolding: { try await source.next() })
     }
 
-    public func write(_ path: VFSPath, options _: WriteOptions) async throws -> any FileWriter {
+    public func write(_: VFSPath, options _: WriteOptions) async throws -> any FileWriter {
         throw VFSError.unsupported(String(localized: "write", bundle: .module))
     }
 
@@ -152,7 +156,11 @@ public struct ArchiveProvider: FileSystemProvider {
         return node
     }
 
-    private static func stream(of data: Data, range: Range<Int64>?, chunkSize: Int) -> AsyncThrowingStream<Data, Error> {
+    private static func stream(
+        of data: Data,
+        range: Range<Int64>?,
+        chunkSize: Int
+    ) -> AsyncThrowingStream<Data, Error> {
         let lower = Int(clamping: range?.lowerBound ?? 0)
         let upper = Int(clamping: min(range?.upperBound ?? Int64(data.count), Int64(data.count)))
         return AsyncThrowingStream { continuation in

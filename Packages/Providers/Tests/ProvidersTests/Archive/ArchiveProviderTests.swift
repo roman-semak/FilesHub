@@ -1,9 +1,9 @@
 import Core
 import Foundation
-@testable import Providers
 import Testing
 import VFS
 import VFSContract
+@testable import Providers
 
 /// The archive provider over fixtures made in temp folders.
 struct ArchiveProviderTests {

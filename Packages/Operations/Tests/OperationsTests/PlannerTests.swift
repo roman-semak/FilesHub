@@ -17,6 +17,7 @@ struct PlannerTests {
         return memory
     }
 
+    // swiftlint:disable:next cyclomatic_complexity
     private func describe(_ plan: Plan) -> [String] {
         plan.steps.map { step in
             switch step {

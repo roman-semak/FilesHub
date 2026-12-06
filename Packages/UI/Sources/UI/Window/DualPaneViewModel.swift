@@ -153,8 +153,6 @@ public final class DualPaneViewModel {
         case .edit: edit(from: pane(side))
         case .search: showSearch()
         case .batchRename: showBatchRename(from: side)
-        case .openArchive: openCursorAsArchive(from: side)
-        case .createArchive: showCreateArchive(from: side)
         default:
             if !performFileCommand(command, from: side) {
                 pane(side).perform(command)

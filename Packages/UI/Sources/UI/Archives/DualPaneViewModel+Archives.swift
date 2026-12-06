@@ -14,6 +14,15 @@ extension DualPaneViewModel {
         }
     }
 
+    /// Runs ⌃PageDown (open as archive) or ⌥F5 (create archive) from the pane at `side`.
+    func performArchiveCommand(_ command: PaneCommand, from side: Side) {
+        if command == .openArchive {
+            openCursorAsArchive(from: side)
+        } else {
+            showCreateArchive(from: side)
+        }
+    }
+
     /// ⌃PageDown: tries the file under the cursor as an archive, whatever its name.
     func openCursorAsArchive(from side: Side) {
         let pane = pane(side)
@@ -93,7 +102,12 @@ extension DualPaneViewModel {
         }
         let other = self.pane(side.other)
         let otherFolder = other.provider.capabilities.contains(.write) ? Location(other.provider, other.path) : nil
-        prompt = .archive(ArchiveDraft(source: pane.provider, items: items, folder: pane.path, otherFolder: otherFolder))
+        prompt = .archive(ArchiveDraft(
+            source: pane.provider,
+            items: items,
+            folder: pane.path,
+            otherFolder: otherFolder
+        ))
     }
 
     /// Queues the archive the user confirmed. Returns `false` (and shows why) for an invalid name.

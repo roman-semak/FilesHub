@@ -40,7 +40,7 @@ final class ArchiveFile: Sendable {
         guard FileManager.default.createFile(atPath: url.path, contents: nil),
               let handle = try? FileHandle(forWritingTo: url)
         else {
-            throw VFSError.permissionDenied(try VFSPath(directory.path))
+            throw try VFSError.permissionDenied(VFSPath(directory.path))
         }
         // From here on the file is owned by `file`, whose deinit deletes it on every failure path.
         let file = ArchiveFile(url: url, displayName: path.name, isTemporary: true)

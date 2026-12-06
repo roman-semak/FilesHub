@@ -60,8 +60,8 @@ struct PathBar: View {
             Text(rootOrName(folder))
         }
         .lineLimit(1)
-            .padding(.horizontal, 3)
-            .padding(.vertical, 1)
+        .padding(.horizontal, 3)
+        .padding(.vertical, 1)
     }
 
     private func rootOrName(_ folder: VFSPath) -> String {

@@ -107,14 +107,17 @@ struct ArchiveTests {
         let existing = try root.appending("dst").appending("out.zip")
         try await local.writeAll(existing, data: Data("keep me".utf8))
 
-        let skip = try await OperationRunner(.createArchive(job(local, root: root)), policy: .skip,
-                                             resolver: ScriptedResolver()).run()
+        let skip = try await OperationRunner(
+            .createArchive(job(local, root: root)),
+            policy: .skip,
+            resolver: ScriptedResolver()
+        ).run()
         #expect(skip.state.skippedCount == 1)
         #expect(try await local.readAll(existing) == Data("keep me".utf8))
 
         let keepBoth = ScriptedResolver(conflicts: [ConflictDecision(.keepBoth)])
         let result = try await OperationRunner(.createArchive(job(local, root: root)), resolver: keepBoth).run()
-        #expect(result.journal == [try .created(root.appending("dst").appending("out 2.zip"))])
+        #expect(try result.journal == [.created(root.appending("dst").appending("out 2.zip"))])
         #expect(try await local.readAll(existing) == Data("keep me".utf8))
     }
 
