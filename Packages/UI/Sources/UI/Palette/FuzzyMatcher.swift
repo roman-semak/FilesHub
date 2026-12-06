@@ -37,13 +37,13 @@ public struct FuzzyMatcher: Sendable {
     /// Score of every matched character.
     static let matchScore = 16
     /// Extra for a character right after the previous matched one.
-    static let consecutiveBonus = 12
+    static let consecutiveBonus = 14
     /// Extra for a character that starts a word (after a separator, or a camelCase hump).
     static let wordStartBonus = 10
     /// Extra when the first query character matches the candidate's first character.
     static let prefixBonus = 14
     /// Cost of starting a gap between two matched characters.
-    static let gapStartPenalty = 3
+    static let gapStartPenalty = 5
     /// Cost of every further skipped character in a gap.
     static let gapExtensionPenalty = 1
     /// Cost of each character skipped before the first match (capped).

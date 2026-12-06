@@ -1,3 +1,5 @@
+import AppKit
+
 /// A keyboard shortcut as shown next to a command (in the palette, the same as in the menu).
 public struct CommandShortcut: Hashable, Sendable {
     /// Modifier keys, in the order macOS draws them: ⌃⌥⇧⌘.
@@ -47,5 +49,17 @@ public struct CommandShortcut: Hashable, Sendable {
             (.command, String(localized: "Command", bundle: .module)),
         ]
         return (names.filter { modifiers.contains($0.0) }.map(\.1) + [key]).joined(separator: " ")
+    }
+
+    /// The modifiers as AppKit flags, to compare with key events and ``PaneKeymap``.
+    var eventModifiers: NSEvent.ModifierFlags {
+        let pairs: [(Modifiers, NSEvent.ModifierFlags)] = [
+            (.control, .control), (.option, .option), (.shift, .shift), (.command, .command),
+        ]
+        return pairs.reduce(into: []) { flags, pair in
+            if modifiers.contains(pair.0) {
+                flags.insert(pair.1)
+            }
+        }
     }
 }
