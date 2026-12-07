@@ -41,3 +41,8 @@ The owner has no Apple Developer account and will not create one. Developer ID s
 - **Mount as disk:** a local WebDAV server plus the system `mount_webdav` (ADR 0017) instead of a File Provider extension.
 - **Licensing:** the app is free and open source, so there are no license keys.
 - The planned `release.yml` with certificates and notarization above is superseded. A tag workflow that runs `scripts/release.sh` and attaches the artifacts can be added later; it needs no secrets.
+
+### Implemented (2026-12-07)
+- `scripts/release.sh` builds the ad-hoc signed Release app (signing comes from the build setting `CODE_SIGN_IDENTITY=-`) and writes `DualPane-<version>.zip` and `.dmg` to the git-ignored `build/release/`, with SHA-256 checksums.
+- Update check: `UpdateChecker`, `AppVersion` and `GitHubRelease` in `Packages/Features/Sources/Features/Updates` (SemVer comparison, JSON decoding, `GET /repos/<owner>/<repo>/releases/latest`, User-Agent `DualPane-Updater`, 10 s timeout) with tests. `GitHubReleasesUpdater` in `App/Updates` implements `UpdaterService` and shows an alert (up to date, new version with notes and "Open Download Page", or an error). It runs only from the menu item: no polling, no download.
+- The repository comes from the Info.plist key `DPUpdateRepository`. Until `project.yml` sets it, the menu item stays disabled.

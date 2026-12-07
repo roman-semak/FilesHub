@@ -10,8 +10,8 @@ import UI
 /// App entry point. It is kept thin: it builds the dependencies and hands them to the views.
 @main
 struct DualPaneApp: App {
-    /// Constructor injection target for the update mechanism. NoopUpdater until Sparkle is approved (ADR 0002).
-    private let updater: any UpdaterService = NoopUpdater()
+    /// Constructor injection target for the update mechanism: a manual check against GitHub Releases (ADR 0002).
+    private let updater: any UpdaterService = GitHubReleasesUpdater.live()
     /// The only place a concrete provider is chosen. The UI package sees just `FileSystemProvider`.
     private let localProvider: LocalProvider
     /// Standard folders and volumes for the sidebar.

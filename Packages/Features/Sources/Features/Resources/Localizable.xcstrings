@@ -371,6 +371,46 @@
         }
       }
     },
+    "GitHub answered with an unexpected status (%lld).": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub відповів несподіваним статусом (%lld)."
+          }
+        }
+      }
+    },
+    "GitHub couldn’t be reached. Check your internet connection.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося зʼєднатися з GitHub. Перевірте підключення до інтернету."
+          }
+        }
+      }
+    },
+    "GitHub is limiting requests right now. Try again later.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub тимчасово обмежує кількість запитів. Спробуйте пізніше."
+          }
+        }
+      }
+    },
+    "GitHub’s answer couldn’t be understood.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося розібрати відповідь GitHub."
+          }
+        }
+      }
+    },
     "Git’s output could not be read.": {
       "localizations": {
         "uk": {
@@ -507,6 +547,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Наступне вікно"
+          }
+        }
+      }
+    },
+    "No release has been published yet.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жодного релізу ще не опубліковано."
           }
         }
       }
@@ -867,6 +917,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цієї теми більше немає."
+          }
+        }
+      }
+    },
+    "The update check isn’t configured correctly.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірку оновлень налаштовано неправильно."
           }
         }
       }
