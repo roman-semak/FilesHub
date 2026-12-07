@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>DualPane: нативний двопанельний файловий менеджер для macOS</title>
+<meta name="description" content="DualPane: безкоштовний файловий менеджер з відкритим кодом для macOS. Дві панелі, керування з клавіатури, локальні диски, SFTP, FTP, SMB, WebDAV і хмарні сховища в одному вікні.">
+<link rel="canonical" href="https://roman-semak.github.io/FilesHub/uk/">
+<link rel="alternate" hreflang="en" href="https://roman-semak.github.io/FilesHub/">
+<link rel="alternate" hreflang="uk" href="https://roman-semak.github.io/FilesHub/uk/">
+<link rel="alternate" hreflang="x-default" href="https://roman-semak.github.io/FilesHub/">
+<meta property="og:title" content="DualPane: нативний двопанельний файловий менеджер для macOS">
+<meta property="og:description" content="DualPane: безкоштовний файловий менеджер з відкритим кодом для macOS. Дві панелі, керування з клавіатури, локальні диски, SFTP, FTP, SMB, WebDAV і хмарні сховища в одному вікні.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://roman-semak.github.io/FilesHub/uk/">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Перейти до вмісту</a>
+<header class="site-header">
+<div class="wrap bar">
+<a class="brand" href="./">DualPane</a>
+<nav aria-label="Головна навігація"><ul><li><a href="#features">Можливості</a></li><li><a href="#install">Встановлення</a></li><li><a href="#privacy">Приватність</a></li></ul></nav>
+<a class="lang" href="../" hreflang="en" lang="en">English</a>
+</div>
+</header>
+<main id="main">
+<section class="hero">
+<div class="wrap hero-grid">
+<div class="hero-copy">
+<h1>DualPane</h1>
+<p class="pitch">Швидкий двопанельний файловий менеджер для macOS з керуванням з клавіатури. Локальні теки, сервери й хмарні сховища поруч.</p>
+<p class="cta">
+<a class="btn primary" href="https://github.com/roman-semak/FilesHub/releases/latest">Завантажити для macOS</a>
+<a class="btn" href="https://github.com/roman-semak/FilesHub">Код на GitHub</a>
+</p>
+<p class="note">Безкоштовно, з відкритим кодом. macOS 14 і новіші, Apple Silicon та Intel.</p>
+</div>
+<div class="hero-art">
+<svg class="hero-svg" viewBox="0 0 720 380" role="img" aria-labelledby="hero-title">
+<title id="hero-title">Ілюстрація вікна DualPane: два списки файлів поруч, кнопки вікна macOS і ряд підказок функціональних клавіш.</title>
+<rect class="win" x="2" y="2" width="716" height="376" rx="14"/>
+<path class="wbar" d="M2 16a14 14 0 0 1 14-14h688a14 14 0 0 1 14 14v28H2z"/>
+<circle cx="24" cy="23" r="6.5" fill="#ff5f57"/><circle cx="46" cy="23" r="6.5" fill="#febc2e"/><circle cx="68" cy="23" r="6.5" fill="#28c840"/>
+<text class="tx ttl" x="360" y="27" text-anchor="middle">DualPane</text>
+<line class="sep" x1="2" y1="44" x2="718" y2="44"/>
+<g transform="translate(14 52)">
+<rect class="pane act" x="0" y="0" width="340" height="266" rx="8"/>
+<text class="tx hd" x="12" y="19">~/Projects</text>
+<g transform="translate(0 -52)">
+<path class="ico-dir" d="M18 83h7l2 2.5h9a2 2 0 0 1 2 2V95a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V85a2 2 0 0 1 2-2z"/>
+<text class="tx" x="44" y="95">Documents</text>
+<text class="tx sz" x="322" y="95" text-anchor="end">--</text>
+<rect class="sel" x="8" y="103" width="324" height="24" rx="5"/>
+<path class="ico-dir" d="M18 109h7l2 2.5h9a2 2 0 0 1 2 2V121a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V111a2 2 0 0 1 2-2z"/>
+<text class="tx-sel" x="44" y="121">Projects</text>
+<text class="tx-sel sz" x="322" y="121" text-anchor="end">--</text>
+<path class="ico-dir" d="M18 135h7l2 2.5h9a2 2 0 0 1 2 2V147a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V137a2 2 0 0 1 2-2z"/>
+<text class="tx" x="44" y="147">Downloads</text>
+<text class="tx sz" x="322" y="147" text-anchor="end">--</text>
+<rect class="ico-file" x="18" y="161" width="16" height="16" rx="3"/>
+<text class="tx" x="44" y="173">report-2026.pdf</text>
+<text class="tx sz" x="322" y="173" text-anchor="end">2.4 MB</text>
+<rect class="ico-file" x="18" y="187" width="16" height="16" rx="3"/>
+<text class="tx" x="44" y="199">notes.md</text>
+<text class="tx sz" x="322" y="199" text-anchor="end">8 KB</text>
+<rect class="ico-file" x="18" y="213" width="16" height="16" rx="3"/>
+<text class="tx" x="44" y="225">photo-001.heic</text>
+<text class="tx sz" x="322" y="225" text-anchor="end">3.1 MB</text>
+<rect class="ico-file" x="18" y="239" width="16" height="16" rx="3"/>
+<text class="tx" x="44" y="251">archive.zip</text>
+<text class="tx sz" x="322" y="251" text-anchor="end">148 MB</text>
+</g>
+</g>
+<g transform="translate(366 52)">
+<rect class="pane" x="0" y="0" width="340" height="266" rx="8"/>
+<text class="tx hd" x="12" y="19">sftp://server/var/www</text>
+<g transform="translate(0 -52)">
+<path class="ico-dir" d="M18 83h7l2 2.5h9a2 2 0 0 1 2 2V95a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V85a2 2 0 0 1 2-2z"/>
+<text class="tx" x="44" y="95">backups</text>
+<text class="tx sz" x="322" y="95" text-anchor="end">--</text>
+<path class="ico-dir" d="M18 109h7l2 2.5h9a2 2 0 0 1 2 2V121a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V111a2 2 0 0 1 2-2z"/>
+<text class="tx" x="44" y="121">www</text>
+<text class="tx sz" x="322" y="121" text-anchor="end">--</text>
+<path class="ico-dir" d="M18 135h7l2 2.5h9a2 2 0 0 1 2 2V147a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V137a2 2 0 0 1 2-2z"/>
+<text class="tx" x="44" y="147">logs</text>
+<text class="tx sz" x="322" y="147" text-anchor="end">--</text>
+<rect class="ico-file" x="18" y="161" width="16" height="16" rx="3"/>
+<text class="tx" x="44" y="173">config.yaml</text>
+<text class="tx sz" x="322" y="173" text-anchor="end">2 KB</text>
+<rect class="sel" x="8" y="181" width="324" height="24" rx="5"/>
+<rect class="ico-file" x="18" y="187" width="16" height="16" rx="3"/>
+<text class="tx-sel" x="44" y="199">deploy.sh</text>
+<text class="tx-sel sz" x="322" y="199" text-anchor="end">1 KB</text>
+<rect class="ico-file" x="18" y="213" width="16" height="16" rx="3"/>
+<text class="tx" x="44" y="225">data.csv</text>
+<text class="tx sz" x="322" y="225" text-anchor="end">12 MB</text>
+<rect class="ico-file" x="18" y="239" width="16" height="16" rx="3"/>
+<text class="tx" x="44" y="251">index.html</text>
+<text class="tx sz" x="322" y="251" text-anchor="end">6 KB</text>
+</g>
+</g>
+<line class="sep" x1="2" y1="330" x2="718" y2="330"/>
+<text class="tx sz" x="20" y="354"><tspan class="kk">F3</tspan> Перегляд</text>
+<text class="tx sz" x="136" y="354"><tspan class="kk">F4</tspan> Правка</text>
+<text class="tx sz" x="252" y="354"><tspan class="kk">F5</tspan> Копія</text>
+<text class="tx sz" x="368" y="354"><tspan class="kk">F6</tspan> Переміст.</text>
+<text class="tx sz" x="484" y="354"><tspan class="kk">F7</tspan> Нова тека</text>
+<text class="tx sz" x="600" y="354"><tspan class="kk">F8</tspan> Видалити</text>
+</svg>
+</div>
+</div>
+</section>
+
+<section id="features" class="section" aria-labelledby="features-h">
+<div class="wrap">
+<h2 id="features-h">Можливості</h2>
+<p class="lead">Усе, що потрібно серйозному файловому менеджеру, в одному нативному застосунку.</p>
+<div class="grid">
+<article class="card"><h3>Дві панелі й клавіатура</h3><p>Tab перемикає панелі. Клавіші Total Commander працюють одразу: F3 перегляд, F4 правка, F5 копіювання, F6 переміщення, F7 нова тека, F8 видалення. Звичні для Mac Cmd+C, Cmd+V і Пробіл для Quick Look теж є.</p></article>
+<article class="card"><h3>Швидкий на величезних теках</h3><p>Каталоги завантажуються порціями, а таблиця оновлюється поступово, тож тека зі 100 000 елементів не гальмує.</p></article>
+<article class="card"><h3>Віддалені сервери</h3><p>SFTP, FTP, FTPS, SMB і WebDAV відкриваються як звичайні теки. Секрети збережених підключень лежать у Keychain.</p></article>
+<article class="card"><h3>Хмарні сховища</h3><p>S3-сумісні сховища (AWS S3, Backblaze B2, Cloudflare R2, MinIO), Google Drive і Dropbox в тій самій панелі.</p></article>
+<article class="card"><h3>Безпечні операції</h3><p>Черга з прогресом, паузою й скасуванням. Копія спершу пишеться в тимчасовий файл і потім атомарно перейменовується, тож невдале копіювання не залишає недописаних файлів. Видалення за замовчуванням переносить у Кошик.</p></article>
+<article class="card"><h3>Порівняння, перейменування, пошук</h3><p>Порівняння й синхронізація тек з попереднім переглядом без змін, пакетне перейменування за шаблонами, лічильниками та regex, пошук за назвою і вмістом.</p></article>
+<article class="card"><h3>Архіви як теки</h3><p>Відкривайте zip та інші архіви як звичайні теки й створюйте нові архіви з виділених файлів.</p></article>
+<article class="card"><h3>Перегляд, редактор, Git, палітра</h3><p>Вбудований переглядач і текстовий редактор з підсвічуванням, колонка статусу Git та палітра команд Cmd+K для будь-якої дії.</p></article>
+<article class="card"><h3>Плагіни на JavaScript</h3><p>Додавайте власні команди, написані на JavaScript.</p></article>
+<article class="card"><h3>Теми й гарячі клавіші</h3><p>Змінюйте тему та перепризначайте будь-яку комбінацію в редакторі клавіш.</p></article>
+<article class="card"><h3>Віддалене сховище як диск</h3><p>Змонтуйте віддалене розташування у Finder через локальний WebDAV-сервер, щоб його бачили й інші програми.</p></article>
+<article class="card"><h3>Українська та англійська</h3><p>Інтерфейс доступний українською та англійською.</p></article>
+</div>
+</div>
+</section>
+
+<section id="install" class="section alt" aria-labelledby="install-h">
+<div class="wrap narrow">
+<h2 id="install-h">Встановлення</h2>
+<ol class="steps">
+<li>Завантажте <code>DualPane-&lt;версія&gt;.dmg</code> (або <code>.zip</code>) зі <a href="https://github.com/roman-semak/FilesHub/releases/latest">сторінки Releases</a> на GitHub.</li>
+<li>Відкрийте DMG і перетягніть <strong>DualPane</strong> до теки <strong>Програми</strong> (Applications).</li>
+<li>Перший запуск: застосунок підписаний ad hoc (без облікового запису Apple Developer), тому Gatekeeper його блокує. Або <strong>клацніть по застосунку, утримуючи Control, і виберіть Відкрити, потім ще раз Відкрити</strong>, або один раз зніміть прапорець карантину:</li>
+</ol>
+<pre><code>xattr -dr com.apple.quarantine /Applications/DualPane.app</code></pre>
+<h3>Повний доступ до диска</h3>
+<p>Він потрібен, щоб переглядати захищені теки. Відкрийте Системні налаштування, Приватність і безпека, Повний доступ до диска, увімкніть <strong>DualPane</strong> (якщо його немає в списку, додайте кнопкою <strong>+</strong>) і перезапустіть застосунок. macOS прив'язує дозвіл до підпису застосунку, а кожна збірка з підписом ad hoc підписана по-різному, тому після кожного оновлення дозвіл, можливо, доведеться видати знову: видаліть старий запис DualPane кнопкою <strong>-</strong> і додайте його заново.</p>
+<h3>Оновлення</h3>
+<p><em>DualPane, Check for Updates</em> (Перевірити оновлення) дивиться на останній реліз у GitHub і відкриває сторінку завантаження. Нічого не завантажується й не встановлюється автоматично: замініть застосунок у теці Програми самостійно.</p>
+<h3>Вимоги</h3>
+<ul class="plain"><li>macOS 14 або новіша</li><li>Mac з Apple Silicon та Intel</li></ul>
+</div>
+</section>
+
+<section id="privacy" class="section" aria-labelledby="privacy-h">
+<div class="wrap narrow">
+<h2 id="privacy-h">Приватність</h2>
+<ul class="plain"><li>Жодної телеметрії й трекерів.</li><li>Паролі та ключі зберігаються лише в Keychain macOS.</li><li><em>Перевірити оновлення</em> лише читає інформацію про останній реліз на GitHub.</li></ul>
+</div>
+</section>
+</main>
+<footer class="site-footer">
+<div class="wrap foot">
+<p>Безкоштовно, з відкритим кодом.</p>
+<ul>
+<li><a href="https://github.com/roman-semak/FilesHub">GitHub</a></li>
+<li><a href="https://github.com/roman-semak/FilesHub/releases/latest">Релізи</a></li>
+<li><a href="https://github.com/roman-semak/FilesHub/blob/main/docs/ROADMAP.md">Дорожня карта</a></li>
+<li><a href="../" hreflang="en" lang="en">English</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

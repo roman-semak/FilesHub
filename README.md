@@ -23,6 +23,11 @@ again after each update: remove the old DualPane entry with **−**, then add it
 **Updates.** *DualPane ▸ Check for Updates…* looks at the latest GitHub release and opens its download page. Nothing is
 downloaded or installed automatically; replace the app in Applications yourself.
 
+## Website
+
+The project website (English and Ukrainian) is plain static HTML and CSS in [`site/`](site/). GitHub Pages deploys it to
+<https://roman-semak.github.io/FilesHub/>; there is no build step.
+
 ## Requirements
 
 - macOS 14+, Xcode 16+ (Swift 6)

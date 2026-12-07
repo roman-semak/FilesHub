@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>DualPane: a native dual-pane file manager for macOS</title>
+<meta name="description" content="DualPane is a free, open source, keyboard-first dual-pane file manager for macOS with local, SFTP, FTP, SMB, WebDAV and cloud storage in one window.">
+<link rel="canonical" href="https://roman-semak.github.io/FilesHub/">
+<link rel="alternate" hreflang="en" href="https://roman-semak.github.io/FilesHub/">
+<link rel="alternate" hreflang="uk" href="https://roman-semak.github.io/FilesHub/uk/">
+<link rel="alternate" hreflang="x-default" href="https://roman-semak.github.io/FilesHub/">
+<meta property="og:title" content="DualPane: a native dual-pane file manager for macOS">
+<meta property="og:description" content="DualPane is a free, open source, keyboard-first dual-pane file manager for macOS with local, SFTP, FTP, SMB, WebDAV and cloud storage in one window.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://roman-semak.github.io/FilesHub/">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap bar">
+<a class="brand" href=".">DualPane</a>
+<nav aria-label="Main"><ul><li><a href="#features">Features</a></li><li><a href="#install">Install</a></li><li><a href="#privacy">Privacy</a></li></ul></nav>
+<a class="lang" href="uk/" hreflang="uk" lang="uk">Українська</a>
+</div>
+</header>
+<main id="main">
+<section class="hero">
+<div class="wrap hero-grid">
+<div class="hero-copy">
+<h1>DualPane</h1>
+<p class="pitch">A fast, keyboard-first dual-pane file manager for macOS. Local folders, servers and cloud storage side by side.</p>
+<p class="cta">
+<a class="btn primary" href="https://github.com/roman-semak/FilesHub/releases/latest">Download for macOS</a>
+<a class="btn" href="https://github.com/roman-semak/FilesHub">Source on GitHub</a>
+</p>
+<p class="note">Free and open source. macOS 14 or later, Apple Silicon and Intel.</p>
+</div>
+<div class="hero-art">
+<svg class="hero-svg" viewBox="0 0 720 380" role="img" aria-labelledby="hero-title">
+<title id="hero-title">Illustration of the DualPane window: two file lists side by side with macOS window buttons and a row of function key hints.</title>
+<rect class="win" x="2" y="2" width="716" height="376" rx="14"/>
+<path class="wbar" d="M2 16a14 14 0 0 1 14-14h688a14 14 0 0 1 14 14v28H2z"/>
+<circle cx="24" cy="23" r="6.5" fill="#ff5f57"/><circle cx="46" cy="23" r="6.5" fill="#febc2e"/><circle cx="68" cy="23" r="6.5" fill="#28c840"/>
+<text class="tx ttl" x="360" y="27" text-anchor="middle">DualPane</text>
+<line class="sep" x1="2" y1="44" x2="718" y2="44"/>
+<g transform="translate(14 52)">
+<rect class="pane act" x="0" y="0" width="340" height="266" rx="8"/>
+<text class="tx hd" x="12" y="19">~/Projects</text>
+<g transform="translate(0 -52)">
+<path class="ico-dir" d="M18 83h7l2 2.5h9a2 2 0 0 1 2 2V95a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V85a2 2 0 0 1 2-2z"/>
+<text class="tx" x="44" y="95">Documents</text>
+<text class="tx sz" x="322" y="95" text-anchor="end">--</text>
+<rect class="sel" x="8" y="103" width="324" height="24" rx="5"/>
+<path class="ico-dir" d="M18 109h7l2 2.5h9a2 2 0 0 1 2 2V121a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V111a2 2 0 0 1 2-2z"/>
+<text class="tx-sel" x="44" y="121">Projects</text>
+<text class="tx-sel sz" x="322" y="121" text-anchor="end">--</text>
+<path class="ico-dir" d="M18 135h7l2 2.5h9a2 2 0 0 1 2 2V147a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V137a2 2 0 0 1 2-2z"/>
+<text class="tx" x="44" y="147">Downloads</text>
+<text class="tx sz" x="322" y="147" text-anchor="end">--</text>
+<rect class="ico-file" x="18" y="161" width="16" height="16" rx="3"/>
+<text class="tx" x="44" y="173">report-2026.pdf</text>
+<text class="tx sz" x="322" y="173" text-anchor="end">2.4 MB</text>
+<rect class="ico-file" x="18" y="187" width="16" height="16" rx="3"/>
+<text class="tx" x="44" y="199">notes.md</text>
+<text class="tx sz" x="322" y="199" text-anchor="end">8 KB</text>
+<rect class="ico-file" x="18" y="213" width="16" height="16" rx="3"/>
+<text class="tx" x="44" y="225">photo-001.heic</text>
+<text class="tx sz" x="322" y="225" text-anchor="end">3.1 MB</text>
+<rect class="ico-file" x="18" y="239" width="16" height="16" rx="3"/>
+<text class="tx" x="44" y="251">archive.zip</text>
+<text class="tx sz" x="322" y="251" text-anchor="end">148 MB</text>
+</g>
+</g>
+<g transform="translate(366 52)">
+<rect class="pane" x="0" y="0" width="340" height="266" rx="8"/>
+<text class="tx hd" x="12" y="19">sftp://server/var/www</text>
+<g transform="translate(0 -52)">
+<path class="ico-dir" d="M18 83h7l2 2.5h9a2 2 0 0 1 2 2V95a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V85a2 2 0 0 1 2-2z"/>
+<text class="tx" x="44" y="95">backups</text>
+<text class="tx sz" x="322" y="95" text-anchor="end">--</text>
+<path class="ico-dir" d="M18 109h7l2 2.5h9a2 2 0 0 1 2 2V121a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V111a2 2 0 0 1 2-2z"/>
+<text class="tx" x="44" y="121">www</text>
+<text class="tx sz" x="322" y="121" text-anchor="end">--</text>
+<path class="ico-dir" d="M18 135h7l2 2.5h9a2 2 0 0 1 2 2V147a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V137a2 2 0 0 1 2-2z"/>
+<text class="tx" x="44" y="147">logs</text>
+<text class="tx sz" x="322" y="147" text-anchor="end">--</text>
+<rect class="ico-file" x="18" y="161" width="16" height="16" rx="3"/>
+<text class="tx" x="44" y="173">config.yaml</text>
+<text class="tx sz" x="322" y="173" text-anchor="end">2 KB</text>
+<rect class="sel" x="8" y="181" width="324" height="24" rx="5"/>
+<rect class="ico-file" x="18" y="187" width="16" height="16" rx="3"/>
+<text class="tx-sel" x="44" y="199">deploy.sh</text>
+<text class="tx-sel sz" x="322" y="199" text-anchor="end">1 KB</text>
+<rect class="ico-file" x="18" y="213" width="16" height="16" rx="3"/>
+<text class="tx" x="44" y="225">data.csv</text>
+<text class="tx sz" x="322" y="225" text-anchor="end">12 MB</text>
+<rect class="ico-file" x="18" y="239" width="16" height="16" rx="3"/>
+<text class="tx" x="44" y="251">index.html</text>
+<text class="tx sz" x="322" y="251" text-anchor="end">6 KB</text>
+</g>
+</g>
+<line class="sep" x1="2" y1="330" x2="718" y2="330"/>
+<text class="tx sz" x="20" y="354"><tspan class="kk">F3</tspan> View</text>
+<text class="tx sz" x="136" y="354"><tspan class="kk">F4</tspan> Edit</text>
+<text class="tx sz" x="252" y="354"><tspan class="kk">F5</tspan> Copy</text>
+<text class="tx sz" x="368" y="354"><tspan class="kk">F6</tspan> Move</text>
+<text class="tx sz" x="484" y="354"><tspan class="kk">F7</tspan> New folder</text>
+<text class="tx sz" x="600" y="354"><tspan class="kk">F8</tspan> Delete</text>
+</svg>
+</div>
+</div>
+</section>
+
+<section id="features" class="section" aria-labelledby="features-h">
+<div class="wrap">
+<h2 id="features-h">Features</h2>
+<p class="lead">Everything a serious file manager needs, in one native app.</p>
+<div class="grid">
+<article class="card"><h3>Dual panes, keyboard first</h3><p>Tab switches panes. Total Commander keys work out of the box: F3 view, F4 edit, F5 copy, F6 move, F7 new folder, F8 delete. Mac shortcuts such as Cmd+C, Cmd+V and Space for Quick Look work too.</p></article>
+<article class="card"><h3>Fast on huge folders</h3><p>Directories load in batches and the table updates incrementally, so a folder with 100,000 items stays responsive.</p></article>
+<article class="card"><h3>Remote servers</h3><p>Browse SFTP, FTP, FTPS, SMB and WebDAV like local folders. Saved connections keep their secrets in the Keychain.</p></article>
+<article class="card"><h3>Cloud storage</h3><p>S3-compatible stores (AWS S3, Backblaze B2, Cloudflare R2, MinIO), Google Drive and Dropbox, all behind the same pane.</p></article>
+<article class="card"><h3>Safe operations</h3><p>A queue with progress, pause and cancel. Copies go to a temporary file and are renamed atomically, so a failed copy never leaves a half-written file. Delete goes to the Trash by default.</p></article>
+<article class="card"><h3>Compare, rename, search</h3><p>Folder compare and sync with a dry-run preview, batch rename with patterns, counters and regex, search by name and content.</p></article>
+<article class="card"><h3>Archives as folders</h3><p>Open zip and other archives like ordinary folders, and create new archives from a selection.</p></article>
+<article class="card"><h3>Viewer, editor, Git, palette</h3><p>Built-in viewer and text editor with syntax highlighting, a Git status column, and a Cmd+K command palette for every action.</p></article>
+<article class="card"><h3>Plugins in JavaScript</h3><p>Extend DualPane with your own commands written in JavaScript.</p></article>
+<article class="card"><h3>Themes and keymap</h3><p>Switch themes and rebind any shortcut in the keymap editor.</p></article>
+<article class="card"><h3>Mount remote as a disk</h3><p>Mount a remote location in Finder through a local WebDAV server, so other apps can use it.</p></article>
+<article class="card"><h3>English and Ukrainian</h3><p>The interface is available in English and Ukrainian.</p></article>
+</div>
+</div>
+</section>
+
+<section id="install" class="section alt" aria-labelledby="install-h">
+<div class="wrap narrow">
+<h2 id="install-h">Install</h2>
+<ol class="steps">
+<li>Download <code>DualPane-&lt;version&gt;.dmg</code> (or the <code>.zip</code>) from the <a href="https://github.com/roman-semak/FilesHub/releases/latest">Releases page</a> on GitHub.</li>
+<li>Open the DMG and drag <strong>DualPane</strong> into <strong>Applications</strong>.</li>
+<li>First launch: the app is signed ad hoc (there is no Apple Developer account behind it), so Gatekeeper blocks it. Either <strong>Control-click the app, then Open, then Open</strong>, or remove the quarantine flag once:</li>
+</ol>
+<pre><code>xattr -dr com.apple.quarantine /Applications/DualPane.app</code></pre>
+<h3>Full Disk Access</h3>
+<p>DualPane needs it to browse protected folders. Open System Settings, Privacy &amp; Security, Full Disk Access, switch <strong>DualPane</strong> on (add it with <strong>+</strong> if it is not listed) and relaunch the app. macOS ties the grant to the app's code signature, and every ad-hoc build is signed differently, so you may have to grant it again after each update: remove the old DualPane entry with <strong>-</strong>, then add it again.</p>
+<h3>Updates</h3>
+<p><em>DualPane, Check for Updates</em> looks at the latest GitHub release and opens its download page. Nothing is downloaded or installed automatically; replace the app in Applications yourself.</p>
+<h3>Requirements</h3>
+<ul class="plain"><li>macOS 14 or later</li><li>Apple Silicon and Intel Macs</li></ul>
+</div>
+</section>
+
+<section id="privacy" class="section" aria-labelledby="privacy-h">
+<div class="wrap narrow">
+<h2 id="privacy-h">Privacy</h2>
+<ul class="plain"><li>No telemetry and no trackers.</li><li>Passwords and keys are stored only in the macOS Keychain.</li><li><em>Check for Updates</em> only reads GitHub's latest release information.</li></ul>
+</div>
+</section>
+</main>
+<footer class="site-footer">
+<div class="wrap foot">
+<p>Free and open source.</p>
+<ul>
+<li><a href="https://github.com/roman-semak/FilesHub">GitHub</a></li>
+<li><a href="https://github.com/roman-semak/FilesHub/releases/latest">Releases</a></li>
+<li><a href="https://github.com/roman-semak/FilesHub/blob/main/docs/ROADMAP.md">Roadmap</a></li>
+<li><a href="uk/" hreflang="uk" lang="uk">Українська</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>
