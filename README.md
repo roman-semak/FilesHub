@@ -9,7 +9,8 @@ See [CLAUDE.md](CLAUDE.md) for the architecture rules and [docs/ROADMAP.md](docs
 1. Download `DualPane-<version>.dmg` (or the `.zip`) from the repository's **Releases** page on GitHub.
 2. Open the DMG and drag **DualPane** into **Applications**.
 3. First launch: the app is signed ad hoc (no Apple Developer account), so Gatekeeper blocks it. Either
-   **Control-click the app ▸ Open ▸ Open**, or remove the quarantine flag once:
+   press **Done**, open **System Settings ▸ Privacy & Security** and click **Open Anyway**, or remove the
+   quarantine flag once:
 
    ```bash
    xattr -dr com.apple.quarantine /Applications/DualPane.app

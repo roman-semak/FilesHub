@@ -4,7 +4,7 @@
 #   build/release/DualPane-<version>.dmg   (drag-to-Applications disk image)
 #
 # No Apple Developer account is involved (ADR 0002, amendment): the app is signed ad hoc through the
-# build setting CODE_SIGN_IDENTITY=-, so Gatekeeper needs the user to Control-click ▸ Open on first launch.
+# build setting CODE_SIGN_IDENTITY=-, so on first launch the user must allow it (Privacy & Security ▸ Open Anyway).
 # The script never signs, notarizes or touches the keychain itself.
 #
 # Usage: scripts/release.sh        (needs xcodegen and Xcode; run from anywhere)

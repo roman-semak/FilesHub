@@ -35,7 +35,7 @@ Secrets needed: `DEVELOPER_ID_CERT_P12`, `DEVELOPER_ID_CERT_PASSWORD`, `ASC_KEY_
 The owner has no Apple Developer account and will not create one. Developer ID signing, notarization and anything that needs a Team ID or provisioning profile (App Groups, File Provider extensions) are therefore off the table.
 
 - **Builds:** ad-hoc signed (`CODE_SIGN_IDENTITY = -`), hardened runtime stays on. `scripts/release.sh` builds a Release `.app` and packs it as a zip and a DMG for GitHub Releases.
-- **Gatekeeper:** the first launch needs Control-click ▸ Open, or `xattr -dr com.apple.quarantine /Applications/DualPane.app`. The README explains both.
+- **Gatekeeper:** the first launch needs System Settings ▸ Privacy & Security ▸ Open Anyway (Control-click ▸ Open stopped working in macOS 15), or `xattr -dr com.apple.quarantine /Applications/DualPane.app`. The README explains both.
 - **Updates:** Sparkle is dropped. "Check for Updates…" reads the latest GitHub release (public API, no dependency) and opens its page. The user replaces the app by hand.
 - **Full Disk Access with ad-hoc signing:** TCC keys its grants to the code signature. Each new build is signed differently, so Full Disk Access may have to be granted again after an update. Onboarding already checks this and explains how.
 - **Mount as disk:** a local WebDAV server plus the system `mount_webdav` (ADR 0017) instead of a File Provider extension.
