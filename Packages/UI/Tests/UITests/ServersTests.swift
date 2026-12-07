@@ -153,9 +153,25 @@ struct AuthPromptCenterTests {
     private func answer(_ question: AuthPromptCenter.Question, in center: AuthPromptCenter) {
         switch question.kind {
         case .password: center.answer(question.id, secret: SecretAnswer(secret: "pw", remember: true))
-        case .passphrase: center.answer(question.id, secret: nil)
+        case .passphrase, .archivePassword: center.answer(question.id, secret: nil)
         case .trust: center.answer(question.id, trust: .acceptOnce)
         }
+    }
+
+    @Test func archivePasswordIsAskedWithoutAProfile() async throws {
+        let center = AuthPromptCenter()
+        async let password = center.archivePassword(for: "locked.zip", failedBefore: true)
+        try await waitFor { center.current != nil }
+        let question = try #require(center.current)
+        guard case let .archivePassword(name, failedBefore) = question.kind else {
+            Issue.record("expected an archive password question")
+            return
+        }
+        #expect(name == "locked.zip" && failedBefore)
+        #expect(question.profile == nil)
+        center.answer(question.id, secret: SecretAnswer(secret: "pw", remember: false))
+        #expect(await password == SecretAnswer(secret: "pw", remember: false))
+        #expect(center.current == nil)
     }
 }
 

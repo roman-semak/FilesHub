@@ -221,5 +221,108 @@ Step E notes:
 
 ## Follow-ups (wave 3)
 Open items from M5–M7 that need no accounts or signing:
-- **Search results as a folder.** "Feed to pane" shows the search results in a pane as a read-only virtual folder, where the usual commands (copy, move, Trash, view) work on them.
-- **Archive passwords.** Encrypted zip/7z/rar ask for a password. It is kept only in memory for the session (or in the Keychain if the user chooses), and a wrong password is retried.
+- ✅ **Search results as a folder.** "Feed to pane" shows the search results in a pane as a read-only virtual folder, where the usual commands (copy, move, Trash, view) work on them.
+- ✅ **Archive passwords.** Encrypted zip/7z/rar ask for a password. It is kept only in memory for the session (or in the Keychain if the user chooses), and a wrong password is retried.
+
+## Follow-up: search results in pane — notes
+Design: `docs/adr/0018-search-results-as-a-virtual-folder.md`. Summary of what was built and chosen.
+
+- **Provider.** `Features/Search/SearchResultsProvider.swift`: a read-only `FileSystemProvider`
+  over the hits. Items keep their **real paths** on the searched provider (`backing`), so the
+  mapping back is the identity. Reads and listing of any other path pass through to `backing`;
+  `write/move/delete/makeDirectory` throw `VFSError.unsupported`; `watch` is `nil`. First listing =
+  the search's snapshot; later ones `stat` each hit (8 at a time), drop vanished ones and refresh
+  size/date (other errors keep the hit). `SearchQuery.summary` gives the title text.
+- **Panes.** `PaneViewModel.operationProvider` (real provider for rows) vs `provider` (the
+  read-only folder, for creating things). F5/F6/F8/⇧F8/⌘C/F3/⇧F4/F4/rename/archive use the first;
+  new folder/file, paste, drop and batch rename the second, so they are refused. `canPerform`
+  passes `folder:` capabilities to `PaneCommand.isSupported`. Drag items are tagged with the real
+  provider id, so dropping them in the other pane works.
+- **Showing.** `DualPaneViewModel.showSearchResultsInPane()` (`UI/Search/DualPaneViewModel+SearchResults.swift`)
+  replaces the visible tab of the active pane that browses the searched file system (the other
+  pane if the active one doesn't). Path bar: magnifier + `Search: <query>` (`Search results` for an
+  empty pattern). The table is flat (`isFlat`): no indent or triangles; the Name cell tooltip and
+  the status bar show the folder of the highlighted result.
+- **Leaving.** Backspace (`goUp` at the root), ⌘[ (`goBack` with no history) and `onExitRoot`
+  put a fresh pane on the old folder back (same pattern as archives). Return on a folder result
+  and "Reveal in Folder" swap in the real folder (the hit selected; hidden hits turn hidden files
+  on). Press the command again to get the results back: the search window keeps them.
+- **Command.** `WindowCommand.showSearchResults` (id `window.showSearchResults`), default **⇧⌘↩**
+  (not reserved, no conflict; ⌘↩ is "Search" inside the sheet and "Open" in Quick Open). File menu
+  after Find Files…, ⌘K palette "Show Search Results in Pane". Enabled when the last search
+  finished with hits and no other dialog is up (it also works from the search sheet, where the
+  menu does not see the window, so the sheet has its own ⇧⌘↩ button).
+- **Search window.** New button "Show All in Pane". The old "Show in Pane" (reveal one hit in its
+  folder, ⌘R) is now **"Reveal in Folder"**, so the two don't share a name.
+- **Strings.** 6 new UI keys (en + uk); 4 in Features (the refusal's operation names). No count
+  appears in them, so no new plural forms. The old key "Show in Pane" was removed.
+- **Tests.** `SearchResultsProviderTests` (Features: listing/batching, real paths, read-only
+  refusal, vanished results, the contract suite) and `SearchResultsPaneTests` (UI: label,
+  Backspace/⌘[, folder result, reveal, F5/F6/F8/rename/F3 on the real file, read-only commands,
+  reload drops vanished hits, palette/keymap/menu). Features now links `VFSContract` in its tests.
+- **Not done / limits.** Hits found after the snapshot don't appear (search again). A results
+  pane has no live watching. Content-match previews (line numbers) are not shown in the pane.
+  Opening an archive from a results pane should return to the results on exit (`makeSibling` keeps
+  the provider and hooks); this is by code reading, not tested.
+  Not tried in the running app (no UI run in this environment): the tooltip, the magnifier icon
+  and the sheet button's shortcut are checked by code only.
+
+## Follow-up: archive passwords — notes
+Design: ADR 0015, section "Passwords". Summary of what was built and chosen.
+
+- **What opens.** Password-protected **zip** (ZipCrypto and WinZip AES-128/192/256): libarchive
+  3.7 can decrypt only these. Encrypted **7z and rar** (including 7z with encrypted names, `-mhe`)
+  are not decryptable by libarchive at all ("…is encrypted, but currently not supported"), so they
+  fail with a clear `ArchiveError.unsupportedEncryption` and **no prompt** (a password could not
+  be used). Encrypted 7z entries with plain headers are still listed; reading them gives the same
+  error. Supporting them would need a vendored 7-Zip/unrar decoder: an ADR of its own.
+- **Detection.** One header pass builds the index as before (zip names are not encrypted); entries
+  with `archive_entry_is_encrypted` are noted, and `archive_format()` says whether it is a zip.
+  The smallest encrypted file is the "probe".
+- **Prompt and check.** `ArchiveUnlocker` (Providers/Archive): remembered password first, then
+  `ArchivePasswordPrompter.archivePassword(for:failedBefore:)` (new protocol in Connections, next
+  to `AuthPrompter`). Each candidate is checked by decrypting the probe (all of it up to 1 MiB, so
+  ZipCrypto's 1-in-256 false accept is caught by the CRC). Wrong → re-prompt with
+  `failedBefore: true`; after **3** wrong passwords `ArchiveError.wrongPassword`; Cancel throws
+  `CancellationError`, which the UI already ignores (a spooled temp copy is deleted as usual).
+  libarchive's messages are mapped in `ArchiveReader.classify` ("Passphrase required…" →
+  `encrypted`, "Incorrect passphrase" / CRC / AES auth mismatch in an encrypted entry →
+  `wrongPassword`, other "encrypt…" → `unsupportedEncryption`).
+- **Lifetime.** The accepted password lives in an `ArchivePassword` owned by the
+  `ArchiveProvider` (so: while the archive is open). Every read (view, Quick Look, F5 copy out,
+  open-in-app through the remote-edit temp copy) passes it to `archive_read_add_passphrase`; the
+  temp/.dpart rules are those of the existing flows, nothing new writes plaintext to disk.
+  Reopening the archive later asks again unless it was remembered.
+- **Keychain.** "Remember in Keychain" (off by default for archives) stores it through the
+  `SecretStore` protocol, in the app a `KeychainSecretStore(service: "app.dualpane.archives")`
+  (new `label:` parameter: "DualPane archive password"), as `SecretKey.Kind.archivePassword`. The
+  key's UUID is the first 16 bytes of SHA-256(provider id, path, size, mtime in seconds): no path or
+  password in the account name. A remembered password that no longer works is removed. A changed
+  archive (new size/date) simply isn't found and is asked again; its old item stays in the
+  Keychain (no cleanup yet).
+- **Memory hygiene — what Swift can and can't guarantee.** `ArchivePassword` copies the bytes
+  into its own buffer and wipes it with `memset_s` in `deinit`; libarchive copies it per reader and
+  wipes its copy in `archive_read_free`. Not wiped: the `String` from the SwiftUI `SecureField`
+  and in `SecretAnswer` (immutable values, storage owned by the runtime), the AppKit field editor,
+  and `Data` handed to Keychain Services. Freed memory isn't cleared by Swift. The password is
+  never logged, never in an error, never in `description` (`ArchivePassword(redacted)`), never in
+  UserDefaults or files.
+- **UI.** `AuthPromptCenter` conforms to the new protocol; `AuthQuestion.profile` became optional
+  (`nil` for archives) and `Kind` gained `.archivePassword(name:failedBefore:)`. The same sheet
+  shows "Password for the archive “x”", an "Open" button, and "The password is wrong. Try again."
+  `MainWindowView` creates a prompt center even when servers are unavailable.
+- **Out of scope.** Creating encrypted archives (Create Archive stays unencrypted). 7z/rar
+  decryption (above).
+- **Tests.** `ArchivePasswordTests` (fixtures made at test time with `/usr/bin/zip -P` and
+  `bsdtar --options zip:encryption=aes256 --passphrase`; suite skipped if a tool is missing):
+  correct password lists/reads/ranges for both methods, wrong → re-prompt, 3 wrong → error,
+  Cancel (spool cleaned), remembered password via `InMemorySecretStore`, stale remembered password
+  forgotten, no prompter → locked entries, hand-built 7z with an encrypted header → unsupported
+  without a prompt, identity hashing. `ArchivePasswordLeakTests`: errors, descriptions and the
+  process's own `OSLogStore` entries never contain the password; libarchive message mapping.
+  UI: `AuthPromptCenterTests.archivePasswordIsAskedWithoutAProfile`.
+- **Limits / not verified.** Non-ASCII passwords: zip stores no encoding for the password, and a
+  test fixture with "ä" did not match because the bytes reached `zip` in another Unicode
+  normalization than the Swift string; DualPane sends the UTF-8 of what was typed (macOS text
+  fields give NFC), with no NFC/NFD fallback. Rar and real 7-Zip-made encrypted archives were not
+  tried (no tools here). The sheet was not tried in the running app.

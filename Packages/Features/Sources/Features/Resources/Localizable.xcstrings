@@ -971,6 +971,16 @@
         }
       }
     },
+    "delete": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "видалення"
+          }
+        }
+      }
+    },
     "detached": {
       "localizations": {
         "uk": {
@@ -997,6 +1007,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не вдається прочитати keymap.json: %@"
+          }
+        }
+      }
+    },
+    "move": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "переміщення"
+          }
+        }
+      }
+    },
+    "new folder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "нова папка"
+          }
+        }
+      }
+    },
+    "write": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "запис"
           }
         }
       }

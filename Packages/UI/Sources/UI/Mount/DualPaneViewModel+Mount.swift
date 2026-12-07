@@ -7,7 +7,8 @@ public extension DualPaneViewModel {
     /// Whether "Mount in Finder" can run: the active pane shows a server or archive (a local
     /// folder is already in Finder) that isn't mounted yet.
     var canMountActivePane: Bool {
-        guard let mounts else { return false }
+        // A search results list is not a folder: there is nothing to mount.
+        guard let mounts, !activePane.isResultsList else { return false }
         let pane = activePane
         if let local = fileURLProvider, pane.provider.id == local.id {
             return false

@@ -36,6 +36,9 @@ struct PaneTableView: NSViewRepresentable {
     var quickLookRequest = 0
     /// The pane's folder; tree depth is measured from it.
     var root = VFSPath.root
+    /// Rows are search results from many folders: no indentation or disclosure triangles, and a
+    /// tooltip with each row's folder.
+    var isFlat = false
     var expandedPaths: Set<VFSPath> = []
     /// Provider notes shown as badges in the Name column.
     var annotations: [VFSPath: ItemAnnotation] = [:]
@@ -80,6 +83,7 @@ struct PaneTableView: NSViewRepresentable {
         var actions = PaneTableActions()
         private var lastQuickLookRequest = 0
         private(set) var root = VFSPath.root
+        private(set) var isFlat = false
         private var expandedPaths: Set<VFSPath> = []
         /// See ``PaneTableView/annotations``; updated in `PaneTableView+Cells.swift`.
         var annotations: [VFSPath: ItemAnnotation] = [:]
@@ -142,6 +146,7 @@ struct PaneTableView: NSViewRepresentable {
             guard let tableView else { return }
             tableView.setAccessibilityLabel(view.accessibilityLabel)
             root = view.root
+            isFlat = view.isFlat
             let toggled = expandedPaths.symmetricDifference(view.expandedPaths)
             expandedPaths = view.expandedPaths
             apply(view.snapshot, selection: view.selectedPaths, cursor: view.cursor, to: tableView)
@@ -265,10 +270,12 @@ struct PaneTableView: NSViewRepresentable {
             if let nameCell = cell as? PaneNameCell {
                 nameCell.imageView?.image = icons.icon(for: item)
                 nameCell.configure(
-                    depth: item.path.components.count - root.components.count - 1,
-                    isFolder: item.kind == .directory,
+                    depth: isFlat ? 0 : item.path.components.count - root.components.count - 1,
+                    isFolder: item.kind == .directory && !isFlat,
                     isExpanded: expandedPaths.contains(item.path)
                 )
+                // Result rows come from many folders: the tooltip says which one. Cells are recycled, so reset it.
+                nameCell.toolTip = isFlat ? item.path.parent?.string : nil
                 let path = item.path
                 nameCell.onToggle = { [weak self] in self?.actions.onToggleExpanded(path) }
             }

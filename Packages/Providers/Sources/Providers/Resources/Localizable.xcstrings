@@ -201,6 +201,16 @@
         }
       }
     },
+    "The password for “%@” is wrong.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль до «%@» неправильний."
+          }
+        }
+      }
+    },
     "The server can’t be reached.": {
       "localizations": {
         "uk": {
@@ -411,12 +421,22 @@
         }
       }
     },
-    "“%@” is encrypted. Password-protected archives aren’t supported yet.": {
+    "“%@” is encrypted in a way DualPane can’t open. Only encrypted zip archives are supported.": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«%@» зашифровано. Архіви з паролем поки не підтримуються."
+            "value": "«%@» зашифровано способом, який DualPane не може відкрити. Підтримуються лише зашифровані zip-архіви."
+          }
+        }
+      }
+    },
+    "“%@” is password-protected and can’t be read without its password.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» захищено паролем, і без пароля його не прочитати."
           }
         }
       }

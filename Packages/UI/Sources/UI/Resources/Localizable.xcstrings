@@ -4557,6 +4557,16 @@
         }
       }
     },
+    "Password for the archive “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль до архіву «%@»"
+          }
+        }
+      }
+    },
     "Password for “%@”": {
       "localizations": {
         "uk": {
@@ -5375,6 +5385,16 @@
         }
       }
     },
+    "Reveal in Folder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати в папці"
+          }
+        }
+      }
+    },
     "Reveal keymap.json": {
       "localizations": {
         "uk": {
@@ -5575,6 +5595,16 @@
         }
       }
     },
+    "Search: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук: %@"
+          }
+        }
+      }
+    },
     "Searching… %lld found": {
       "localizations": {
         "uk": {
@@ -5645,6 +5675,16 @@
         }
       }
     },
+    "Show All in Pane": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати все в панелі"
+          }
+        }
+      }
+    },
     "Show Hidden Files": {
       "localizations": {
         "uk": {
@@ -5671,6 +5711,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Попередня вкладка"
+          }
+        }
+      }
+    },
+    "Show Search Results in Pane": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати результати пошуку в панелі"
           }
         }
       }
@@ -5711,6 +5761,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показати або сховати приховані файли"
+          }
+        }
+      }
+    },
+    "Show the results as a folder in the pane": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати результати як папку в панелі"
           }
         }
       }
@@ -6207,6 +6267,16 @@
         }
       }
     },
+    "The archive is encrypted. Enter its password to open it.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Архів зашифровано. Введіть пароль, щоб відкрити його."
+          }
+        }
+      }
+    },
     "The file couldn’t be saved.": {
       "localizations": {
         "uk": {
@@ -6325,6 +6395,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Фраза-пароль неправильна. Спробуйте ще раз."
+          }
+        }
+      }
+    },
+    "The password is wrong. Try again.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль неправильний. Спробуйте ще раз."
           }
         }
       }

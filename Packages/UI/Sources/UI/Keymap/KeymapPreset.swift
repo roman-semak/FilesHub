@@ -100,6 +100,7 @@ public enum KeymapPreset: String, CaseIterable, Sendable, Identifiable {
         case .undo: ["cmd+z"]
         case .redo: ["shift+cmd+z"]
         case .mountInFinder, .unmountFromFinder: []
+        case .showSearchResults: ["shift+cmd+return"]
         }
     }
 }

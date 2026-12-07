@@ -10,6 +10,8 @@ struct PathBar: View {
     /// The pane browses an archive: the root shows as the archive's name with a box icon,
     /// so the bar reads `archive.zip › inner › path`.
     var isArchive = false
+    /// The pane lists search results: the root shows as the search's title with a magnifier icon.
+    var isResults = false
     let isActive: Bool
     /// Text color, highlight and light/dark appearance follow the panes' theme.
     var theme = PaneTheme.standard
@@ -41,7 +43,7 @@ struct PathBar: View {
         .accessibilityElement(children: .contain)
         // Inside an archive the archive's name leads, as on screen: "archive.zip/inner/path".
         .accessibilityLabel(String(
-            localized: "Current folder: \(isArchive ? (locationName ?? "") + path.string : path.string)",
+            localized: "Current folder: \(isArchive || isResults ? (locationName ?? "") + path.string : path.string)",
             bundle: .module
         ))
     }
@@ -82,8 +84,8 @@ struct PathBar: View {
 
     private func label(_ folder: VFSPath) -> some View {
         HStack(spacing: 3) {
-            if isArchive, folder.isRoot {
-                Image(systemName: "archivebox").accessibilityHidden(true)
+            if folder.isRoot, isArchive || isResults {
+                Image(systemName: isResults ? "magnifyingglass" : "archivebox").accessibilityHidden(true)
             }
             Text(rootOrName(folder))
         }
@@ -95,7 +97,7 @@ struct PathBar: View {
     private func rootOrName(_ folder: VFSPath) -> String {
         guard folder.isRoot else { return folder.name }
         guard let locationName else { return "/" }
-        return isArchive ? locationName : "\(locationName)/"
+        return isArchive || isResults ? locationName : "\(locationName)/"
     }
 
     private func segment(_ folder: VFSPath, child: VFSPath) -> some View {
