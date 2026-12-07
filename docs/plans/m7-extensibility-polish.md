@@ -321,8 +321,20 @@ Design: ADR 0015, section "Passwords". Summary of what was built and chosen.
   without a prompt, identity hashing. `ArchivePasswordLeakTests`: errors, descriptions and the
   process's own `OSLogStore` entries never contain the password; libarchive message mapping.
   UI: `AuthPromptCenterTests.archivePasswordIsAskedWithoutAProfile`.
-- **Limits / not verified.** Non-ASCII passwords: zip stores no encoding for the password, and a
-  test fixture with "ä" did not match because the bytes reached `zip` in another Unicode
-  normalization than the Swift string; DualPane sends the UTF-8 of what was typed (macOS text
-  fields give NFC), with no NFC/NFD fallback. Rar and real 7-Zip-made encrypted archives were not
-  tried (no tools here). The sheet was not tried in the running app.
+- **Non-ASCII passwords.** A zip stores no encoding for its password, so the bytes must match the
+  archiver's exactly, and macOS tools disagree on NFC ("ä" = U+00E4) vs NFD ("a" + U+0308).
+  `ArchivePassword.forms(of:)` gives the typed text as given, then its NFC and NFD forms (compared
+  by UTF-8 bytes, duplicates dropped), and `ArchiveUnlocker` verifies them in that order without
+  asking again. The form that verifies is the one kept for every later read of that archive and,
+  with "Remember in Keychain", the one stored (byte for byte). Every candidate is an
+  `ArchivePassword` (wiped buffer); rejected ones are wiped when dropped. A remembered password is
+  used as stored (no variants). Legacy code pages (CP437, Windows-1251) are **not** tried: they
+  would need a lossy `String` -> bytes step per encoding and old archivers that use them are rare.
+  Tests (`ArchivePasswordUnicodeTests`): fixtures by `/usr/bin/zip -P` with explicit NFC and NFD
+  password bytes; typed in either form, both open, the remembered form equals the archive's bytes,
+  and a different password is still wrong. Note for fixtures: `Process` arguments are converted to
+  the file-system (NFD) form, so the exact bytes go in as octal `printf` escapes in an ASCII `sh`
+  command (`EncryptedArchiveFixtures.makeZip(passwordBytes:in:)`). That was the cause of the
+  earlier "ä did not match" fixture failure.
+- **Limits / not verified.** Rar and real 7-Zip-made encrypted archives were not tried (no tools
+  here). The sheet was not tried in the running app.

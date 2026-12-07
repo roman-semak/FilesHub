@@ -27,6 +27,20 @@ final class ArchivePassword: @unchecked Sendable, CustomStringConvertible, Custo
         bytes[index] = 0
     }
 
+    /// The strings worth trying for a password typed as `secret`: as given, then its NFC and NFD
+    /// forms, without duplicates. A zip stores no encoding for its password, so the bytes must
+    /// match the archiver's exactly, and macOS tools disagree on composed ("ä") vs decomposed
+    /// ("a" + U+0308) text. Legacy code pages (CP437, Windows-1251) are not tried.
+    static func forms(of secret: String) -> [String] {
+        var result = [secret]
+        let normalized = [secret.precomposedStringWithCanonicalMapping, secret.decomposedStringWithCanonicalMapping]
+        // Compare UTF-8 bytes: Swift's `==` treats canonically equivalent strings as equal.
+        for form in normalized where !result.contains(where: { $0.utf8.elementsEqual(form.utf8) }) {
+            result.append(form)
+        }
+        return result
+    }
+
     deinit {
         // `memset_s`, unlike `memset`, may not be optimised away even though the memory is freed next.
         _ = memset_s(bytes.baseAddress, bytes.count, 0, bytes.count)
