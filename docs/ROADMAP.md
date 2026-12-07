@@ -9,8 +9,8 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 - [x] `FileSystemProvider` protocol + shared contract suite + in-memory reference provider
 - [x] CI: lint, package tests, app build+test (GitHub Actions). *Not yet run on GitHub: no remote yet.*
 - [x] Lint/format config (SwiftLint strict, SwiftFormat)
-- [ ] Ad-hoc Release build script (zip + DMG) and Gatekeeper instructions (ADR 0002 amendment: no Apple Developer account)
-- [ ] Update check against GitHub Releases (replaces Sparkle; seam: `UpdaterService`)
+- [x] Ad-hoc Release build script (zip + DMG) and Gatekeeper instructions (ADR 0002 amendment: no Apple Developer account)
+- [x] Update check against GitHub Releases (replaces Sparkle; seam: `UpdaterService`)
 
 ## M1 Local dual-pane MVP (4–6 weeks)
 - [x] Local provider (passes contract suite), FSEvents watch

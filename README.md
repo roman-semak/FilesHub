@@ -4,6 +4,25 @@ A native macOS dual-pane file manager: keyboard-first, fast on huge folders, wit
 
 See [CLAUDE.md](CLAUDE.md) for the architecture rules and [docs/ROADMAP.md](docs/ROADMAP.md) for the milestones.
 
+## Install
+
+1. Download `DualPane-<version>.dmg` (or the `.zip`) from the repository's **Releases** page on GitHub.
+2. Open the DMG and drag **DualPane** into **Applications**.
+3. First launch: the app is signed ad hoc (no Apple Developer account), so Gatekeeper blocks it. Either
+   **Control-click the app ▸ Open ▸ Open**, or remove the quarantine flag once:
+
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/DualPane.app
+   ```
+
+**Full Disk Access.** DualPane needs it to browse protected folders. Open System Settings ▸ Privacy & Security ▸
+Full Disk Access, switch **DualPane** on (add it with **+** if it isn't listed) and relaunch the app. macOS ties
+the grant to the app's code signature, and every ad-hoc build is signed differently, so you may have to grant it
+again after each update: remove the old DualPane entry with **−**, then add it again.
+
+**Updates.** *DualPane ▸ Check for Updates…* looks at the latest GitHub release and opens its download page. Nothing is
+downloaded or installed automatically; replace the app in Applications yourself.
+
 ## Requirements
 
 - macOS 14+, Xcode 16+ (Swift 6)
@@ -20,3 +39,15 @@ swiftformat . && swiftlint --strict
 ```
 
 The `.xcodeproj` is generated and is not committed. Edit `project.yml` instead.
+
+## Build a release
+
+```bash
+scripts/release.sh
+```
+
+It runs `xcodegen generate`, builds the Release configuration with ad-hoc signing and writes
+`DualPane-<version>.zip` and `DualPane-<version>.dmg` to `build/release/` (git-ignored), then prints their SHA-256
+checksums. The version comes from `CFBundleShortVersionString` (set in `project.yml`). Attach both files to a GitHub
+release tagged `v<version>`. For "Check for Updates…" to work, `project.yml` must set the Info.plist key
+`DPUpdateRepository` to the repository's `owner/name`.

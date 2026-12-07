@@ -149,7 +149,7 @@ protocol FileSystemProvider: Sendable {
 
 ## Roadmap (summary — details in docs/ROADMAP.md)
 
-- [ ] **M0 Foundation** — XcodeGen, packages skeleton, CI (build+test+lint), ad-hoc release build, GitHub update check
+- [x] **M0 Foundation** — XcodeGen, packages skeleton, CI (build+test+lint), ad-hoc release build, GitHub update check
 - [x] **M1 Local dual-pane MVP** — virtualized panes, columns/sorting, keyboard nav, history, tabs, sidebar, path bar, FSEvents live refresh, Quick Look, hidden files
 - [x] **M2 File operations** — copy/move/delete/rename/mkdir, operation queue (progress/pause/cancel), conflict dialog, drag & drop (incl. Finder), undo for basic ops
 - [x] **M3 Remote I** — SFTP (password, keys, ssh config), FTP/FTPS, connection manager + Keychain, edit-remote-file-locally with auto upload
