@@ -9,7 +9,7 @@ Total Commander, Marta and Nimble Commander. Keyboard-first, fast on huge folder
 remote (SFTP/FTP/SMB/WebDAV) and cloud (S3, Google Drive, Dropbox) file systems behind one
 abstraction.
 
-- Target: macOS 14+ (Apple Silicon first, Intel supported)
+- Target: macOS 14+ (releases are Apple Silicon only; no Intel builds)
 - Distribution: ad-hoc signed builds on GitHub Releases (no Apple Developer account: no Developer ID,
   notarization, Sparkle or File Provider; ADR 0002 amendment). Free / open source. **Not** Mac App Store, **no App Sandbox**
   (a file manager needs Full Disk Access).

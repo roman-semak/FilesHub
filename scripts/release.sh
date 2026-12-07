@@ -25,9 +25,9 @@ cd "$root"
 echo "==> Generating the Xcode project"
 xcodegen generate
 
-echo "==> Building Release (ad-hoc signed)"
+echo "==> Building Release (ad-hoc signed, Apple Silicon only)"
 xcodebuild -scheme DualPane -configuration Release -destination 'platform=macOS' \
-    -derivedDataPath "$work/derived" CODE_SIGN_IDENTITY=- build -quiet
+    -derivedDataPath "$work/derived" ARCHS=arm64 CODE_SIGN_IDENTITY=- build -quiet
 
 app="$work/derived/Build/Products/Release/DualPane.app"
 [[ -d "$app" ]] || { echo "error: build did not produce $app" >&2; exit 1; }
