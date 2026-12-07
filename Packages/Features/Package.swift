@@ -30,6 +30,7 @@ let package = Package(
                 .product(name: "Core", package: "Core"),
                 .product(name: "VFS", package: "VFS"),
                 .product(name: "VFSTestSupport", package: "VFS"),
+                .product(name: "VFSContract", package: "VFS"),
                 .product(name: "Operations", package: "Operations"),
             ]
         ),

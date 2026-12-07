@@ -9,8 +9,8 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 - [x] `FileSystemProvider` protocol + shared contract suite + in-memory reference provider
 - [x] CI: lint, package tests, app build+test (GitHub Actions). *Not yet run on GitHub: no remote yet.*
 - [x] Lint/format config (SwiftLint strict, SwiftFormat)
-- [ ] Developer ID signing + notarization pipeline (ADR 0002, needs Apple Developer account)
-- [ ] Sparkle integration (seam exists: `UpdaterService` / `NoopUpdater`; dependency pending approval)
+- [ ] Ad-hoc Release build script (zip + DMG) and Gatekeeper instructions (ADR 0002 amendment: no Apple Developer account)
+- [ ] Update check against GitHub Releases (replaces Sparkle; seam: `UpdaterService`)
 
 ## M1 Local dual-pane MVP (4–6 weeks)
 - [x] Local provider (passes contract suite), FSEvents watch
@@ -58,9 +58,10 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 ## M7 Extensibility & polish (4+ weeks)
 - [x] Plugin system (JavaScriptCore) for commands (JS providers deferred, ADR 0016)
 - [x] Themes, keymap editor, file-based config
-- [ ] Mount remote as disk (File Provider extension)
+- [ ] Mount remote as disk: local WebDAV server + `mount_webdav` (replaces File Provider, ADR 0017)
 - [x] Onboarding, en/uk localization
-- [ ] Website, licensing (waits for Roman)
+- [x] Licensing: none, the app is free and open source (ADR 0002 amendment)
+- [ ] Website
 
 ## Top risks
 - **Large directories:** async batched listing, incremental diffed table updates from day one.

@@ -1,6 +1,6 @@
 # 0002. Distribute outside the Mac App Store, without App Sandbox
 
-- Status: Accepted (signing/notarization/Sparkle implementation pending approval)
+- Status: Accepted; distribution part amended 2026-12-06 (see "Amendment")
 - Date: 2026-12-04
 
 ## Context
@@ -30,3 +30,14 @@ Secrets needed: `DEVELOPER_ID_CERT_P12`, `DEVELOPER_ID_CERT_PASSWORD`, `ASC_KEY_
 ## Consequences
 - Not in the Mac App Store.
 - Every TCC-protected operation must handle "no Full Disk Access" gracefully, with onboarding that explains how to grant it.
+
+## Amendment (2026-12-06): no Apple Developer account
+The owner has no Apple Developer account and will not create one. Developer ID signing, notarization and anything that needs a Team ID or provisioning profile (App Groups, File Provider extensions) are therefore off the table.
+
+- **Builds:** ad-hoc signed (`CODE_SIGN_IDENTITY = -`), hardened runtime stays on. `scripts/release.sh` builds a Release `.app` and packs it as a zip and a DMG for GitHub Releases.
+- **Gatekeeper:** the first launch needs Control-click ▸ Open, or `xattr -dr com.apple.quarantine /Applications/DualPane.app`. The README explains both.
+- **Updates:** Sparkle is dropped. "Check for Updates…" reads the latest GitHub release (public API, no dependency) and opens its page. The user replaces the app by hand.
+- **Full Disk Access with ad-hoc signing:** TCC keys its grants to the code signature. Each new build is signed differently, so Full Disk Access may have to be granted again after an update. Onboarding already checks this and explains how.
+- **Mount as disk:** a local WebDAV server plus the system `mount_webdav` (ADR 0017) instead of a File Provider extension.
+- **Licensing:** the app is free and open source, so there are no license keys.
+- The planned `release.yml` with certificates and notarization above is superseded. A tag workflow that runs `scripts/release.sh` and attaches the artifacts can be added later; it needs no secrets.

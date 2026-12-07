@@ -8,14 +8,14 @@ public extension PaneViewModel {
     func open(_ item: FileItem) {
         switch item.kind {
         case .directory:
-            navigate(to: item.path)
+            enter(item)
         case .symlink:
             let gen = generation
             Task {
                 let isFolder = await self.isListable(item.path)
                 guard gen == self.generation else { return }
                 if isFolder {
-                    self.navigate(to: item.path)
+                    self.enter(item)
                 } else {
                     self.onOpenFile?(item)
                 }
@@ -30,6 +30,16 @@ public extension PaneViewModel {
 }
 
 private extension PaneViewModel {
+    /// Goes into a folder row. A results pane is flat and read-only, so it shows the real folder
+    /// in place of the results instead (Backspace then returns to the folder before the search).
+    func enter(_ folder: FileItem) {
+        if isResultsList, let onLeaveResults {
+            onLeaveResults(self, folder.path, nil)
+        } else {
+            navigate(to: folder.path)
+        }
+    }
+
     func isListable(_ target: VFSPath) async -> Bool {
         do {
             for try await _ in provider.list(target) {

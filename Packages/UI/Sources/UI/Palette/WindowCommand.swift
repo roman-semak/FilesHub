@@ -14,6 +14,8 @@ public enum WindowCommand: String, CaseIterable, Sendable {
     case undo
     /// Redo the last undone file operation (⇧⌘Z).
     case redo
+    /// Show the search results in the active pane as a read-only folder (⇧⌘↩).
+    case showSearchResults
 
     /// How the command appears in the palette.
     public var info: CommandInfo {
@@ -43,6 +45,12 @@ public enum WindowCommand: String, CaseIterable, Sendable {
                 String(localized: "Redo", bundle: .module), symbol: "arrow.uturn.forward", category: .file,
                 requires: .idle
             )
+        case .showSearchResults:
+            // No `requires`: it must work while the search window (a sheet) is open; see `canShowSearchResults`.
+            CommandInfo(
+                String(localized: "Show Search Results in Pane", bundle: .module), symbol: "list.bullet.rectangle",
+                category: .file
+            )
         }
     }
 }
@@ -57,6 +65,7 @@ public extension DualPaneViewModel {
         case .connectToServer: return servers != nil
         case .undo: return history.undoTitle != nil
         case .redo: return history.redoTitle != nil
+        case .showSearchResults: return canShowSearchResults
         }
     }
 
@@ -68,6 +77,7 @@ public extension DualPaneViewModel {
         case .connectToServer: showConnectToServer()
         case .undo: Task { await history.undo() }
         case .redo: Task { await history.redo() }
+        case .showSearchResults: showSearchResultsInPane()
         }
     }
 }

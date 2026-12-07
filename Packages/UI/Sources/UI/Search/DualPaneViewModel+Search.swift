@@ -7,10 +7,13 @@ public extension DualPaneViewModel {
     /// form and, if the folder is the same, its results are kept.
     func showSearch() {
         let pane = activePane
+        // A results pane searches where its results came from, not its own (virtual) root.
+        let provider = pane.operationProvider
+        let root = pane.resultsProvider?.searchedFolder ?? pane.path
         if let searchModel {
-            searchModel.retarget(provider: pane.provider, root: pane.path)
+            searchModel.retarget(provider: provider, root: root)
         } else {
-            searchModel = SearchModel(service: searchService, provider: pane.provider, root: pane.path)
+            searchModel = SearchModel(service: searchService, provider: provider, root: root)
         }
         isSearchShown = true
     }
@@ -21,18 +24,25 @@ public extension DualPaneViewModel {
     }
 
     /// Shows a result in a pane that browses the searched file system (the active one first),
-    /// selecting it in its folder, and closes the search window.
+    /// selecting it in its folder (a results pane shows that folder instead of the results), and closes the search
+    /// window.
     func reveal(_ hit: SearchHit) {
         guard let search = searchModel else { return }
         let sides = [activeSide, activeSide.other]
-        guard let side = sides.first(where: { pane($0).provider.id == search.provider.id }) else {
+        guard let side = sides.first(where: { pane($0).operationProvider.id == search.provider.id }) else {
             // Both panes moved to other locations since the search started.
             NSSound.beep()
             return
         }
         isSearchShown = false
         activate(side)
-        pane(side).reveal(hit.item)
+        let pane = pane(side)
+        if let leave = pane.onLeaveResults, pane.isResultsList {
+            // The results pane is flat: put the real folder in its place, with the hit selected.
+            leave(pane, hit.item.path.parent, hit.item.path)
+        } else {
+            pane.reveal(hit.item)
+        }
     }
 }
 

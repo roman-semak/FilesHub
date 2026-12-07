@@ -5355,6 +5355,16 @@
         }
       }
     },
+    "Reveal in Folder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати в папці"
+          }
+        }
+      }
+    },
     "Reveal keymap.json": {
       "localizations": {
         "uk": {
@@ -5555,6 +5565,16 @@
         }
       }
     },
+    "Search: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук: %@"
+          }
+        }
+      }
+    },
     "Searching… %lld found": {
       "localizations": {
         "uk": {
@@ -5625,6 +5645,16 @@
         }
       }
     },
+    "Show All in Pane": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати все в панелі"
+          }
+        }
+      }
+    },
     "Show Hidden Files": {
       "localizations": {
         "uk": {
@@ -5655,6 +5685,16 @@
         }
       }
     },
+    "Show Search Results in Pane": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати результати пошуку в панелі"
+          }
+        }
+      }
+    },
     "Show differences only": {
       "localizations": {
         "uk": {
@@ -5665,22 +5705,22 @@
         }
       }
     },
-    "Show in Pane": {
-      "localizations": {
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Показати в панелі"
-          }
-        }
-      }
-    },
     "Show or Hide Hidden Files": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Показати або сховати приховані файли"
+          }
+        }
+      }
+    },
+    "Show the results as a folder in the pane": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати результати як папку в панелі"
           }
         }
       }
