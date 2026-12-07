@@ -43,10 +43,10 @@ struct ArchiveUnlocker: Sendable {
             guard let answer = await prompter.archivePassword(for: name, failedBefore: failedBefore) else {
                 throw CancellationError()
             }
-            let candidate = ArchivePassword(answer.secret)
-            if try accepts(candidate, verify) {
+            if let (candidate, form) = try firstAccepted(ArchivePassword.forms(of: answer.secret), verify) {
                 if answer.remember {
-                    await remember(answer.secret, identity)
+                    // Remember the form that worked, not the one typed: it is what the archive needs.
+                    await remember(form, identity)
                 }
                 Logger.archive.notice("Unlocked an archive with a typed password")
                 return candidate
@@ -55,6 +55,22 @@ struct ArchiveUnlocker: Sendable {
             failedBefore = true
         }
         throw ArchiveError.wrongPassword(name: name)
+    }
+
+    /// Tries each Unicode form of a typed password (see ``ArchivePassword/forms(of:)``) and returns
+    /// the first that `verify` accepts, with the exact string it was made from. Rejected ones are
+    /// wiped as they go out of scope.
+    private func firstAccepted(
+        _ forms: [String],
+        _ verify: (ArchivePassword) throws -> Void
+    ) throws -> (ArchivePassword, String)? {
+        for form in forms {
+            let candidate = ArchivePassword(form)
+            if try accepts(candidate, verify) {
+                return (candidate, form)
+            }
+        }
+        return nil
     }
 
     /// `false` for a wrong password; any other error (a damaged archive) is thrown.

@@ -50,6 +50,8 @@ No new package dependency.
   asks through `ArchivePasswordPrompter` (Connections; the UI's `AuthPromptCenter` shows it in the
   connection password sheet). Each candidate is verified by decrypting the smallest encrypted
   entry; a wrong one is asked again, 3 times at most; Cancel ends without an error alert.
+  A typed password is tried as given, then in its NFC and NFD forms (zip passwords are raw bytes
+  and archivers differ); the form that works is kept and, if asked, remembered.
 - The password lives in memory with the `ArchiveProvider` (a buffer wiped on release; Swift
   `String` copies can't be wiped). "Remember in Keychain" (off by default) stores it via
   `SecretStore` under a SHA-256 of provider id + path + size + mtime, never the password or the

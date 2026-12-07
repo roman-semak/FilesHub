@@ -55,6 +55,26 @@ enum EncryptedArchiveFixtures {
         return url
     }
 
+    /// Writes `locked.zip` (ZipCrypto, by `zip -P`) whose password is exactly `passwordBytes`.
+    ///
+    /// `Process` arguments can't carry them: Foundation turns a String argument into its
+    /// file-system form, which is decomposed (NFD), whatever the String held. So the bytes are
+    /// written as octal `printf` escapes inside an ASCII-only shell command, and the shell
+    /// hands them to `zip` untouched.
+    static func makeZip(passwordBytes: [UInt8], in directory: URL) throws -> URL {
+        let source = directory.appendingPathComponent("src-\(UUID().uuidString)")
+        try ArchiveFixtures.makeTree(files, in: source)
+        let url = directory.appendingPathComponent("locked.zip")
+        let escaped = passwordBytes.map { String(format: "\\%03o", Int($0)) }.joined()
+        // `$1` is the output path, passed as an argument so it needs no quoting here.
+        try ArchiveFixtures.run(
+            "/bin/sh",
+            ["-c", "exec /usr/bin/zip -qr -P \"$(printf '\(escaped)')\" \"$1\" .", "sh", url.path],
+            in: source
+        )
+        return url
+    }
+
     /// A 7z whose header (the list of names) is AES-encrypted, as `7z a -p -mhe=on` makes it.
     /// No 7z tool ships with macOS, so it is written byte by byte; libarchive stops at the
     /// encrypted header's coder, so the "encrypted" bytes don't need to be real ciphertext.
