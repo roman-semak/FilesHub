@@ -1,4 +1,5 @@
 import AppKit
+import Connections
 import Core
 import Features
 import Plugins
@@ -20,9 +21,12 @@ struct MainWindowView: View {
         gitStatus: (any GitStatusProviding)? = nil,
         plugins: PluginManager? = nil
     ) {
-        let panes = Self.makePanes(provider: provider, sidebar: sidebar, gitStatus: gitStatus)
+        // Archive passwords are asked through the same sheets as server passwords, so a window
+        // without servers still gets its own prompt center.
+        let prompts = remote?.prompts ?? AuthPromptCenter()
+        let panes = Self.makePanes(provider: provider, sidebar: sidebar, gitStatus: gitStatus, prompts: prompts)
         panes.servers = remote?.servers
-        panes.authPrompts = remote?.prompts
+        panes.authPrompts = prompts
         panes.remoteEdits = remote?.edits
         panes.plugins = plugins
         _panes = State(initialValue: panes)
@@ -36,7 +40,8 @@ struct MainWindowView: View {
     private static func makePanes(
         provider: any FileSystemProvider,
         sidebar: SidebarModel,
-        gitStatus: (any GitStatusProviding)?
+        gitStatus: (any GitStatusProviding)?,
+        prompts: AuthPromptCenter
     ) -> DualPaneViewModel {
         let home = (try? VFSPath(FileManager.default.homeDirectoryForCurrentUser.path)) ?? .root
         let left = PaneViewModel(provider: provider, path: home)
@@ -56,7 +61,12 @@ struct MainWindowView: View {
         // Files pasted or dropped from Finder are local files.
         model.fileURLProvider = provider
         // Archives on this disk are read in place; others are downloaded to a temp file first (ADR 0015).
-        model.archives = LibArchiveService(localProviderID: provider.id)
+        // Passwords of encrypted zips are asked for, and kept in the Keychain only if the user says so.
+        model.archives = LibArchiveService(
+            localProviderID: provider.id,
+            passwordPrompter: prompts,
+            passwordStore: KeychainSecretStore(service: "app.dualpane.archives", label: "DualPane archive password")
+        )
         // Search uses Spotlight on this provider; the app is the place that knows it is the local disk,
         // where a path is a POSIX path.
         model.searchService = SearchService(index: SpotlightSearchEngine(
