@@ -33,8 +33,7 @@ No new package dependency.
   read and skipped up to the start. Files up to 1 MiB are cached (32 MiB per archive).
   `read` uses `AsyncThrowingStream(unfolding:)`, so decompression only runs as fast as the
   consumer takes chunks.
-- Encrypted entries are listed but reading them fails with a clear "encrypted" error. Passwords are
-  not supported yet.
+- Encrypted entries are listed; password-protected zips are unlocked when opened (see "Passwords").
 - Capabilities: `randomAccess` only. `write`, `move`, `delete`, `makeDirectory` throw `unsupported`.
 - `.gz` / `.bz2` / `.xz` that aren't `.tar.*` are opened in libarchive's "raw" mode as one file
   named without the extension; its size is counted when the archive is opened.
@@ -42,6 +41,19 @@ No new package dependency.
   (a server, or an archive inside an archive) it is first downloaded to a temp file. That download
   can be cancelled, leaves nothing behind on failure, and the temp file is deleted when the last
   provider using it is released.
+
+**Passwords** (follow-up, 2026-12).
+- libarchive decrypts only zip (ZipCrypto, WinZip AES) via `archive_read_add_passphrase`. Encrypted
+  7z/rar, including 7z with encrypted names, fail with an "unsupported encryption" error and no
+  prompt. Creating encrypted archives is out of scope.
+- On open, if the zip has encrypted entries, `ArchiveUnlocker` tries a remembered password, then
+  asks through `ArchivePasswordPrompter` (Connections; the UI's `AuthPromptCenter` shows it in the
+  connection password sheet). Each candidate is verified by decrypting the smallest encrypted
+  entry; a wrong one is asked again, 3 times at most; Cancel ends without an error alert.
+- The password lives in memory with the `ArchiveProvider` (a buffer wiped on release; Swift
+  `String` copies can't be wiped). "Remember in Keychain" (off by default) stores it via
+  `SecretStore` under a SHA-256 of provider id + path + size + mtime, never the password or the
+  path. It is never logged, put in an error, UserDefaults or a file.
 
 **The seam: `ArchiveService` (VFS).** UI and Operations must not import Providers, so VFS gets a
 small protocol: `canOpen(name:)`, `open(_:in:)` and `makeEncoder(format:)`. The app injects

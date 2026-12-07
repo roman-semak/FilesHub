@@ -222,7 +222,7 @@ Step E notes:
 ## Follow-ups (wave 3)
 Open items from M5–M7 that need no accounts or signing:
 - ✅ **Search results as a folder.** "Feed to pane" shows the search results in a pane as a read-only virtual folder, where the usual commands (copy, move, Trash, view) work on them.
-- **Archive passwords.** Encrypted zip/7z/rar ask for a password. It is kept only in memory for the session (or in the Keychain if the user chooses), and a wrong password is retried.
+- ✅ **Archive passwords.** Encrypted zip/7z/rar ask for a password. It is kept only in memory for the session (or in the Keychain if the user chooses), and a wrong password is retried.
 
 ## Follow-up: search results in pane — notes
 Design: `docs/adr/0018-search-results-as-a-virtual-folder.md`. Summary of what was built and chosen.
@@ -266,3 +266,63 @@ Design: `docs/adr/0018-search-results-as-a-virtual-folder.md`. Summary of what w
   the provider and hooks); this is by code reading, not tested.
   Not tried in the running app (no UI run in this environment): the tooltip, the magnifier icon
   and the sheet button's shortcut are checked by code only.
+
+## Follow-up: archive passwords — notes
+Design: ADR 0015, section "Passwords". Summary of what was built and chosen.
+
+- **What opens.** Password-protected **zip** (ZipCrypto and WinZip AES-128/192/256): libarchive
+  3.7 can decrypt only these. Encrypted **7z and rar** (including 7z with encrypted names, `-mhe`)
+  are not decryptable by libarchive at all ("…is encrypted, but currently not supported"), so they
+  fail with a clear `ArchiveError.unsupportedEncryption` and **no prompt** (a password could not
+  be used). Encrypted 7z entries with plain headers are still listed; reading them gives the same
+  error. Supporting them would need a vendored 7-Zip/unrar decoder: an ADR of its own.
+- **Detection.** One header pass builds the index as before (zip names are not encrypted); entries
+  with `archive_entry_is_encrypted` are noted, and `archive_format()` says whether it is a zip.
+  The smallest encrypted file is the "probe".
+- **Prompt and check.** `ArchiveUnlocker` (Providers/Archive): remembered password first, then
+  `ArchivePasswordPrompter.archivePassword(for:failedBefore:)` (new protocol in Connections, next
+  to `AuthPrompter`). Each candidate is checked by decrypting the probe (all of it up to 1 MiB, so
+  ZipCrypto's 1-in-256 false accept is caught by the CRC). Wrong → re-prompt with
+  `failedBefore: true`; after **3** wrong passwords `ArchiveError.wrongPassword`; Cancel throws
+  `CancellationError`, which the UI already ignores (a spooled temp copy is deleted as usual).
+  libarchive's messages are mapped in `ArchiveReader.classify` ("Passphrase required…" →
+  `encrypted`, "Incorrect passphrase" / CRC / AES auth mismatch in an encrypted entry →
+  `wrongPassword`, other "encrypt…" → `unsupportedEncryption`).
+- **Lifetime.** The accepted password lives in an `ArchivePassword` owned by the
+  `ArchiveProvider` (so: while the archive is open). Every read (view, Quick Look, F5 copy out,
+  open-in-app through the remote-edit temp copy) passes it to `archive_read_add_passphrase`; the
+  temp/.dpart rules are those of the existing flows, nothing new writes plaintext to disk.
+  Reopening the archive later asks again unless it was remembered.
+- **Keychain.** "Remember in Keychain" (off by default for archives) stores it through the
+  `SecretStore` protocol, in the app a `KeychainSecretStore(service: "app.dualpane.archives")`
+  (new `label:` parameter: "DualPane archive password"), as `SecretKey.Kind.archivePassword`. The
+  key's UUID is the first 16 bytes of SHA-256(provider id, path, size, mtime in seconds): no path or
+  password in the account name. A remembered password that no longer works is removed. A changed
+  archive (new size/date) simply isn't found and is asked again; its old item stays in the
+  Keychain (no cleanup yet).
+- **Memory hygiene — what Swift can and can't guarantee.** `ArchivePassword` copies the bytes
+  into its own buffer and wipes it with `memset_s` in `deinit`; libarchive copies it per reader and
+  wipes its copy in `archive_read_free`. Not wiped: the `String` from the SwiftUI `SecureField`
+  and in `SecretAnswer` (immutable values, storage owned by the runtime), the AppKit field editor,
+  and `Data` handed to Keychain Services. Freed memory isn't cleared by Swift. The password is
+  never logged, never in an error, never in `description` (`ArchivePassword(redacted)`), never in
+  UserDefaults or files.
+- **UI.** `AuthPromptCenter` conforms to the new protocol; `AuthQuestion.profile` became optional
+  (`nil` for archives) and `Kind` gained `.archivePassword(name:failedBefore:)`. The same sheet
+  shows "Password for the archive “x”", an "Open" button, and "The password is wrong. Try again."
+  `MainWindowView` creates a prompt center even when servers are unavailable.
+- **Out of scope.** Creating encrypted archives (Create Archive stays unencrypted). 7z/rar
+  decryption (above).
+- **Tests.** `ArchivePasswordTests` (fixtures made at test time with `/usr/bin/zip -P` and
+  `bsdtar --options zip:encryption=aes256 --passphrase`; suite skipped if a tool is missing):
+  correct password lists/reads/ranges for both methods, wrong → re-prompt, 3 wrong → error,
+  Cancel (spool cleaned), remembered password via `InMemorySecretStore`, stale remembered password
+  forgotten, no prompter → locked entries, hand-built 7z with an encrypted header → unsupported
+  without a prompt, identity hashing. `ArchivePasswordLeakTests`: errors, descriptions and the
+  process's own `OSLogStore` entries never contain the password; libarchive message mapping.
+  UI: `AuthPromptCenterTests.archivePasswordIsAskedWithoutAProfile`.
+- **Limits / not verified.** Non-ASCII passwords: zip stores no encoding for the password, and a
+  test fixture with "ä" did not match because the bytes reached `zip` in another Unicode
+  normalization than the Swift string; DualPane sends the UTF-8 of what was typed (macOS text
+  fields give NFC), with no NFC/NFD fallback. Rar and real 7-Zip-made encrypted archives were not
+  tried (no tools here). The sheet was not tried in the running app.
