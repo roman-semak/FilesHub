@@ -22,7 +22,8 @@ let todaysShortcuts: [String: [String]] = [
     "pane.uninstallApp": [], "pane.openInTerminal": ["ctrl+opt+t"], "pane.view": ["f3"],
     "pane.editBuiltIn": ["shift+f4"], "pane.openArchive": ["ctrl+pagedown"], "pane.createArchive": ["opt+f5"],
     "window.quickOpen": ["cmd+p"], "window.compareFolders": ["ctrl+cmd+c"], "window.connectToServer": ["shift+cmd+k"],
-    "window.undo": ["cmd+z"], "window.redo": ["shift+cmd+z"],
+    "window.undo": ["cmd+z"], "window.redo": ["shift+cmd+z"], "window.mountInFinder": [],
+    "window.unmountFromFinder": [],
 ]
 
 @MainActor

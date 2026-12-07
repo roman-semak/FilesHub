@@ -15,7 +15,8 @@ public enum MenuLayout {
 
     /// File menu, after the tabs: file commands.
     public static let file: [Entry] = [
-        .divider, .pane(.newFolder), .pane(.newFile), .window(.connectToServer), .pane(.search),
+        .divider, .pane(.newFolder), .pane(.newFile), .window(.connectToServer), .window(.mountInFinder),
+        .window(.unmountFromFinder), .pane(.search),
         .pane(.openInTerminal), .divider, .pane(.view), .pane(.edit), .pane(.editBuiltIn),
         .pane(.copyToOtherPane), .pane(.moveToOtherPane), .pane(.rename), .pane(.batchRename),
         .pane(.createArchive), .divider, .pane(.trash), .pane(.deletePermanently), .divider, .pane(.uninstallApp),

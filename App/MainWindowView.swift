@@ -18,13 +18,15 @@ struct MainWindowView: View {
         sidebar: SidebarModel,
         remote: RemoteServices?,
         gitStatus: (any GitStatusProviding)? = nil,
-        plugins: PluginManager? = nil
+        plugins: PluginManager? = nil,
+        mounts: MountsModel? = nil
     ) {
         let panes = Self.makePanes(provider: provider, sidebar: sidebar, gitStatus: gitStatus)
         panes.servers = remote?.servers
         panes.authPrompts = remote?.prompts
         panes.remoteEdits = remote?.edits
         panes.plugins = plugins
+        panes.mounts = mounts
         _panes = State(initialValue: panes)
     }
 

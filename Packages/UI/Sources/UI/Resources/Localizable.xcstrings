@@ -121,6 +121,16 @@
         }
       }
     },
+    "%@, mounted in Finder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, змонтовано у Finder"
+          }
+        }
+      }
+    },
     "%@/s": {
       "localizations": {
         "uk": {
@@ -3515,6 +3525,26 @@
         }
       }
     },
+    "Mount in Finder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змонтувати у Finder"
+          }
+        }
+      }
+    },
+    "Mounted in Finder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змонтовано у Finder"
+          }
+        }
+      }
+    },
     "Move": {
       "localizations": {
         "uk": {
@@ -5655,6 +5685,16 @@
         }
       }
     },
+    "Show in Finder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати у Finder"
+          }
+        }
+      }
+    },
     "Show in Pane": {
       "localizations": {
         "uk": {
@@ -6665,6 +6705,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Програму «%@» видалено частково"
+          }
+        }
+      }
+    },
+    "Unmount": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відмонтувати"
+          }
+        }
+      }
+    },
+    "Unmount from Finder": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відмонтувати з Finder"
           }
         }
       }

@@ -26,6 +26,7 @@ packages:
   Features: { path: Packages/Features }
   UI: { path: Packages/UI }
   Plugins: { path: Packages/Plugins }
+  Mount: { path: Packages/Mount }
 
 targets:
   DualPane:
@@ -37,6 +38,7 @@ targets:
       # App = DI wiring: it is the only place where concrete providers meet the UI.
       - package: UI
       - package: Plugins
+      - package: Mount
       - package: Features
       - package: Providers
       - package: Connections
@@ -106,3 +108,4 @@ schemes:
         - package: Features/FeaturesTests
         - package: UI/UITests
         - package: Plugins/PluginsTests
+        - package: Mount/MountTests

@@ -1,5 +1,6 @@
 import AppKit
 import Features
+import Mount
 import os
 import Plugins
 import Providers
@@ -27,6 +28,8 @@ struct DualPaneApp: App {
     @State private var keymap: KeymapStore
     /// JavaScript plugins (all disabled until the user enables them in Settings ▸ Plugins, ADR 0016).
     @State private var plugins: PluginManager
+    /// Folders mounted in Finder through the local WebDAV server, shared by all windows (ADR 0017).
+    @State private var mounts = MountsModel(service: MountService(mounter: NetFSWebDAVMounter()))
     /// `@NSApplicationDelegateAdaptor` lets a SwiftUI app keep an AppKit delegate (here: the quit check).
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
@@ -49,9 +52,14 @@ struct DualPaneApp: App {
     var body: some Scene {
         WindowGroup {
             MainWindowView(
-                provider: localProvider, sidebar: places.sidebar, remote: remote, gitStatus: gitStatus, plugins: plugins
+                provider: localProvider, sidebar: places.sidebar, remote: remote, gitStatus: gitStatus,
+                plugins: plugins,
+                mounts: mounts
             )
-            .onAppear { appDelegate.remoteEdits = remote?.edits }
+            .onAppear {
+                appDelegate.remoteEdits = remote?.edits
+                appDelegate.mounts = mounts
+            }
             .presentsOnboardingAtLaunch(onboarding)
             // Panes and path bars read the theme from the environment and follow its changes.
             .environment(themes)

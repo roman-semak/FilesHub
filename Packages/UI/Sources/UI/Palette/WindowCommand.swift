@@ -14,6 +14,10 @@ public enum WindowCommand: String, CaseIterable, Sendable {
     case undo
     /// Redo the last undone file operation (⇧⌘Z).
     case redo
+    /// Mount the active pane's server folder as a disk in Finder (ADR 0017).
+    case mountInFinder
+    /// Unmount the Finder disk that shows the active pane's folder.
+    case unmountFromFinder
 
     /// How the command appears in the palette.
     public var info: CommandInfo {
@@ -43,6 +47,16 @@ public enum WindowCommand: String, CaseIterable, Sendable {
                 String(localized: "Redo", bundle: .module), symbol: "arrow.uturn.forward", category: .file,
                 requires: .idle
             )
+        case .mountInFinder:
+            CommandInfo(
+                String(localized: "Mount in Finder", bundle: .module), symbol: "externaldrive.badge.plus",
+                category: .window, requires: .idle
+            )
+        case .unmountFromFinder:
+            CommandInfo(
+                String(localized: "Unmount from Finder", bundle: .module), symbol: "eject", category: .window,
+                requires: .idle
+            )
         }
     }
 }
@@ -57,6 +71,8 @@ public extension DualPaneViewModel {
         case .connectToServer: return servers != nil
         case .undo: return history.undoTitle != nil
         case .redo: return history.redoTitle != nil
+        case .mountInFinder: return canMountActivePane
+        case .unmountFromFinder: return activeMount != nil
         }
     }
 
@@ -68,6 +84,8 @@ public extension DualPaneViewModel {
         case .connectToServer: showConnectToServer()
         case .undo: Task { await history.undo() }
         case .redo: Task { await history.redo() }
+        case .mountInFinder: mountActivePane()
+        case .unmountFromFinder: unmountActivePane()
         }
     }
 }
