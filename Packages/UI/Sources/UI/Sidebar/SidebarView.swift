@@ -1,5 +1,6 @@
 import Connections
 import Core
+import Mount
 import SwiftUI
 
 /// The window sidebar. A SwiftUI `List` is fine here: it holds a few dozen rows, not a folder listing.
@@ -13,10 +14,18 @@ struct SidebarView: View {
     /// The server shown in the active pane, highlighted.
     var activeServer: ConnectionProfile.ID?
     var onServer: @MainActor (ServerAction) -> Void = { _ in }
+    /// Folders mounted in Finder, if the app supports mounting.
+    var mounts: MountsModel?
+    var onMount: @MainActor (MountAction) -> Void = { _ in }
 
     /// What the user did with a server row.
     enum ServerAction {
         case connect(ConnectionProfile), edit(ConnectionProfile), disconnect(ConnectionProfile), add
+    }
+
+    /// What the user did with a mounted volume's row.
+    enum MountAction {
+        case reveal(MountedVolume), unmount(MountedVolume)
     }
 
     var body: some View {
@@ -25,6 +34,9 @@ struct SidebarView: View {
             section(String(localized: "Locations", bundle: .module), sidebar.volumes)
             if let servers {
                 serversSection(servers)
+            }
+            if let mounts, !mounts.volumes.isEmpty {
+                mountsSection(mounts.volumes)
             }
             if !sidebar.recents.isEmpty {
                 section(
@@ -72,6 +84,28 @@ struct SidebarView: View {
                     .foregroundStyle(.secondary)
             }
             .buttonStyle(.plain)
+        }
+    }
+
+    /// Volumes served by DualPane: a click shows the disk in Finder, the menu unmounts it.
+    private func mountsSection(_ volumes: [MountedVolume]) -> some View {
+        Section(String(localized: "Mounted in Finder", bundle: .module)) {
+            ForEach(volumes) { volume in
+                Button {
+                    onMount(.reveal(volume))
+                } label: {
+                    Label(volume.name, systemImage: "externaldrive.connected.to.line.below")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "\(volume.name), mounted in Finder", bundle: .module))
+                .help(volume.mountPoint.path)
+                .contextMenu {
+                    Button(String(localized: "Show in Finder", bundle: .module)) { onMount(.reveal(volume)) }
+                    Button(String(localized: "Unmount", bundle: .module)) { onMount(.unmount(volume)) }
+                }
+            }
         }
     }
 

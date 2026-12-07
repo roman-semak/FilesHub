@@ -60,7 +60,11 @@ public extension DualPaneViewModel {
         case let .edit(profile):
             serverSheet = .edit(profile, isNew: false)
         case let .disconnect(profile):
-            Task { await servers?.disconnect(profile) }
+            Task {
+                // Finder disks served from this connection go first: their provider is about to close.
+                await mounts?.unmountAll(of: profile.providerID)
+                await servers?.disconnect(profile)
+            }
         case .add:
             serverSheet = .edit(ConnectionProfile(name: "", kind: .sftp, host: ""), isNew: true)
         }

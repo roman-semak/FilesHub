@@ -47,12 +47,13 @@ Packages/
   Operations/             # operation engine: queue, copy/move/delete/sync, conflicts
   Features/               # RemoteEdit, BatchRename, FolderCompare, Search, Preview, Git status
   UI/                     # pane views, table controllers, sidebar, palette, theming
+  Mount/                  # local WebDAV server + NetFS mount for "Mount in Finder" (ADR 0017)
 Tests/Integration/        # local sshd + pyftpdlib provider tests (servers.sh)
 docs/                     # ADRs (docs/adr/NNNN-title.md), ROADMAP.md
 project.yml
 ```
 
-Dependency direction: `Core ← VFS ← Providers`, `Core ← Connections ← Providers/UI`, `VFS ← Operations ← Features ← UI ← App`.
+Dependency direction: `Core ← VFS ← Providers`, `Core ← Connections ← Providers/UI`, `VFS ← Operations ← Features ← UI ← App`, `VFS ← Mount ← UI`.
 Lower layers must never import higher ones. `UI` never talks to a concrete provider.
 
 ## Commands
@@ -156,7 +157,7 @@ protocol FileSystemProvider: Sendable {
 - [x] **M4 Remote II** — S3-compatible, WebDAV, SMB, Google Drive & Dropbox (OAuth); real-account checks pending
 - [x] **M5 Power tools** — folder compare & sync (dry-run preview), batch rename (patterns, counters, regex, preview), search by name/content
 - [x] **M6 Viewers & integrations** — archives as folders + create archive, built-in viewer/text editor, open in terminal, Git status column, ⌘K palette, Quick Open, app uninstaller
-- [ ] **M7 Extensibility & polish** — plugin system (JavaScriptCore), themes, keymap editor, mount remote as disk (local WebDAV + mount_webdav), onboarding, en/uk localization; licensing dropped (free/open source); open: mount as disk
+- [x] **M7 Extensibility & polish** — plugin system (JavaScriptCore), themes, keymap editor, mount remote as disk (local WebDAV + mount_webdav), onboarding, en/uk localization; licensing dropped (free/open source); real-mount checks pending
 
 ## Performance budgets (benchmarks in CI)
 - Open local folder with 100k entries: first rows visible < 300 ms, full list < 2 s

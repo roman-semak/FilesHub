@@ -90,6 +90,12 @@ public final class DualPaneViewModel {
     @ObservationIgnored public var plugins: PluginManager?
     /// A plugin's message or failure, shown as an alert.
     public var pluginNotice: PluginNotice?
+    /// Folders mounted in Finder (shared by all windows); `nil` hides the mount commands. The app sets it.
+    @ObservationIgnored public var mounts: MountsModel?
+    /// Why the last mount or unmount failed, shown as an alert.
+    public var mountFailure: ConnectionFailure?
+    /// Opens a mount point in Finder. Tests replace it.
+    @ObservationIgnored public var mountOpener: @MainActor (URL) -> Void = { NSWorkspace.shared.open($0) }
     @ObservationIgnored let localOpenFile: (@MainActor (FileItem) -> Void)?
     @ObservationIgnored let localPreviewURL: (@MainActor (FileItem) -> URL?)?
     @ObservationIgnored let localGitStatus: (any GitStatusProviding)?

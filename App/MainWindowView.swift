@@ -19,7 +19,8 @@ struct MainWindowView: View {
         sidebar: SidebarModel,
         remote: RemoteServices?,
         gitStatus: (any GitStatusProviding)? = nil,
-        plugins: PluginManager? = nil
+        plugins: PluginManager? = nil,
+        mounts: MountsModel? = nil
     ) {
         // Archive passwords are asked through the same sheets as server passwords, so a window
         // without servers still gets its own prompt center.
@@ -29,6 +30,7 @@ struct MainWindowView: View {
         panes.authPrompts = prompts
         panes.remoteEdits = remote?.edits
         panes.plugins = plugins
+        panes.mounts = mounts
         _panes = State(initialValue: panes)
     }
 

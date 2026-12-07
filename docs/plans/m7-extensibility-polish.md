@@ -17,10 +17,41 @@ covers every string added before it.
 | C ✅ | **Onboarding.** A first-launch window: what DualPane is, Full Disk Access (why, how to grant it, check the state, open System Settings), default keymap choice (Total Commander or Finder-like), theme, and a short tour of the core keys. Reopen it from Help. Shown once per major version. | UI/Onboarding, App | state machine, "shown once" flag, FDA check stubbed |
 | D ✅ | **Plugin system (JavaScriptCore).** Plugins are folders with `manifest.json` + `main.js` in `~/Library/Application Support/DualPane/Plugins`. A plugin can add commands (palette and keymap), read the selection and paths, run file operations through the operation engine (never direct writes), and show messages. Each plugin runs in its own `JSContext` on its own actor, with a time limit per call and no network or file access beyond the API. Plugins are disabled until the user enables them. ADR 0016. Providers written in JS are out of scope for M7. | Plugins (new), UI, App | manifest parsing, API surface, time limit, errors from JS, disabled by default, operations go through the engine |
 | E ✅ | **en/uk localization audit.** Every user-visible string goes through `String(localized:)`; every catalog has `uk` for every key, with no stale keys; plurals use string catalog variations; a test or script fails CI on a missing `uk` translation. | all | catalog completeness check |
-| F | **Mount remote as disk (local WebDAV + `mount_webdav`).** No Apple Developer account, so no File Provider extension. Instead, a WebDAV server bound to 127.0.0.1 serves any provider, and the system `mount_webdav` mounts it in Finder (ADR 0017). | App, new target | — |
+| F ✅ | **Mount remote as disk (local WebDAV + `mount_webdav`).** No Apple Developer account, so no File Provider extension. Instead, a WebDAV server bound to 127.0.0.1 serves any provider, and the system `mount_webdav` mounts it in Finder (ADR 0017). | Mount (new), UI, App | HTTP parser limits, PROPFIND XML/escaping, ranges, streamed/aborted PUT, MOVE/COPY/DELETE/MKCOL, auth, loopback end-to-end, mount service with a fake mounter |
 | G ✅ | **Licensing.** Dropped: the app is free and open source (ADR 0002 amendment). | — | — |
 
 Wave 1: A, B and C in parallel. Wave 2: D and E. F and G wait for Roman.
+
+Step F notes:
+- **Package** `Packages/Mount` (Core, VFS; Network.framework + NetFS; UI and the app depend on it;
+  added to `project.yml` packages, app dependencies and the test scheme). ADR 0017. CI's package
+  matrix in `.github/workflows/ci.yml` needs `Mount` added (not edited here).
+- **Server**: `WebDAVServer` (actor, `NWListener` on 127.0.0.1, random port, loopback peers only,
+  `Host` check, ≤ 32 connections) → `HTTPSession` per connection (keep-alive, `100-continue`,
+  drains or closes after early errors) → `DAVHandler` (network-free). HTTP limits in `HTTPLimits`.
+- **Data safety**: `PUT` streams into the provider writer and commits only on a complete body;
+  replacing in `MOVE`/`COPY` goes through a `.dpbak` backup that is restored on failure. Finder's
+  `._*` / `.DS_Store` stay in an in-memory overlay and never reach the remote.
+- **Credentials**: random per mount, memory only, passed to `NetFSMountURLAsync` as values (not in
+  the URL, argv, a file, the Keychain or a log); Digest + Basic offered.
+- **Lifecycle**: `MountService` (actor) + `MountsModel` (UI, one per app). Unmount on Finder's
+  Eject (pruned), on server disconnect (forced, first) and on quit (`AppDelegate`, forced).
+- **UI**: `WindowCommand.mountInFinder` / `.unmountFromFinder` (palette, keymap, File menu, no
+  default keys), sidebar section "Mounted in Finder" (Show in Finder / Unmount), failures as alerts.
+- **Tests**: `MountTests` (57: parser limits and malformed input, chunked bodies, ranges, PROPFIND
+  Depth 0/1 and escaping of spaces/Unicode/`&`/`%`, percent-encoding round trip, GET/HEAD, streamed
+  and aborted PUT, MOVE/COPY/DELETE/MKCOL incl. failure mid-replace and read-only providers, locks,
+  PROPPATCH, Basic/Digest/foreign host rejection, URLSession end-to-end over loopback, mount service
+  with a fake mounter); `MountUITests` (4) for the commands and sidebar actions.
+- **Not verified**: no real `mount_webdav`/NetFS mount was performed (by design, no system mounts in
+  tests), so Finder's behaviour against the server (Digest handshake, LOCK flow, `._` files, copy of
+  big files, Eject detection, unmount on quit) and the sidebar section on screen are unchecked.
+- **Manual check** (Roman): connect to an SFTP server, open a folder, ⌘K ▸ "Mount in Finder".
+  Finder should open `/Volumes/<folder>`. Then: open and edit a text file, save; copy a 1 GB file in
+  and out; create/rename/delete a folder; check the remote has no `._*` or `.DS_Store`; `mount | grep
+  127.0.0.1` shows the volume and `ps aux | grep webdav` shows no password; Eject in Finder removes it
+  from the sidebar; "Unmount from Finder" with a file open shows the "in use" alert; quit DualPane
+  with a mount and check it is gone from `/Volumes`.
 
 Step D notes:
 - **Package** `Packages/Plugins` (Core, VFS, Operations; UI and the app depend on it; added to

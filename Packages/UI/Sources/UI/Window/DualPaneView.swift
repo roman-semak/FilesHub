@@ -23,7 +23,9 @@ public struct DualPaneView: View {
                 onOpen: model.open,
                 servers: model.servers,
                 activeServer: model.activeServer?.id,
-                onServer: model.handle
+                onServer: model.handle,
+                mounts: model.mounts,
+                onMount: model.handle
             )
             .navigationSplitViewColumnWidth(min: 150, ideal: 190, max: 300)
         } detail: {
@@ -122,6 +124,7 @@ public struct DualPaneView: View {
             Text(failure.message)
         }
         .pluginAlerts(model)
+        .mountAlerts(model)
         // Lets the menu bar (DualPaneCommands) reach the model of the focused window.
         .focusedSceneValue(\.dualPane, model)
         .onAppear { model.start() }

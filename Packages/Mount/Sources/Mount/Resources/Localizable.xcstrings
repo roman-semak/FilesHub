@@ -1,0 +1,66 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Close the files and windows that use it, then try again.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрийте файли й вікна, які його використовують, і спробуйте ще раз."
+          }
+        }
+      }
+    },
+    "DualPane couldn’t start its local file server.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DualPane не вдалося запустити свій локальний файловий сервер."
+          }
+        }
+      }
+    },
+    "Error code: %lld": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код помилки: %lld"
+          }
+        }
+      }
+    },
+    "macOS couldn’t mount “%@”.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS не вдалося змонтувати «%@»."
+          }
+        }
+      }
+    },
+    "“%@” is already mounted.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» уже змонтовано."
+          }
+        }
+      }
+    },
+    "“%@” is in use and can’t be unmounted.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» використовується, тому його не можна відмонтувати."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

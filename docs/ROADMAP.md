@@ -58,7 +58,7 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 ## M7 Extensibility & polish (4+ weeks)
 - [x] Plugin system (JavaScriptCore) for commands (JS providers deferred, ADR 0016)
 - [x] Themes, keymap editor, file-based config
-- [ ] Mount remote as disk: local WebDAV server + `mount_webdav` (replaces File Provider, ADR 0017)
+- [x] Mount remote as disk: local WebDAV server + `mount_webdav` (replaces File Provider, ADR 0017; real-mount checks pending)
 - [x] Onboarding, en/uk localization
 - [x] Licensing: none, the app is free and open source (ADR 0002 amendment)
 - [ ] Website

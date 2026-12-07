@@ -15,6 +15,7 @@ let package = Package(
         .package(path: "../Features"),
         .package(path: "../Connections"),
         .package(path: "../Plugins"),
+        .package(path: "../Mount"),
     ],
     targets: [
         // UI must never depend on Providers: panes only see the FileSystemProvider protocol.
@@ -27,6 +28,7 @@ let package = Package(
                 .product(name: "Features", package: "Features"),
                 .product(name: "Connections", package: "Connections"),
                 .product(name: "Plugins", package: "Plugins"),
+                .product(name: "Mount", package: "Mount"),
             ],
             resources: [.process("Resources")]
         ),
@@ -42,6 +44,7 @@ let package = Package(
                 .product(name: "ConnectionsTestSupport", package: "Connections"),
                 .product(name: "Features", package: "Features"),
                 .product(name: "Plugins", package: "Plugins"),
+                .product(name: "Mount", package: "Mount"),
             ]
         ),
     ]
