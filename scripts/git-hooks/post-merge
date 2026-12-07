@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# `git merge` and `git pull` don't run post-commit. ORIG_HEAD is where main was before.
+exec "$(dirname "$0")/post-commit" ORIG_HEAD

@@ -46,6 +46,17 @@ swiftformat . && swiftlint --strict
 
 The `.xcodeproj` is generated and is not committed. Edit `project.yml` instead.
 
+## Run your own build
+
+```bash
+scripts/install-local.sh             # build and put DualPane in /Applications
+scripts/install-local.sh --enable    # also rebuild after each commit or merge on main
+scripts/install-local.sh --disable
+```
+
+A running DualPane is not quit; restart it to use the new build. Automatic builds log to `.build/install-local.log`.
+Each build has a new ad-hoc signature, so macOS may ask again for Full Disk Access and saved Keychain passwords.
+
 ## Build a release
 
 ```bash

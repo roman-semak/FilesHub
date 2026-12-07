@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Rebuilds and installs DualPane in the background after a commit on main.
+# Turned on by `scripts/install-local.sh --enable`. Also called by post-merge.
+
+# Agent worktrees share this hook but work on their own branches.
+[[ "$(git branch --show-current)" == main ]] || exit 0
+
+# Docs or website only: the app did not change.
+range="${1:-HEAD~1}"
+git diff --quiet "$range" HEAD -- App Packages Config project.yml && exit 0
+
+root="$(git rev-parse --show-toplevel)"
+mkdir -p "$root/.build"
+# Git exports GIT_DIR and friends to hooks; Swift Package Manager runs git itself and must not see them.
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars)
+nohup "$root/scripts/install-local.sh" --background >>"$root/.build/install-local.log" 2>&1 &
