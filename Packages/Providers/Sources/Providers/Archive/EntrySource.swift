@@ -14,6 +14,7 @@ final class EntrySource: @unchecked Sendable {
     private let rawSingleFile: Bool
     private let chunkSize: Int
     private let cache: ArchiveDataCache?
+    private let password: ArchivePassword?
     private var reader: ArchiveReader?
     /// Bytes of the entry read so far.
     private var position: Int64 = 0
@@ -24,8 +25,10 @@ final class EntrySource: @unchecked Sendable {
 
     init(
         file: ArchiveFile, ordinal: Int, path: VFSPath, range: Range<Int64>?,
-        legacy: ArchiveEntryName.LegacyEncoding, rawSingleFile: Bool, chunkSize: Int, cache: ArchiveDataCache?
+        legacy: ArchiveEntryName.LegacyEncoding, rawSingleFile: Bool, chunkSize: Int, cache: ArchiveDataCache?,
+        password: ArchivePassword? = nil
     ) {
+        self.password = password
         self.file = file
         self.ordinal = ordinal
         self.path = path
@@ -79,8 +82,21 @@ final class EntrySource: @unchecked Sendable {
         if let reader {
             return reader
         }
+        let reader = try Self.reader(
+            at: ordinal, of: file, legacy: legacy, rawSingleFile: rawSingleFile, password: password
+        )
+        self.reader = reader
+        return reader
+    }
+
+    /// A reader positioned at the data of entry `ordinal`.
+    private static func reader(
+        at ordinal: Int, of file: ArchiveFile, legacy: ArchiveEntryName.LegacyEncoding,
+        rawSingleFile: Bool, password: ArchivePassword?
+    ) throws -> ArchiveReader {
         let reader = try ArchiveReader(
-            url: file.url, displayName: file.displayName, legacy: legacy, rawSingleFile: rawSingleFile
+            url: file.url, displayName: file.displayName, legacy: legacy, rawSingleFile: rawSingleFile,
+            password: password
         )
         for _ in 0 ..< ordinal {
             try Task.checkCancellation()
@@ -88,10 +104,25 @@ final class EntrySource: @unchecked Sendable {
             try reader.skipData()
         }
         guard let header = try reader.next() else { throw ArchiveError.changedOnDisk(name: file.displayName) }
-        if header.isEncrypted {
-            throw ArchiveError.encrypted(name: path.name)
+        if header.isEncrypted, password == nil {
+            throw ArchiveError.encrypted(name: file.displayName)
         }
-        self.reader = reader
         return reader
+    }
+
+    /// Checks `password` by decrypting entry `ordinal`, up to `limit` bytes: all of a small entry,
+    /// so its checksum is verified too. Throws ``ArchiveError/wrongPassword(name:)`` if it's wrong.
+    static func checkPassword(
+        _ password: ArchivePassword, entry ordinal: Int, of file: ArchiveFile,
+        legacy: ArchiveEntryName.LegacyEncoding, limit: Int = 1 << 20
+    ) throws {
+        let reader = try reader(at: ordinal, of: file, legacy: legacy, rawSingleFile: false, password: password)
+        var total = 0
+        while total < limit {
+            try Task.checkCancellation()
+            let chunk = try reader.readData(maxCount: 64 * 1024)
+            guard !chunk.isEmpty else { return }
+            total += chunk.count
+        }
     }
 }

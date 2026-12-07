@@ -25,6 +25,10 @@ struct archive_entry;
 #define DP_AE_IFLNK 0120000
 #define DP_AE_IFDIR 0040000
 
+// archive_format() codes: the high byte pair is the format family.
+#define DP_ARCHIVE_FORMAT_BASE_MASK 0xff0000
+#define DP_ARCHIVE_FORMAT_ZIP 0x50000
+
 // MARK: Errors
 
 const char *archive_error_string(struct archive *);
@@ -37,11 +41,15 @@ int archive_read_support_filter_all(struct archive *);
 int archive_read_support_format_all(struct archive *);
 int archive_read_support_format_raw(struct archive *);
 int archive_read_set_options(struct archive *, const char *options);
+// libarchive keeps its own copy of the passphrase and wipes it in archive_read_free.
+int archive_read_add_passphrase(struct archive *, const char *passphrase);
 int archive_read_open_filename(struct archive *, const char *filename, size_t block_size);
 int archive_read_next_header(struct archive *, struct archive_entry **);
 ssize_t archive_read_data(struct archive *, void *buffer, size_t size);
 int archive_read_data_skip(struct archive *);
 int archive_read_free(struct archive *);
+// The format of the archive being read; valid once the first header has been read.
+int archive_format(struct archive *);
 
 // MARK: Entries
 

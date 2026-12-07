@@ -12,9 +12,12 @@ public struct SecretKey: Sendable, Hashable {
         case secretAccessKey = "secret-access-key"
         /// OAuth refresh token (Google Drive, Dropbox).
         case oauthToken = "oauth-token"
+        /// Password of an encrypted archive the user chose to remember. Its `profileID` is a hash
+        /// of the archive's identity (where it is, size, date), never of the password.
+        case archivePassword = "archive-password"
     }
 
-    /// Profile the secret belongs to.
+    /// Profile the secret belongs to (for ``Kind/archivePassword``: the archive's identity hash).
     public let profileID: UUID
     /// Kind of secret.
     public let kind: Kind

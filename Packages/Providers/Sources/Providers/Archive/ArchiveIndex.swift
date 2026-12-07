@@ -21,6 +21,10 @@ struct ArchiveIndex: Sendable {
     private(set) var children: [VFSPath: [VFSPath]] = [:]
     /// Entry names that were refused (path traversal, absolute paths).
     private(set) var rejectedNames: [String] = []
+    /// The smallest encrypted file: decrypting it is the cheapest way to check a password.
+    private(set) var passwordProbe: (ordinal: Int, size: Int64)?
+    /// Whether a password can decrypt this archive's encrypted entries (zip only).
+    private(set) var supportsPasswords = false
 
     /// Reads every header of the archive at `url`. Checks for cancellation between entries.
     static func build(
@@ -47,8 +51,10 @@ struct ArchiveIndex: Sendable {
             if let name = header.name {
                 try index.add(header, name: name, size: header.size, ordinal: ordinal)
             }
+            index.noteEncrypted(header, ordinal: ordinal)
             ordinal += 1
         }
+        index.supportsPasswords = reader.supportsPasswords
         if !index.rejectedNames.isEmpty {
             Logger.archive.warning("Skipped \(index.rejectedNames.count) unsafe archive entries")
         }
@@ -61,6 +67,14 @@ struct ArchiveIndex: Sendable {
     }
 
     // MARK: Building
+
+    private mutating func noteEncrypted(_ header: ArchiveReader.Header, ordinal: Int) {
+        guard header.isEncrypted, Int32(header.fileType) & DP_AE_IFMT != DP_AE_IFDIR else { return }
+        let size = header.size ?? .max
+        if passwordProbe.map({ size < $0.size }) ?? true {
+            passwordProbe = (ordinal, size)
+        }
+    }
 
     private mutating func add(_ header: ArchiveReader.Header, name: String, size: Int64?, ordinal: Int) throws {
         guard let components = ArchiveEntryName.components(of: name) else {

@@ -24,22 +24,36 @@ final class ArchiveReader: @unchecked Sendable {
     private let archive: OpaquePointer
     private let displayName: String
     private let legacy: ArchiveEntryName.LegacyEncoding
+    private let hasPassword: Bool
+    /// Whether the entry whose header was read last is encrypted (errors in its data then most
+    /// likely mean a wrong password).
+    private var isInEncryptedEntry = false
 
     /// Opens `url`. With `rawSingleFile`, a compressed file that isn't an archive (`.gz`) is read
-    /// as one entry.
-    init(url: URL, displayName: String, legacy: ArchiveEntryName.LegacyEncoding, rawSingleFile: Bool) throws {
+    /// as one entry. `password` decrypts encrypted zip entries.
+    init(
+        url: URL,
+        displayName: String,
+        legacy: ArchiveEntryName.LegacyEncoding,
+        rawSingleFile: Bool,
+        password: ArchivePassword? = nil
+    ) throws {
         guard let archive = archive_read_new() else {
             throw ArchiveError.unreadable(name: displayName, reason: "out of memory")
         }
         self.archive = archive
         self.displayName = displayName
         self.legacy = legacy
+        hasPassword = password != nil
         archive_read_support_filter_all(archive)
         if rawSingleFile {
             archive_read_support_format_raw(archive)
         } else {
             archive_read_support_format_all(archive)
         }
+        // libarchive copies the string (and wipes its copy in `archive_read_free`), so the
+        // pointer only has to live for this call.
+        _ = password?.withCString { archive_read_add_passphrase(archive, $0) }
         let status = url.withUnsafeFileSystemRepresentation { path in
             archive_read_open_filename(archive, path, 64 * 1024)
         }
@@ -61,6 +75,7 @@ final class ArchiveReader: @unchecked Sendable {
         }
         // ARCHIVE_WARN still gives a usable header (e.g. an unknown extended attribute).
         guard status >= DP_ARCHIVE_WARN, let entry else { throw lastError() }
+        isInEncryptedEntry = archive_entry_is_encrypted(entry) != 0
         return Header(
             name: ArchiveEntryName.decode(
                 utf8: archive_entry_pathname_utf8(entry), raw: archive_entry_pathname(entry), legacy: legacy
@@ -76,8 +91,14 @@ final class ArchiveReader: @unchecked Sendable {
             hardlinkTarget: ArchiveEntryName.decode(
                 utf8: archive_entry_hardlink_utf8(entry), raw: archive_entry_hardlink(entry), legacy: legacy
             ),
-            isEncrypted: archive_entry_is_encrypted(entry) != 0
+            isEncrypted: isInEncryptedEntry
         )
+    }
+
+    /// Whether the archive is a zip, the only format whose encryption libarchive can decrypt.
+    /// Meaningful once a header has been read.
+    var supportsPasswords: Bool {
+        archive_format(archive) & DP_ARCHIVE_FORMAT_BASE_MASK == DP_ARCHIVE_FORMAT_ZIP
     }
 
     /// Reads up to `maxCount` bytes of the current entry; empty at its end.
@@ -99,10 +120,25 @@ final class ArchiveReader: @unchecked Sendable {
     private func lastError() -> ArchiveError {
         let reason = archive_error_string(archive).map { String(cString: $0) }
             ?? String(localized: "unknown error", bundle: .module)
-        // libarchive's own wording for encrypted entries it can't decrypt without a passphrase.
-        if reason.localizedCaseInsensitiveContains("encrypt") || reason.localizedCaseInsensitiveContains("passphrase") {
-            return .encrypted(name: displayName)
+        return Self.classify(reason, name: displayName, hasPassword: hasPassword, inEncryptedEntry: isInEncryptedEntry)
+    }
+
+    /// Turns libarchive's message into an error. libarchive has no error codes for these cases,
+    /// only its wording: "Passphrase required for this entry", "Incorrect passphrase", and
+    /// "The archive header is encrypted, but currently not supported" (7z, rar).
+    static func classify(_ reason: String, name: String, hasPassword: Bool, inEncryptedEntry: Bool) -> ArchiveError {
+        let lower = reason.lowercased()
+        if lower.contains("passphrase") {
+            return hasPassword ? .wrongPassword(name: name) : .encrypted(name: name)
         }
-        return .unreadable(name: displayName, reason: reason)
+        if lower.contains("encrypt") {
+            return .unsupportedEncryption(name: name)
+        }
+        // ZipCrypto checks a password against one byte, so 1 wrong password in 256 gets through;
+        // the data then fails its checksum (the CRC, or AES's authentication code).
+        if hasPassword, inEncryptedEntry, lower.contains("crc") || lower.contains("authentication") {
+            return .wrongPassword(name: name)
+        }
+        return .unreadable(name: name, reason: reason)
     }
 }
