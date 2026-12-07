@@ -1,4 +1,4 @@
-# 0017. Search results as a read-only virtual folder
+# 0018. Search results as a read-only virtual folder
 
 - Status: Accepted (decided without a review round: the task ran unattended, so please check it)
 - Date: 2026-12-06

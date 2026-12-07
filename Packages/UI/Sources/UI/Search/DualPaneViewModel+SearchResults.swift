@@ -4,7 +4,7 @@ import Features
 import VFS
 
 /// "Show Results in Pane": the search results become a read-only virtual folder in a pane
-/// (ADR 0017). The tab keeps its place; Backspace, ⌘[ or opening a folder leaves the results.
+/// (ADR 0018). The tab keeps its place; Backspace, ⌘[ or opening a folder leaves the results.
 public extension DualPaneViewModel {
     /// Whether there are finished search results to show in a pane. It also holds while the search
     /// window is open, so the button, the menu and the palette agree.

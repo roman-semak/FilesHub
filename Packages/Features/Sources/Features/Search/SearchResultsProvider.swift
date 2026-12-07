@@ -3,7 +3,7 @@ import Foundation
 import os
 import VFS
 
-/// A read-only virtual folder that lists the results of a search ("Feed to pane", ADR 0017).
+/// A read-only virtual folder that lists the results of a search ("Feed to pane", ADR 0018).
 ///
 /// **How results map to real files.** Every listed item keeps its *real* path on ``backing``, the
 /// file system that was searched. The folder is flat: ``list(_:)`` of the root returns all results

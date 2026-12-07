@@ -225,7 +225,7 @@ Open items from M5–M7 that need no accounts or signing:
 - **Archive passwords.** Encrypted zip/7z/rar ask for a password. It is kept only in memory for the session (or in the Keychain if the user chooses), and a wrong password is retried.
 
 ## Follow-up: search results in pane — notes
-Design: `docs/adr/0017-search-results-as-a-virtual-folder.md`. Summary of what was built and chosen.
+Design: `docs/adr/0018-search-results-as-a-virtual-folder.md`. Summary of what was built and chosen.
 
 - **Provider.** `Features/Search/SearchResultsProvider.swift`: a read-only `FileSystemProvider`
   over the hits. Items keep their **real paths** on the searched provider (`backing`), so the
