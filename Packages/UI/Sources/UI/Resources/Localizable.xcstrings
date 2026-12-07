@@ -4527,6 +4527,16 @@
         }
       }
     },
+    "Password for the archive “%@”": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль до архіву «%@»"
+          }
+        }
+      }
+    },
     "Password for “%@”": {
       "localizations": {
         "uk": {
@@ -6207,6 +6217,16 @@
         }
       }
     },
+    "The archive is encrypted. Enter its password to open it.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Архів зашифровано. Введіть пароль, щоб відкрити його."
+          }
+        }
+      }
+    },
     "The file couldn’t be saved.": {
       "localizations": {
         "uk": {
@@ -6325,6 +6345,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Фраза-пароль неправильна. Спробуйте ще раз."
+          }
+        }
+      }
+    },
+    "The password is wrong. Try again.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль неправильний. Спробуйте ще раз."
           }
         }
       }

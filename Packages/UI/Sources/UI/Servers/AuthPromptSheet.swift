@@ -1,8 +1,8 @@
 import Connections
 import SwiftUI
 
-/// The sheet for one ``AuthPromptCenter`` question: a password, a key passphrase, or whether to
-/// trust a server's identity.
+/// The sheet for one ``AuthPromptCenter`` question: a password, a key passphrase, whether to
+/// trust a server's identity, or an archive's password.
 struct AuthPromptSheet: View {
     let question: AuthPromptCenter.Question
     let center: AuthPromptCenter
@@ -11,8 +11,8 @@ struct AuthPromptSheet: View {
         switch question.kind {
         case let .password(failedBefore):
             SecretPrompt(
-                title: String(localized: "Password for “\(question.profile.name)”", bundle: .module),
-                message: question.profile.displayAddress,
+                title: String(localized: "Password for “\(question.profile?.name ?? "")”", bundle: .module),
+                message: question.profile?.displayAddress ?? "",
                 failedBefore: failedBefore,
                 failedMessage: String(localized: "The password was not accepted. Try again.", bundle: .module)
             ) { center.answer(question.id, secret: $0) }
@@ -28,6 +28,16 @@ struct AuthPromptSheet: View {
             ) { center.answer(question.id, secret: $0) }
         case let .trust(request):
             TrustPrompt(request: request) { center.answer(question.id, trust: $0) }
+        case let .archivePassword(name, failedBefore):
+            // Archive passwords stay in memory unless the user ticks "Remember in Keychain".
+            SecretPrompt(
+                title: String(localized: "Password for the archive “\(name)”", bundle: .module),
+                message: String(localized: "The archive is encrypted. Enter its password to open it.", bundle: .module),
+                failedBefore: failedBefore,
+                failedMessage: String(localized: "The password is wrong. Try again.", bundle: .module),
+                rememberByDefault: false,
+                confirmTitle: String(localized: "Open", bundle: .module)
+            ) { center.answer(question.id, secret: $0) }
         }
     }
 }
@@ -39,7 +49,27 @@ private struct SecretPrompt: View {
     let failedMessage: String
     let onAnswer: (SecretAnswer?) -> Void
     @State private var secret = ""
-    @State private var remember = true
+    @State private var remember: Bool
+    private let confirmTitle: String
+
+    init(
+        title: String,
+        message: String,
+        failedBefore: Bool,
+        failedMessage: String,
+        rememberByDefault: Bool = true,
+        confirmTitle: String = String(localized: "Connect", bundle: .module),
+        onAnswer: @escaping (SecretAnswer?) -> Void
+    ) {
+        self.title = title
+        self.message = message
+        self.failedBefore = failedBefore
+        self.failedMessage = failedMessage
+        self.confirmTitle = confirmTitle
+        self.onAnswer = onAnswer
+        // `@State` set from an initializer: `State(initialValue:)` seeds it the first time only.
+        _remember = State(initialValue: rememberByDefault)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -58,7 +88,7 @@ private struct SecretPrompt: View {
                 Spacer()
                 Button(String(localized: "Cancel", bundle: .module), role: .cancel) { onAnswer(nil) }
                     .keyboardShortcut(.cancelAction)
-                Button(String(localized: "Connect", bundle: .module)) {
+                Button(confirmTitle) {
                     onAnswer(SecretAnswer(secret: secret, remember: remember))
                 }
                 .keyboardShortcut(.defaultAction)

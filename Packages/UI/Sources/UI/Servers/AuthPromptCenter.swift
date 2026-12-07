@@ -12,24 +12,27 @@ public struct AuthQuestion: Identifiable {
         case passphrase(path: String, failedBefore: Bool)
         /// Whether to trust a server identity.
         case trust(TrustRequest)
+        /// Password of the encrypted archive named `name`.
+        case archivePassword(name: String, failedBefore: Bool)
     }
 
     public let id = UUID()
-    /// The server being connected.
-    public let profile: ConnectionProfile
+    /// The server being connected; `nil` for an archive password.
+    public let profile: ConnectionProfile?
     /// What is asked.
     public let kind: Kind
 }
 
-/// Shows connection questions (password, key passphrase, server identity) as sheets and returns
-/// the user's answers to the provider that asked. Questions are shown one at a time, in order.
+/// Shows connection questions (password, key passphrase, server identity) and archive passwords
+/// as sheets and returns the user's answers to the provider that asked. Questions are shown one at
+/// a time, in order.
 ///
 /// It's a `@MainActor` class implementing the `Sendable` ``AuthPrompter`` protocol: main-actor
 /// classes are `Sendable`, and their `async` methods satisfy the protocol's `async` requirements
 /// (callers from other threads simply hop to the main actor).
 @MainActor
 @Observable
-public final class AuthPromptCenter: AuthPrompter {
+public final class AuthPromptCenter: AuthPrompter, ArchivePasswordPrompter {
     /// A question waiting for the user.
     public typealias Question = AuthQuestion
 
@@ -71,6 +74,14 @@ public final class AuthPromptCenter: AuthPrompter {
             return .reject
         }
         return decision
+    }
+
+    // MARK: ArchivePasswordPrompter
+
+    public func archivePassword(for archiveName: String, failedBefore: Bool) async -> SecretAnswer? {
+        let question = Question(profile: nil, kind: .archivePassword(name: archiveName, failedBefore: failedBefore))
+        guard case let .secret(answer) = await ask(question) else { return nil }
+        return answer
     }
 
     // MARK: Answers from the sheets

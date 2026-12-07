@@ -11,10 +11,13 @@ public struct KeychainSecretStore: SecretStore {
     public static let defaultService = "app.dualpane.connections"
 
     private let service: String
+    private let label: String
 
     /// Creates a store. Tests pass their own `service` so they never touch the app's items.
-    public init(service: String = Self.defaultService) {
+    /// - Parameter label: the name Keychain Access shows for new items.
+    public init(service: String = Self.defaultService, label: String = "DualPane connection") {
         self.service = service
+        self.label = label
     }
 
     public func secret(for key: SecretKey) async throws -> String? {
@@ -45,7 +48,7 @@ public struct KeychainSecretStore: SecretStore {
         case errSecItemNotFound:
             var add = baseQuery(for: key)
             add[kSecValueData as String] = data
-            add[kSecAttrLabel as String] = "DualPane connection"
+            add[kSecAttrLabel as String] = label
             // Readable only while the Mac is unlocked, and never synced to other devices.
             add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
             let addStatus = SecItemAdd(add as CFDictionary, nil)

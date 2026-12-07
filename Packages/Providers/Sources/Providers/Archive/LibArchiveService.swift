@@ -1,3 +1,4 @@
+import Connections
 import Core
 import Foundation
 import VFS
@@ -12,14 +13,24 @@ public struct LibArchiveService: ArchiveService {
 
     private let localProviderID: ProviderID?
     private let spoolDirectory: URL
+    private let unlocker: ArchiveUnlocker
 
     /// - Parameters:
     ///   - localProviderID: the provider whose paths are local POSIX paths; its archives are read
     ///     in place. Archives on any other provider are downloaded to `spoolDirectory` first.
     ///   - spoolDirectory: where those temporary copies go.
-    public init(localProviderID: ProviderID?, spoolDirectory: URL = FileManager.default.temporaryDirectory) {
+    ///   - passwordPrompter: asks for the password of an encrypted zip. Without one, encrypted
+    ///     entries are listed but can't be read.
+    ///   - passwordStore: where passwords are remembered when the user asks to (the Keychain).
+    public init(
+        localProviderID: ProviderID?,
+        spoolDirectory: URL = FileManager.default.temporaryDirectory,
+        passwordPrompter: (any ArchivePasswordPrompter)? = nil,
+        passwordStore: (any SecretStore)? = nil
+    ) {
         self.localProviderID = localProviderID
         self.spoolDirectory = spoolDirectory
+        unlocker = ArchiveUnlocker(prompter: passwordPrompter, secrets: passwordStore)
     }
 
     public func canOpen(name: String) -> Bool {
@@ -35,7 +46,8 @@ public struct LibArchiveService: ArchiveService {
             try await ArchiveFile.spool(item.path, from: provider, into: spoolDirectory)
         }
         do {
-            return try await ArchiveProvider.open(file)
+            let identity = ArchiveIdentity.secretKey(provider: provider.id, item: item)
+            return try await ArchiveProvider.open(file, unlocker: unlocker, identity: identity)
         } catch let error as ArchiveError {
             throw VFSError.underlying(path: item.path, error: error)
         }

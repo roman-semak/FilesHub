@@ -1,3 +1,4 @@
+import Connections
 import Core
 import Foundation
 import VFS
@@ -11,6 +12,8 @@ import VFS
 ///   sequentially). Byte ranges skip what comes before them. Small files are cached after the
 ///   first read.
 /// - Nothing can be changed: write, move, delete and makeDirectory throw ``VFSError/unsupported(_:)``.
+/// - An encrypted zip is unlocked when it is opened (``ArchiveUnlocker``); every read then uses
+///   that password, which lives as long as the provider.
 public struct ArchiveProvider: FileSystemProvider {
     public let id: ProviderID
     /// Reads honour ranges (by skipping); nothing else is supported.
@@ -26,6 +29,7 @@ public struct ArchiveProvider: FileSystemProvider {
     private let legacy: ArchiveEntryName.LegacyEncoding
     private let rawSingleFile: Bool
     private let cache: ArchiveDataCache
+    private let password: ArchivePassword?
     private let batchSize: Int
     private let chunkSize: Int
 
@@ -34,9 +38,11 @@ public struct ArchiveProvider: FileSystemProvider {
         index: ArchiveIndex,
         legacy: ArchiveEntryName.LegacyEncoding,
         rawSingleFile: Bool,
+        password: ArchivePassword? = nil,
         batchSize: Int = 500,
         chunkSize: Int = 256 * 1024
     ) {
+        self.password = password
         id = ProviderID("archive-\(UUID().uuidString.prefix(8))")
         self.file = file
         self.index = index
@@ -58,16 +64,28 @@ public struct ArchiveProvider: FileSystemProvider {
         return try await open(.local(url, displayName: name), batchSize: batchSize)
     }
 
+    /// Opens `file`. If it has encrypted entries that a password can decrypt and an `unlocker` is
+    /// given, the password is found (and checked) now; `identity` is where it may be remembered.
     static func open(
         _ file: ArchiveFile,
         legacy: ArchiveEntryName.LegacyEncoding = .forPreferredLanguages,
-        batchSize: Int = 500
+        batchSize: Int = 500,
+        unlocker: ArchiveUnlocker? = nil,
+        identity: SecretKey? = nil
     ) async throws -> ArchiveProvider {
         let raw = Self.isSingleCompressedFile(file.displayName)
         let index = try ArchiveIndex.build(
             url: file.url, displayName: file.displayName, legacy: legacy, rawSingleFile: raw
         )
-        return ArchiveProvider(file: file, index: index, legacy: legacy, rawSingleFile: raw, batchSize: batchSize)
+        var password: ArchivePassword?
+        if let unlocker, let probe = index.passwordProbe, index.supportsPasswords {
+            password = try await unlocker.unlock(name: file.displayName, identity: identity) { candidate in
+                try EntrySource.checkPassword(candidate, entry: probe.ordinal, of: file, legacy: legacy)
+            }
+        }
+        return ArchiveProvider(
+            file: file, index: index, legacy: legacy, rawSingleFile: raw, password: password, batchSize: batchSize
+        )
     }
 
     /// `notes.txt.gz` is one compressed file; `x.tar.gz` is an archive.
@@ -117,7 +135,8 @@ public struct ArchiveProvider: FileSystemProvider {
         let source = EntrySource(
             file: file, ordinal: node.ordinal ?? 0, path: path, range: range,
             legacy: legacy, rawSingleFile: rawSingleFile, chunkSize: chunkSize,
-            cache: (node.item.size ?? .max) <= Int64(cache.maxEntrySize) ? cache : nil
+            cache: (node.item.size ?? .max) <= Int64(cache.maxEntrySize) ? cache : nil,
+            password: node.isEncrypted ? password : nil
         )
         // `unfolding` asks for the next chunk only when the reader wants it: a slow consumer
         // (an upload) holds decompression back instead of buffering the whole file in memory.
@@ -149,8 +168,10 @@ public struct ArchiveProvider: FileSystemProvider {
     private func readableNode(_ path: VFSPath) throws -> ArchiveIndex.Node {
         guard let node = index.node(path) else { throw VFSError.notFound(path) }
         guard node.item.kind != .directory else { throw VFSError.isADirectory(path) }
-        guard !node.isEncrypted else {
-            throw VFSError.underlying(path: path, error: ArchiveError.encrypted(name: path.name))
+        if node.isEncrypted, password == nil {
+            let error: ArchiveError = index.supportsPasswords
+                ? .encrypted(name: path.name) : .unsupportedEncryption(name: path.name)
+            throw VFSError.underlying(path: path, error: error)
         }
         guard node.ordinal != nil else { throw VFSError.notFound(path) }
         return node
