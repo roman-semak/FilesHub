@@ -69,10 +69,10 @@ public extension DualPaneViewModel {
     /// F4: local files open in their default app, files on a server get a remote-edit session.
     internal func edit(from pane: PaneViewModel) {
         guard let item = pane.cursorItem, item.kind != .directory else { return }
-        if let local = fileURLProvider, pane.provider.id == local.id {
+        if let local = fileURLProvider, pane.operationProvider.id == local.id {
             localOpenFile?(item)
         } else {
-            editRemote(item, on: pane.provider)
+            editRemote(item, on: pane.operationProvider)
         }
     }
 

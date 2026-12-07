@@ -221,5 +221,48 @@ Step E notes:
 
 ## Follow-ups (wave 3)
 Open items from M5–M7 that need no accounts or signing:
-- **Search results as a folder.** "Feed to pane" shows the search results in a pane as a read-only virtual folder, where the usual commands (copy, move, Trash, view) work on them.
+- ✅ **Search results as a folder.** "Feed to pane" shows the search results in a pane as a read-only virtual folder, where the usual commands (copy, move, Trash, view) work on them.
 - **Archive passwords.** Encrypted zip/7z/rar ask for a password. It is kept only in memory for the session (or in the Keychain if the user chooses), and a wrong password is retried.
+
+## Follow-up: search results in pane — notes
+Design: `docs/adr/0018-search-results-as-a-virtual-folder.md`. Summary of what was built and chosen.
+
+- **Provider.** `Features/Search/SearchResultsProvider.swift`: a read-only `FileSystemProvider`
+  over the hits. Items keep their **real paths** on the searched provider (`backing`), so the
+  mapping back is the identity. Reads and listing of any other path pass through to `backing`;
+  `write/move/delete/makeDirectory` throw `VFSError.unsupported`; `watch` is `nil`. First listing =
+  the search's snapshot; later ones `stat` each hit (8 at a time), drop vanished ones and refresh
+  size/date (other errors keep the hit). `SearchQuery.summary` gives the title text.
+- **Panes.** `PaneViewModel.operationProvider` (real provider for rows) vs `provider` (the
+  read-only folder, for creating things). F5/F6/F8/⇧F8/⌘C/F3/⇧F4/F4/rename/archive use the first;
+  new folder/file, paste, drop and batch rename the second, so they are refused. `canPerform`
+  passes `folder:` capabilities to `PaneCommand.isSupported`. Drag items are tagged with the real
+  provider id, so dropping them in the other pane works.
+- **Showing.** `DualPaneViewModel.showSearchResultsInPane()` (`UI/Search/DualPaneViewModel+SearchResults.swift`)
+  replaces the visible tab of the active pane that browses the searched file system (the other
+  pane if the active one doesn't). Path bar: magnifier + `Search: <query>` (`Search results` for an
+  empty pattern). The table is flat (`isFlat`): no indent or triangles; the Name cell tooltip and
+  the status bar show the folder of the highlighted result.
+- **Leaving.** Backspace (`goUp` at the root), ⌘[ (`goBack` with no history) and `onExitRoot`
+  put a fresh pane on the old folder back (same pattern as archives). Return on a folder result
+  and "Reveal in Folder" swap in the real folder (the hit selected; hidden hits turn hidden files
+  on). Press the command again to get the results back: the search window keeps them.
+- **Command.** `WindowCommand.showSearchResults` (id `window.showSearchResults`), default **⇧⌘↩**
+  (not reserved, no conflict; ⌘↩ is "Search" inside the sheet and "Open" in Quick Open). File menu
+  after Find Files…, ⌘K palette "Show Search Results in Pane". Enabled when the last search
+  finished with hits and no other dialog is up (it also works from the search sheet, where the
+  menu does not see the window, so the sheet has its own ⇧⌘↩ button).
+- **Search window.** New button "Show All in Pane". The old "Show in Pane" (reveal one hit in its
+  folder, ⌘R) is now **"Reveal in Folder"**, so the two don't share a name.
+- **Strings.** 6 new UI keys (en + uk); 4 in Features (the refusal's operation names). No count
+  appears in them, so no new plural forms. The old key "Show in Pane" was removed.
+- **Tests.** `SearchResultsProviderTests` (Features: listing/batching, real paths, read-only
+  refusal, vanished results, the contract suite) and `SearchResultsPaneTests` (UI: label,
+  Backspace/⌘[, folder result, reveal, F5/F6/F8/rename/F3 on the real file, read-only commands,
+  reload drops vanished hits, palette/keymap/menu). Features now links `VFSContract` in its tests.
+- **Not done / limits.** Hits found after the snapshot don't appear (search again). A results
+  pane has no live watching. Content-match previews (line numbers) are not shown in the pane.
+  Opening an archive from a results pane should return to the results on exit (`makeSibling` keeps
+  the provider and hooks); this is by code reading, not tested.
+  Not tried in the running app (no UI run in this environment): the tooltip, the magnifier icon
+  and the sheet button's shortcut are checked by code only.

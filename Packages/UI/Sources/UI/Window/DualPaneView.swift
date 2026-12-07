@@ -65,7 +65,10 @@ public struct DualPaneView: View {
             }
         })) {
             if let search = model.searchModel {
-                SearchSheet(model: search, onReveal: model.reveal, onClose: model.closeSearch)
+                SearchSheet(
+                    model: search, onReveal: model.reveal, onShowResults: model.showSearchResultsInPane,
+                    onClose: model.closeSearch
+                )
             }
         }
         .sheet(item: Binding(get: { model.batchRename }, set: {
