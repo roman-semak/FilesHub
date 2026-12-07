@@ -21,6 +21,16 @@
         }
       }
     },
+    "Couldn’t check for updates": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося перевірити оновлення"
+          }
+        }
+      }
+    },
     "Desktop": {
       "localizations": {
         "uk": {
@@ -51,12 +61,72 @@
         }
       }
     },
+    "DualPane %@ is available": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступна нова версія DualPane %@"
+          }
+        }
+      }
+    },
+    "DualPane %@ is the newest version.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DualPane %@ — це найновіша версія."
+          }
+        }
+      }
+    },
     "Home": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Домівка"
+          }
+        }
+      }
+    },
+    "Later": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пізніше"
+          }
+        }
+      }
+    },
+    "Open Download Page": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити сторінку завантаження"
+          }
+        }
+      }
+    },
+    "You have version %@.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У вас встановлено версію %@."
+          }
+        }
+      }
+    },
+    "You’re up to date": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У вас найновіша версія"
           }
         }
       }

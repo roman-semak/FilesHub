@@ -1,6 +1,6 @@
 import os
 
-/// Placeholder used until Sparkle is added (pending approval, see ADR 0002). It does nothing.
+/// An updater that does nothing, for tests and previews. The app uses `GitHubReleasesUpdater`.
 @MainActor
 struct NoopUpdater: UpdaterService {
     var canCheckForUpdates: Bool {
