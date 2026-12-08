@@ -55,7 +55,9 @@ scripts/install-local.sh --disable
 ```
 
 A running DualPane is not quit; restart it to use the new build. Automatic builds log to `.build/install-local.log`.
-Each build has a new ad-hoc signature, so macOS may ask again for Full Disk Access and saved Keychain passwords.
+Each ad-hoc build has a new signature, so macOS may ask again for Full Disk Access and saved Keychain passwords.
+To avoid that, create a certificate in Keychain Access (Certificate Assistant ▸ Create a Certificate…, Self Signed
+Root, type Code Signing, trusted for code signing) and run `git config dualpane.signIdentity "<its name>"`.
 
 ## Build a release
 

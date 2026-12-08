@@ -44,8 +44,14 @@ notify() {
 
 build_and_install() {
     xcodegen generate --quiet
+    # A self-signed certificate of your own keeps Full Disk Access and Keychain grants across builds:
+    #   git config dualpane.signIdentity "<certificate name>"
+    # Without it the build is ad hoc ("-") and macOS treats every build as a new app.
+    local identity
+    identity="$(git config dualpane.signIdentity || echo -)"
     xcodebuild -scheme DualPane -configuration Release -destination 'platform=macOS,arch=arm64' \
-        -derivedDataPath "$state/xcode" ARCHS=arm64 CODE_SIGN_IDENTITY=- build -quiet
+        -derivedDataPath "$state/xcode" ARCHS=arm64 CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$identity" \
+        build -quiet
 
     local app="$state/xcode/Build/Products/Release/DualPane.app"
     local dest="/Applications/DualPane.app"
