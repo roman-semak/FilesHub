@@ -129,6 +129,7 @@ struct CapabilityCommandsTests {
             return
         }
         #expect(rename.isCopyThenDelete)
+        #expect(window.left.renaming == nil, "the dialog has to say it copies, so no editing in place")
     }
 
     @Test func pastedMovesAreConfirmedOnceBeforeTheyStart() async throws {
