@@ -165,6 +165,26 @@ extension FTPServerSuite {
             }
         }
 
+        /// Cancel (and quitting) abort the writer from the cancelled task itself.
+        @Test func abortFromACancelledTaskLeavesNothing() async throws {
+            try await withSandbox(.ftp) { provider, sandbox in
+                let writer = try await provider.write(sandbox.appending("c.bin"), options: WriteOptions())
+                try await writer.write(Data(repeating: 7, count: 2_000_000))
+                // The temp file has to be there, or there is nothing to prove.
+                for _ in 0 ..< 500 where try await provider.listAll(sandbox).isEmpty {
+                    try await Task.sleep(for: .milliseconds(10))
+                }
+                #expect(try await provider.listAll(sandbox).count == 1)
+                let task = Task {
+                    try? await Task.sleep(for: .seconds(60))
+                    await writer.abort()
+                }
+                task.cancel()
+                await task.value
+                #expect(try await provider.listAll(sandbox).isEmpty)
+            }
+        }
+
         @Test func untrustedCertificateIsAskedOnceAndPinned() async throws {
             defer { temp.remove() }
             let profile = server.profile(.ftps)
