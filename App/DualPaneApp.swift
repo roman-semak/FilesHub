@@ -54,7 +54,8 @@ struct DualPaneApp: App {
             MainWindowView(
                 provider: localProvider, sidebar: places.sidebar, remote: remote, gitStatus: gitStatus,
                 plugins: plugins,
-                mounts: mounts
+                mounts: mounts,
+                operations: appDelegate.operations
             )
             .onAppear {
                 appDelegate.remoteEdits = remote?.edits

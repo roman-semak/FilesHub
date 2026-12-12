@@ -22,6 +22,8 @@ public struct Fault: Sendable {
         case fail(VFSError)
         /// The call never returns until its task is cancelled. Use it to test cancellation mid-way.
         case hang
+        /// The call ignores cancellation and goes on once the test opens the gate.
+        case hold(FaultGate)
     }
 
     /// The call to intercept.
@@ -92,6 +94,8 @@ extension Fault.Effect {
             while true {
                 try await Task.sleep(for: .seconds(3600))
             }
+        case let .hold(gate):
+            await gate.hold()
         }
     }
 }
