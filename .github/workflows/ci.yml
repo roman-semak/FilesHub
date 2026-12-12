@@ -23,13 +23,15 @@ jobs:
         run: swiftformat --lint .
       - name: SwiftLint
         run: swiftlint --strict
+      - name: Localizations
+        run: scripts/check-localizations.sh
 
   packages:
     runs-on: macos-15
     strategy:
       fail-fast: false
       matrix:
-        package: [Core, VFS, Connections, Providers, Operations, Features, UI]
+        package: [Core, VFS, Connections, Providers, Operations, Features, UI, Plugins, Mount]
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
@@ -40,7 +42,13 @@ jobs:
           path: Packages/${{ matrix.package }}/.build
           key: spm-${{ matrix.package }}-${{ hashFiles('Packages/**/Package.swift') }}
       - name: swift test
-        run: swift test --package-path Packages/${{ matrix.package }}
+        run: |
+          set -o pipefail
+          swift test --package-path Packages/${{ matrix.package }} 2>&1 | tee "$RUNNER_TEMP/test.log"
+      # Full logs need a GitHub sign-in; annotations are visible to anyone (and through the public API).
+      - name: Show failures as an annotation
+        if: failure()
+        run: scripts/ci-annotate.sh "$RUNNER_TEMP/test.log"
 
   app:
     runs-on: macos-15
@@ -60,4 +68,7 @@ jobs:
           xcodebuild -scheme DualPane -destination 'platform=macOS' \
             -derivedDataPath .build/xcode \
             CODE_SIGN_IDENTITY=- \
-            build test
+            build test 2>&1 | tee "$RUNNER_TEMP/test.log"
+      - name: Show failures as an annotation
+        if: failure()
+        run: scripts/ci-annotate.sh "$RUNNER_TEMP/test.log"
