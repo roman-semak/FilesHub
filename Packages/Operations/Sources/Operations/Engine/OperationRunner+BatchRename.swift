@@ -23,16 +23,36 @@ extension OperationRunner {
         var done: [(from: VFSPath, to: VFSPath)] = []
         do {
             for move in order {
-                try await source.move(move.from, to: move.to)
+                do {
+                    try await source.move(move.from, to: move.to)
+                } catch {
+                    // The move may have happened and only its answer got lost.
+                    if await happened(move) {
+                        done.append(move)
+                    }
+                    throw error
+                }
                 done.append(move)
             }
         } catch {
-            await rollBack(done)
+            // In a task of its own: after a cancel, a network provider would refuse these moves too.
+            let moved = done
+            try? await ignoringCancellation { await self.rollBack(moved) }
             throw error
         }
         for move in ring {
             journal.append(.moved(from: move.source.path, to: move.target))
         }
+    }
+
+    /// Whether `move` was carried out. `false` when the provider can't be asked.
+    private func happened(_ move: (from: VFSPath, to: VFSPath)) async -> Bool {
+        let provider = source
+        let answer = try? await ignoringCancellation {
+            guard try await provider.exists(move.to) else { return false }
+            return try await !provider.exists(move.from)
+        }
+        return answer ?? false
     }
 
     /// Undoes `done` in reverse order. Moves that can't be undone stay in the journal as they are.

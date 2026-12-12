@@ -200,22 +200,26 @@ extension OperationRunner {
 
     /// Replaces a file by moving another onto it, without a moment where both could be lost:
     /// the old file is parked under a hidden name and only deleted once the move succeeded.
+    /// A cancel or an error puts it back (``ParkedReplace``).
     private func replaceByMove(_ item: FileItem, target: VFSPath) async throws -> StepOutcome {
         guard let parent = target.parent else { throw VFSError.alreadyExists(target) }
         let parked = try parent.appending(".\(target.name).\(UUID().uuidString.prefix(8)).replaced")
-        try await destination.move(target, to: parked)
+        let replacement = ParkedReplace(destination: target, parked: parked)
+        let provider = destination, moved = item.path
         do {
-            try await destination.move(item.path, to: target)
-        } catch {
-            try? await destination.move(parked, to: target)
-            guard case VFSError.crossDevice = error else { throw error }
+            try await replacement.run(
+                rename: { try await provider.move($0, to: $1) },
+                discard: { try await provider.delete($0, recursive: false) },
+                completed: { try await replacement.renamed(from: moved) { try await provider.exists($0) } },
+                fill: { try await provider.move(moved, to: target) }
+            )
+        } catch VFSError.crossDevice {
             // Other volume: copy with "replace" already decided, then delete the source.
             preDecided[target] = .replace
             insert(Plan(steps: [.copyFile(source: item, target: target, removeSource: true)]))
             return .done
         }
         journal.append(.moved(from: item.path, to: target))
-        try? await destination.delete(parked, recursive: false)
         return .done
     }
 
@@ -224,11 +228,15 @@ extension OperationRunner {
         if caseOnly, let parent = target.parent {
             // On a case-insensitive volume "a" → "A" would collide with itself: go through a temp name.
             let temp = try parent.appending(".\(item.name).\(UUID().uuidString.prefix(8)).rename")
-            try await source.move(item.path, to: temp)
+            let provider = source, original = item.path
             do {
-                try await source.move(temp, to: target)
+                // A rename abandoned half-way may still be carried out afterwards, so wait for it.
+                try await ignoringCancellation { try await provider.move(original, to: temp) }
+                try Task.checkCancellation()
+                try await provider.move(temp, to: target)
             } catch {
-                try? await source.move(temp, to: item.path)
+                // Does nothing if the first rename never happened.
+                try? await ignoringCancellation { try await provider.move(temp, to: original) }
                 throw error
             }
         } else {

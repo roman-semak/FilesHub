@@ -14,6 +14,7 @@ public struct FaultyProvider: FileSystemProvider {
     public let base: any FileSystemProvider
     private let ledger: FaultLedger
     private let hidden: ProviderCapabilities
+    private let abortsWhenCancelled: Bool
 
     public var id: ProviderID {
         base.id
@@ -25,8 +26,16 @@ public struct FaultyProvider: FileSystemProvider {
 
     /// Wraps `base`. Faults are checked in order; the first one that triggers wins.
     /// `hiding` removes capabilities, e.g. to act like a server without a Trash.
-    public init(base: any FileSystemProvider, faults: [Fault] = [], hiding: ProviderCapabilities = []) {
+    /// With `abortsWhenCancelled`, every call made from a cancelled task throws, as requests to a
+    /// network server do.
+    public init(
+        base: any FileSystemProvider,
+        faults: [Fault] = [],
+        hiding: ProviderCapabilities = [],
+        abortsWhenCancelled: Bool = false
+    ) {
         self.base = base
+        self.abortsWhenCancelled = abortsWhenCancelled
         ledger = FaultLedger(faults)
         hidden = hiding
     }
@@ -37,6 +46,9 @@ public struct FaultyProvider: FileSystemProvider {
     }
 
     func intercept(_ operation: Fault.Operation, _ path: VFSPath) async throws {
+        if abortsWhenCancelled {
+            try Task.checkCancellation()
+        }
         try await ledger.record(operation, path: path)?.apply()
     }
 
@@ -71,6 +83,8 @@ public struct FaultyProvider: FileSystemProvider {
     public func move(_ from: VFSPath, to: VFSPath) async throws {
         try await intercept(.move, from)
         try await base.move(from, to: to)
+        // Not `intercept`: a cancel that arrives now doesn't undo a move that happened.
+        try await ledger.record(.moveReply, path: from)?.apply()
     }
 
     public func delete(_ path: VFSPath, recursive: Bool) async throws {
