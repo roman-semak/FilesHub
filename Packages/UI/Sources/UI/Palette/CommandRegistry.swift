@@ -100,14 +100,15 @@ public extension DualPaneViewModel {
     /// archive commands. The palette dims it otherwise; the menus disable it.
     func isAvailable(_ command: PaneCommand) -> Bool {
         let needsArchives = command == .openArchive || command == .createArchive
-        return isAvailable(command.info.requirement, side: activeSide) && canPerform(command, from: activeSide)
+        return !isRenaming && isAvailable(command.info.requirement, side: activeSide)
+            && canPerform(command, from: activeSide)
             && (!needsArchives || archives != nil)
     }
 
     /// The panes have the keyboard: no dialog, sheet or palette is up.
     internal var isShowingPanes: Bool {
         prompt == nil && batchRename == nil && compareSession == nil && serverSheet == nil && uninstaller == nil
-            && !isSearchShown && palette == nil && operations.questions.isEmpty
+            && !isSearchShown && palette == nil && operations.questions.isEmpty && !isRenaming
     }
 
     internal func isAvailable(_ requirement: CommandRequirement, side: Side) -> Bool {

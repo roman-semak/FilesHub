@@ -44,6 +44,8 @@ public final class PaneViewModel {
     public internal(set) var annotations: [VFSPath: ItemAnnotation] = [:]
     /// Git status of the folder's repository; `nil` outside a repository or without a ``gitStatusSource``.
     public internal(set) var gitStatus: GitStatusSnapshot?
+    /// The name being edited in place, if any (see `PaneViewModel+Rename`).
+    public internal(set) var renaming: RenameSession?
     /// An item to put the cursor on as soon as it is listed (a new folder, a renamed file).
     @ObservationIgnored var pendingReveal: VFSPath?
 
@@ -276,6 +278,7 @@ public final class PaneViewModel {
             refreshGitStatus(gen: gen)
         } catch {
             guard gen == generation, !(error is CancellationError) else { return }
+            renaming = nil
             self.error = PaneError(error)
         }
     }
@@ -303,6 +306,7 @@ public final class PaneViewModel {
 
     private func publish(rows: [FileItem], diff: RowDiff) {
         snapshot = PaneSnapshot(version: snapshot.version + 1, rows: rows, diff: diff)
+        endRenameIfItemIsGone()
         revealPendingItem()
     }
 
@@ -326,6 +330,7 @@ public final class PaneViewModel {
         gitTask?.cancel()
         gitTask = nil
         isCalculatingSizes = false
+        renaming = nil
         childWatchTasks.values.forEach { $0.cancel() }
         childWatchTasks = [:]
         expandedPaths = []

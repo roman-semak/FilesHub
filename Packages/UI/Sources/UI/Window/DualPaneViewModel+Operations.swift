@@ -25,11 +25,7 @@ extension DualPaneViewModel {
         case .copyToOtherPane, .moveToOtherPane:
             startTransfer(from: side, isMove: command == .moveToOtherPane)
         case .rename:
-            guard let item = pane.cursorItem, let folder = item.path.parent else { break }
-            // A results pane renames the real file, so the dialog works on the searched file system.
-            prompt = .name(NameDraft(
-                purpose: .rename(item), provider: pane.operationProvider, folder: folder, name: item.name
-            ))
+            startRename(in: pane)
         case .newFolder, .newFile:
             let isFolder = command == .newFolder
             prompt = .name(NameDraft(
@@ -114,6 +110,12 @@ extension DualPaneViewModel {
     /// Creates or renames with the name the user typed. Returns `false` if the name is invalid.
     @discardableResult
     public func confirmName(_ draft: NameDraft, name: String) async -> Bool {
+        await confirmName(draft, name: name, in: activePane)
+    }
+
+    /// ``confirmName(_:name:)`` for the pane the name was asked in, which may not be the active one.
+    @discardableResult
+    func confirmName(_ draft: NameDraft, name: String, in pane: PaneViewModel) async -> Bool {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty, !trimmed.contains("/"), trimmed != ".", trimmed != "..",
               let target = try? draft.folder.appending(trimmed)
@@ -130,8 +132,11 @@ extension DualPaneViewModel {
         case .newFile: .makeFile(Location(draft.provider, target))
         case let .rename(item): .rename(Location(draft.provider, item.path), newName: trimmed)
         }
-        let pane = activePane
         await history.run(request)
+        // A rename committed by clicking another row must not pull the cursor back.
+        if case let .rename(item) = draft.purpose, let cursor = pane.cursor, cursor != item.path {
+            return true
+        }
         // Reveal it once it is listed; harmless if the operation failed.
         pane.reveal(target)
         return true

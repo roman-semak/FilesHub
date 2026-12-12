@@ -15,6 +15,8 @@ struct PaneTableActions {
     var onFocus: @MainActor () -> Void = {}
     var previewURL: @MainActor (FileItem) -> URL? = { _ in nil }
     var onToggleExpanded: @MainActor (VFSPath) -> Void = { _ in }
+    /// Editing a name ended: the typed name, or `nil` if cancelled.
+    var onRename: @MainActor (RenameSession, String?) -> Void = { _, _ in }
     /// The pane's provider, to tag dragged items.
     var providerID = ProviderID("none")
     /// Items were dropped into a folder. Returns whether an operation was started.
@@ -34,6 +36,8 @@ struct PaneTableView: NSViewRepresentable {
     let cursor: VFSPath?
     let selectionRequest: Int
     var quickLookRequest = 0
+    /// The name being edited in place (see `PaneTableView+Rename.swift`).
+    var renaming: RenameSession?
     /// The pane's folder; tree depth is measured from it.
     var root = VFSPath.root
     /// Rows are search results from many folders: no indentation or disclosure triangles, and a
@@ -80,6 +84,8 @@ struct PaneTableView: NSViewRepresentable {
         private(set) var incrementalUpdateCount = 0
 
         weak var tableView: PaneNSTableView?
+        /// The field over the name being edited; see `PaneTableView+Rename.swift`.
+        var renameField: RenameField?
         var actions = PaneTableActions()
         private var lastQuickLookRequest = 0
         private(set) var root = VFSPath.root
@@ -171,6 +177,8 @@ struct PaneTableView: NSViewRepresentable {
                 ]
                 isUpdating = false
             }
+            // Before focusing: a field that must go is removed, a new one keeps the keyboard.
+            syncRename(view.renaming, in: tableView)
             tableView.wantsFocus = view.isActive
             tableView.focusIfNeeded()
             if view.quickLookRequest != lastQuickLookRequest {
@@ -270,7 +278,7 @@ struct PaneTableView: NSViewRepresentable {
             if let nameCell = cell as? PaneNameCell {
                 nameCell.imageView?.image = icons.icon(for: item)
                 nameCell.configure(
-                    depth: isFlat ? 0 : item.path.components.count - root.components.count - 1,
+                    depth: depth(of: item),
                     isFolder: item.kind == .directory && !isFlat,
                     isExpanded: expandedPaths.contains(item.path)
                 )

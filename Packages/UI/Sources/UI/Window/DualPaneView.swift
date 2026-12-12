@@ -138,6 +138,7 @@ public struct DualPaneView: View {
 
     private func pane(_ side: DualPaneViewModel.Side, title: String) -> some View {
         let tabs = model.tabs(side)
+        let shown = tabs.selected
         return VStack(spacing: 0) {
             if tabs.tabs.count > 1 {
                 PaneTabBar(tabs: tabs, onActivate: { model.activate(side) })
@@ -152,7 +153,8 @@ public struct DualPaneView: View {
                 onActivate: { model.activate(side) },
                 onDrop: { content, folder, decision in
                     model.drop(content, into: folder, on: side, isMove: decision == .move)
-                }
+                },
+                onRename: { model.commitRename($0, to: $1, in: shown) }
             )
             // A fresh table per tab: each tab has its own snapshot versions and selection requests.
             .id(ObjectIdentifier(tabs.selected))
