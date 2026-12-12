@@ -27,6 +27,7 @@ public actor FileOperationQueue {
     private var waiting: [UUID] = []
     private var results: [UUID: OperationResult] = [:]
     private var resultWaiters: [UUID: [CheckedContinuation<OperationResult, Never>]] = [:]
+    private var isShutDown = false
 
     private struct Job {
         let request: OperationRequest
@@ -56,7 +57,11 @@ public actor FileOperationQueue {
         jobs[id] = Job(request: request, policy: policy)
         waiting.append(id)
         continuation.yield(.added(id: id, kind: request.kind))
-        startWaitingJobs()
+        if isShutDown {
+            cancel(id)
+        } else {
+            startWaitingJobs()
+        }
         return id
     }
 
@@ -96,15 +101,35 @@ public actor FileOperationQueue {
         return await withCheckedContinuation { resultWaiters[id, default: []].append($0) }
     }
 
-    /// Operations that are queued or running.
+    /// Operations that are queued, running or paused.
     public var activeCount: Int {
         jobs.count
+    }
+
+    /// The ids of the operations that are queued, running or paused.
+    public var activeIDs: Set<UUID> {
+        Set(jobs.keys)
+    }
+
+    /// Cancels everything and returns once every operation has stopped and discarded its
+    /// half-written files. Used before the app quits: from now on the queue starts nothing, so a
+    /// caller running several operations in a row (undo, a plugin) can't start its next one.
+    ///
+    /// There is no time limit here; a provider stuck on a dead server can keep this waiting.
+    public func shutDown() async {
+        isShutDown = true
+        for id in Array(jobs.keys) {
+            cancel(id)
+        }
+        for id in Array(jobs.keys) {
+            _ = await result(of: id)
+        }
     }
 
     // MARK: Scheduling
 
     private func startWaitingJobs() {
-        while jobs.values.count(where: { $0.task != nil }) < maxConcurrent, !waiting.isEmpty {
+        while !isShutDown, jobs.values.count(where: { $0.task != nil }) < maxConcurrent, !waiting.isEmpty {
             let id = waiting.removeFirst()
             guard let job = jobs[id] else { continue }
             let continuation = continuation

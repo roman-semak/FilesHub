@@ -89,7 +89,7 @@ actor FTPFileWriter: FileWriter {
             }
             try await publish()
         } catch {
-            try? await provider.deleteFile(tempPath, quietly: true)
+            await deleteTempFile()
             throw FTPProvider.vfs(error, destination)
         }
     }
@@ -100,7 +100,15 @@ actor FTPFileWriter: FileWriter {
         channel.cancel()
         upload.cancel()
         _ = await upload.result
-        try? await provider.deleteFile(tempPath, quietly: true)
+        await deleteTempFile()
+    }
+
+    /// Removes the temp file on the server, even if the task that wrote it was cancelled: a
+    /// request made from a cancelled task is aborted before it is sent, so this uses its own task.
+    private func deleteTempFile() async {
+        let provider = provider, tempPath = tempPath
+        let cleanup = Task { _ = try? await provider.deleteFile(tempPath, quietly: true) }
+        await cleanup.value
     }
 
     private func publish() async throws {

@@ -255,6 +255,58 @@
         }
       }
     },
+    "%lld file operations haven’t finished": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld file operation hasn’t finished"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld file operations haven’t finished"
+                }
+              }
+            }
+          }
+        },
+        "uk": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Не завершено %lld файлову операцію"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Не завершено %lld файлові операції"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Не завершено %lld файлових операцій"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Не завершено %lld файлової операції"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld found": {
       "localizations": {
         "uk": {
@@ -3155,6 +3207,16 @@
         }
       }
     },
+    "Keep Running": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не виходити"
+          }
+        }
+      }
+    },
     "Key file": {
       "localizations": {
         "uk": {
@@ -4895,6 +4957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Завершити «%@»"
+          }
+        }
+      }
+    },
+    "Quitting cancels them. What is already done stays done, and files not yet moved stay put.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вихід скасує їх. Уже зроблене залишиться, а ще не переміщені файли залишаться на місці."
           }
         }
       }
@@ -7235,6 +7307,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%@» змінила інша програма, відколи ви його відкрили."
+          }
+        }
+      }
+    },
+    "…and %lld more": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "…і ще %lld"
           }
         }
       }
