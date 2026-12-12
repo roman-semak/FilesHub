@@ -57,6 +57,22 @@ struct SFTPReconnectTests {
         }
     }
 
+    /// SFTP can't rename onto a file, so the old one is parked first.
+    @Test func connectionLostMidReplaceRestoresTheOldFile() async throws {
+        try await withRelayedProvider { provider, relay, sandbox in
+            let file = try sandbox.appending("f.txt")
+            try Data("old".utf8).write(to: URL(filePath: file.string))
+            let writer = try await provider.write(file, options: WriteOptions(overwrite: true))
+            try await writer.write(Data("new".utf8))
+            let sftpWriter = try #require(writer as? SFTPFileWriter)
+            await sftpWriter.onParked { relay.cutAll() }
+            await #expect(throws: VFSError.self) { try await writer.commit() }
+            // The server's root is a local folder: look straight at the disk.
+            #expect(try FileManager.default.contentsOfDirectory(atPath: sandbox.string) == ["f.txt"])
+            #expect(try Data(contentsOf: URL(filePath: file.string)) == Data("old".utf8))
+        }
+    }
+
     @Test func droppedUploadLeavesNoTempFileAndRetrySucceeds() async throws {
         try await withRelayedProvider { provider, relay, sandbox in
             let file = try sandbox.appending("up.bin")

@@ -16,6 +16,8 @@ actor FTPFileWriter: FileWriter {
     private let channel: TransferChannel
     private let upload: Task<Void, any Error>
     private var isClosed = false
+    /// Tests only: runs once the old file is parked and the new one isn't in place yet.
+    private var didPark: (@Sendable () async -> Void)?
 
     private init(
         provider: FTPProvider, destination: VFSPath, tempPath: VFSPath, options: WriteOptions,
@@ -94,6 +96,11 @@ actor FTPFileWriter: FileWriter {
         }
     }
 
+    /// Tests only, see ``didPark``.
+    func onParked(_ hook: @escaping @Sendable () async -> Void) {
+        didPark = hook
+    }
+
     func abort() async {
         guard !isClosed else { return }
         isClosed = true
@@ -121,17 +128,27 @@ actor FTPFileWriter: FileWriter {
             return
         } catch {
             guard exists, let parent = destination.parent else { throw error }
-            // The server won't rename over a file: park the old one first.
-            let parked = try VFSPath(LocalFileWriter.temporaryPath(for: destination, in: parent) + "-old")
-            try await provider.rename(destination, parked)
-            do {
-                try await provider.rename(tempPath, destination)
-            } catch {
-                try? await provider.rename(parked, destination)
-                throw error
-            }
-            try? await provider.deleteFile(parked, quietly: true)
+            // Don't start moving the old file aside for a cancelled upload.
+            try Task.checkCancellation()
+            try await replaceByParking(in: parent)
         }
+    }
+
+    /// The server won't rename over a file: park the old one, rename in, delete the parked one.
+    /// An error or a cancel puts the old file back (``ParkedReplace``).
+    private func replaceByParking(in parent: VFSPath) async throws {
+        let parked = try VFSPath(LocalFileWriter.temporaryPath(for: destination, in: parent) + "-old")
+        let replacement = ParkedReplace(destination: destination, parked: parked)
+        let provider = provider, temp = tempPath, destination = destination, didPark = didPark
+        try await replacement.run(
+            rename: { try await provider.rename($0, $1) },
+            discard: { try await provider.deleteFile($0, quietly: true) },
+            completed: { try await replacement.renamed(from: temp) { try await provider.exists($0) } },
+            fill: {
+                await didPark?()
+                try await provider.rename(temp, destination)
+            }
+        )
     }
 }
 
