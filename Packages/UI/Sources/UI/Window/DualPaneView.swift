@@ -3,7 +3,6 @@ import SwiftUI
 /// The window content: two panes side by side. Tab moves keyboard focus between them.
 public struct DualPaneView: View {
     private let model: DualPaneViewModel
-    @Environment(\.controlActiveState) private var controlActiveState
     /// The app's keymap, if the app provides one (previews and tests don't). The optional form of
     /// `@Environment(Type.self)` returns `nil` instead of crashing when nothing was injected.
     @Environment(KeymapStore.self) private var keymapStore: KeymapStore?
@@ -44,87 +43,9 @@ public struct DualPaneView: View {
                 OperationsToolbarButton(center: model.operations)
             }
         }
-        .operationsSheets(model.operations)
-        .sheet(item: Binding(get: { model.prompt }, set: {
-            if $0 == nil {
-                model.dismissPrompt()
-            }
-        })) { prompt in
-            OperationPromptSheet(prompt: prompt, model: model)
-                // A new draft (e.g. one with an error) keeps the typed text: same id, same view.
-                .id(prompt.id)
-        }
-        .sheet(item: Binding(get: { model.compareSession }, set: {
-            if $0 == nil {
-                model.closeCompare()
-            }
-        })) { session in
-            CompareSheet(model: session, onClose: model.closeCompare)
-        }
-        .sheet(isPresented: Binding(get: { model.isSearchShown }, set: {
-            if !$0 {
-                model.closeSearch()
-            }
-        })) {
-            if let search = model.searchModel {
-                SearchSheet(
-                    model: search, onReveal: model.reveal, onShowResults: model.showSearchResultsInPane,
-                    onClose: model.closeSearch
-                )
-            }
-        }
-        .sheet(item: Binding(get: { model.batchRename }, set: {
-            if $0 == nil {
-                model.dismissBatchRename()
-            }
-        })) { batch in
-            BatchRenameSheet(model: batch, window: model)
-        }
-        .uninstallerSheets(model)
-        .sheet(item: Binding(get: { model.serverSheet }, set: { model.serverSheet = $0 })) { sheet in
-            if let servers = model.servers {
-                ServersSheet(window: model, servers: servers, mode: sheet, startedInList: sheet == .list)
-            }
-        }
-        .commandPalette(model)
-        // Only the key window shows connection questions, and not while a servers sheet is up
-        // (that sheet shows them itself).
-        .authPrompts(model.authPrompts, isEnabled: controlActiveState == .key && model.serverSheet == nil)
-        .remoteEditAlerts(model.remoteEdits, isEnabled: controlActiveState == .key)
-        .alert(
-            String(localized: "Can’t connect to “\(model.connectionError?.serverName ?? "")”", bundle: .module),
-            isPresented: Binding(
-                get: { model.connectionError != nil },
-                set: {
-                    if !$0 {
-                        model.connectionError = nil
-                    }
-                }
-            ),
-            presenting: model.connectionError
-        ) { _ in
-            Button(String(localized: "OK", bundle: .module)) { model.connectionError = nil }
-        } message: { failure in
-            Text([failure.message, failure.detail].compactMap(\.self).joined(separator: "\n\n"))
-        }
-        .alert(
-            String(localized: "Can’t open “\(model.archiveError?.serverName ?? "")” as an archive", bundle: .module),
-            isPresented: Binding(
-                get: { model.archiveError != nil },
-                set: {
-                    if !$0 {
-                        model.dismissArchiveError()
-                    }
-                }
-            ),
-            presenting: model.archiveError
-        ) { _ in
-            Button(String(localized: "OK", bundle: .module)) { model.dismissArchiveError() }
-        } message: { failure in
-            Text(failure.message)
-        }
-        .pluginAlerts(model)
-        .mountAlerts(model)
+        // Split into modifiers: one long chain is too slow to type-check for older compilers.
+        .modifier(DualPaneSheets(model: model))
+        .modifier(DualPaneAlerts(model: model))
         // Lets the menu bar (DualPaneCommands) reach the model of the focused window.
         .focusedSceneValue(\.dualPane, model)
         .onAppear { model.start() }

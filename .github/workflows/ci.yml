@@ -20,11 +20,18 @@ jobs:
       - name: Install tools
         run: brew install swiftlint swiftformat
       - name: SwiftFormat
-        run: swiftformat --lint .
+        run: |
+          set -o pipefail
+          swiftformat --lint . 2>&1 | tee -a "$RUNNER_TEMP/test.log"
       - name: SwiftLint
-        run: swiftlint --strict
+        run: |
+          set -o pipefail
+          swiftlint --strict 2>&1 | tee -a "$RUNNER_TEMP/test.log"
       - name: Localizations
         run: scripts/check-localizations.sh
+      - name: Show failures as an annotation
+        if: failure()
+        run: scripts/ci-annotate.sh "$RUNNER_TEMP/test.log"
 
   packages:
     runs-on: macos-15
