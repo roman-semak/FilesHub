@@ -85,6 +85,8 @@ extension RemoteEditor {
             for try await chunk in from.read(source, range: nil) {
                 try await writer.write(chunk)
             }
+            // A cancelled stream just ends; don't publish what may be a truncated file.
+            try Task.checkCancellation()
             try await writer.commit()
         } catch {
             await writer.abort()

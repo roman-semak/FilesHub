@@ -169,7 +169,9 @@ public actor RemoteEditor {
         entries[id]?.pendingCheck = Task { [weak self] in
             try? await Task.sleep(for: debounce)
             guard !Task.isCancelled else { return }
-            await self?.uploadIfChanged(id)
+            // In a task of its own: the next save (or a flush) cancels a pending check, and must
+            // not cancel an upload that is already running.
+            await Task { await self?.uploadIfChanged(id) }.value
         }
     }
 
