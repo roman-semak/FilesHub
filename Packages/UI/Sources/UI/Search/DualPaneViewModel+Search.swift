@@ -36,12 +36,13 @@ public extension DualPaneViewModel {
         }
         isSearchShown = false
         activate(side)
-        let pane = pane(side)
-        if let leave = pane.onLeaveResults, pane.isResultsList {
+        // Not named `pane`: older compilers read `let pane = pane(side)` as referring to itself.
+        let target = pane(side)
+        if let leave = target.onLeaveResults, target.isResultsList {
             // The results pane is flat: put the real folder in its place, with the hit selected.
-            leave(pane, hit.item.path.parent, hit.item.path)
+            leave(target, hit.item.path.parent, hit.item.path)
         } else {
-            pane.reveal(hit.item)
+            target.reveal(hit.item)
         }
     }
 }

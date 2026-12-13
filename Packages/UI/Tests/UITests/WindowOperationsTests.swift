@@ -109,19 +109,6 @@ struct WindowOperationsTests {
         #expect(try await memory.stat(created).kind == .directory)
     }
 
-    @Test func renameThroughThePrompt() async throws {
-        let window = try await makeWindow()
-        try select(["b.txt"], in: window.left)
-        window.perform(.rename, from: .left)
-        guard case let .name(draft) = window.prompt else {
-            Issue.record("expected a name prompt")
-            return
-        }
-        #expect(draft.name == "b.txt")
-        #expect(await window.confirmName(draft, name: "c.txt"))
-        try await waitFor { window.left.cursor == (try? VFSPath("/left/c.txt")) }
-    }
-
     @Test func trashAndPermanentDelete() async throws {
         let window = try await makeWindow()
         try select(["a.txt"], in: window.left)

@@ -9,6 +9,11 @@ import VFS
 final class PaneNameCell: PaneTextCell {
     static let indentPerLevel: CGFloat = 16
 
+    /// Where the name starts inside the cell (indent, triangle, icon and gaps, as laid out below).
+    static func textLeading(depth: Int) -> CGFloat {
+        2 + CGFloat(max(depth, 0)) * indentPerLevel + 13 + 3 + 16 + 6
+    }
+
     let disclosure = NSButton()
     /// Warning/info symbol after the name; hidden unless the row has an annotation.
     let badge = NSImageView()

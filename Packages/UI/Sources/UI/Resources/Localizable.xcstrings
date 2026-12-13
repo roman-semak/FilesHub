@@ -4219,6 +4219,16 @@
         }
       }
     },
+    "New name for %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нова назва для %@"
+          }
+        }
+      }
+    },
     "New:": {
       "localizations": {
         "uk": {
