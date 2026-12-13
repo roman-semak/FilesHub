@@ -4,6 +4,10 @@ import Testing
 
 /// Plural variations of the UI catalog, checked against the compiled `uk` and `en` tables.
 /// (`scripts/check-localizations.sh` checks that the catalogs are complete; this checks they work.)
+///
+/// Older SwiftPM (`swift test` with Xcode 26) copies string catalogs without compiling them, so there
+/// are no tables to read; `xcodebuild test` always compiles them.
+@Suite(.enabled(if: UIResources.bundle.path(forResource: "uk", ofType: "lproj") != nil))
 struct LocalizationPluralTests {
     private func table(_ language: String) throws -> Bundle {
         let path = try #require(UIResources.bundle.path(forResource: language, ofType: "lproj"))
