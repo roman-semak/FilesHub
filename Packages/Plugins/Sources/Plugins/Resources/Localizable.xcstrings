@@ -51,6 +51,16 @@
         }
       }
     },
+    "Its network access changed. Review the hosts to turn it on again.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступ плагіна до мережі змінився. Перегляньте вузли, щоб знову його ввімкнути."
+          }
+        }
+      }
+    },
     "JavaScript error on line %lld: %@": {
       "localizations": {
         "uk": {
