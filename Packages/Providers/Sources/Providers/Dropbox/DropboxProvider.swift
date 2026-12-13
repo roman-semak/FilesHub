@@ -263,22 +263,34 @@ public actor DropboxProvider: FileSystemProvider, NativeCopyingProvider {
             await deleteQuietly(target)
         }
         try Task.checkCancellation()
-        try await relocate("files/copy_v2", from, target)
+        // Not abandoned half-way: the server would still make the copy, and nothing would remove it.
+        try await ignoringCancellation { try await self.relocate("files/copy_v2", from, target) }
         progress(source.size ?? 0)
         if Task.isCancelled {
             await deleteQuietly(target)
             throw CancellationError()
         }
         guard target != to else { return }
+        // Not cancellable from here: between the delete and the rename there is no file at `to`.
+        try await ignoringCancellation { try await self.swap(in: target, for: to) }
+    }
+
+    /// Deletes the old file at `destination` and renames `copy` there.
+    private func swap(in copy: VFSPath, for destination: VFSPath) async throws {
         do {
-            try await call(to) { try await $0.rpc("files/delete_v2", DropboxPathArg(path: DropboxAPI.path(to))) }
+            try await call(destination) {
+                try await $0.rpc("files/delete_v2", DropboxPathArg(path: DropboxAPI.path(destination)))
+            }
         } catch {
-            // The old file is still there: drop the copy.
-            await deleteQuietly(target)
-            throw error
+            // The answer may have been lost after the file went. The copy is dropped only if the old
+            // file is certainly still there (if asking fails too, both are kept).
+            if try await existing(destination) != nil {
+                await deleteQuietly(copy)
+                throw error
+            }
         }
         // From here the `.dpart` is the only full version: a failed rename leaves it for the user.
-        try await relocate("files/move_v2", target, to)
+        try await relocate("files/move_v2", copy, destination)
     }
 
     /// Deletes `path` if it is there, even if the current task was cancelled.

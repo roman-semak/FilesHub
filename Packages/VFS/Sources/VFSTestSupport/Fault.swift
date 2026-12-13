@@ -6,6 +6,8 @@ public struct Fault: Sendable {
     /// The provider call a fault applies to.
     public enum Operation: Hashable, Sendable {
         case list, stat, makeDirectory, move, delete, trash, copy
+        /// The answer to a `move` that was carried out: a fault here is a lost or late reply.
+        case moveReply
         /// One chunk of `read` output.
         case readChunk
         /// Opening a writer.

@@ -24,6 +24,8 @@ actor SFTPFileWriter: FileWriter {
     private var file: UncheckedBox<SFTPFile>?
     private var offset: UInt64 = 0
     private var isClosed = false
+    /// Tests only: runs once the old file is parked and the new one isn't in place yet.
+    private var didPark: (@Sendable () async -> Void)?
 
     private init(
         sftp: SFTPClient,
@@ -118,6 +120,11 @@ actor SFTPFileWriter: FileWriter {
         }
     }
 
+    /// Tests only, see ``didPark``.
+    func onParked(_ hook: @escaping @Sendable () async -> Void) {
+        didPark = hook
+    }
+
     func abort() async {
         guard !isClosed else { return }
         isClosed = true
@@ -151,14 +158,49 @@ actor SFTPFileWriter: FileWriter {
             return
         }
         guard options.overwrite, let parent = destination.parent else { throw VFSError.alreadyExists(destination) }
-        let parked = LocalFileWriter.temporaryPath(for: destination, in: parent) + "-old"
-        try await sftp.rename(at: destination.string, to: parked)
+        try await replaceByParking(in: parent)
+    }
+
+    /// Parks the old file, renames the new one in, deletes the parked one. An error puts the old
+    /// file back (``ParkedReplace``), over a new connection if this one dropped.
+    private func replaceByParking(in parent: VFSPath) async throws {
+        let parked = try VFSPath(LocalFileWriter.temporaryPath(for: destination, in: parent) + "-old")
+        let temp = try VFSPath(tempPath)
+        let replacement = ParkedReplace(destination: destination, parked: parked)
+        let sftp = sftp, reconnect = reconnect, destination = destination, didPark = didPark
+        try await replacement.run(
+            rename: { from, to in
+                do {
+                    try await sftp.rename(at: from.string, to: to.string)
+                } catch {
+                    // Only the way back is retried on a new connection.
+                    guard from == parked, !sftp.isActive else { throw error }
+                    try await reconnect().rename(at: from.string, to: to.string)
+                }
+            },
+            discard: { await Self.removeTemp($0.string, sftp: sftp, reconnect: reconnect) },
+            completed: {
+                try await replacement.renamed(from: temp) { path in
+                    try await Self.exists(path, on: sftp.isActive ? sftp : reconnect())
+                }
+            },
+            fill: {
+                await didPark?()
+                try await sftp.rename(at: temp.string, to: destination.string)
+            }
+        )
+    }
+
+    private static func exists(_ path: VFSPath, on client: SFTPClient) async throws -> Bool {
         do {
-            try await sftp.rename(at: tempPath, to: destination.string)
+            _ = try await client.getAttributes(at: path.string)
+            return true
         } catch {
-            try? await sftp.rename(at: parked, to: destination.string)
-            throw error
+            let mapped = VFSError.sftp(error, path: path)
+            if mapped.isNotFound {
+                return false
+            }
+            throw mapped
         }
-        try? await sftp.remove(at: parked)
     }
 }

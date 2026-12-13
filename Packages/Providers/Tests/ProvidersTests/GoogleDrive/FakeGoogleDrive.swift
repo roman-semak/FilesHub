@@ -30,6 +30,11 @@ final class FakeGoogleDrive: Sendable {
         state.withLock { $0.faults[route, default: []].append(contentsOf: responses) }
     }
 
+    /// The next call of `route` happens, but its reply is lost (a `500` comes back).
+    func loseReplyOfNext(_ route: String) {
+        state.withLock { $0.lostReplies.insert(route) }
+    }
+
     /// Makes the current access token invalid, as if it expired early.
     func revokeAccessToken() {
         state.withLock { $0.validToken = nil }
@@ -164,6 +169,7 @@ struct FakeDriveState {
     var items: [String: Item] = [:]
     var sessions: [String: Session] = [:]
     var faults: [String: [StubResponse]] = [:]
+    var lostReplies: Set<String> = []
     var calls: [String] = []
     var contentRanges: [String] = []
     var listQueries: [[String: String]] = []
@@ -207,6 +213,9 @@ struct FakeDriveState {
             let change = queued.removeFirst()
             afterCalls[route] = queued
             change(&self)
+        }
+        if lostReplies.remove(route) != nil {
+            return StubResponse(status: 500)
         }
         return response
     }

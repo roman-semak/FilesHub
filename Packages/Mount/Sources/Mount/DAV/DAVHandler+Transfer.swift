@@ -7,8 +7,9 @@ extension DAVHandler {
     ///
     /// Replacing an existing destination (`Overwrite: T`) never deletes it first: the old item is
     /// renamed to a hidden backup, the new one is put in place, and only then is the backup
-    /// removed. If the move or copy fails, the backup is renamed back, so a failure can't lose the
-    /// destination. A plain file-over-file `COPY` needs no backup: the writer's commit is atomic.
+    /// removed. If the move or copy fails or the request is dropped, the backup is renamed back
+    /// (``ParkedReplace``). A plain file-over-file `COPY` needs no backup: the writer's commit is
+    /// atomic.
     func transfer(_ head: HTTPRequestHead, from source: VFSPath, isMove: Bool) async throws -> HTTPResponse {
         guard let value = head.headers["Destination"] else { return .error(.badRequest) }
         // A destination outside this volume would be another server (RFC 4918 §9.8.4).
@@ -39,14 +40,14 @@ extension DAVHandler {
             if isMove {
                 try await provider.move(item.path, to: destination)
             } else {
-                try await copyTree(item, to: destination, isDeep: isDeep)
+                try await copyTree(item, to: destination, isDeep: isDeep, removesPartial: existing != nil)
             }
         }
         if let existing {
             if !isMove, item.kind != .directory, existing.kind != .directory {
                 try await copyFile(item.path, to: existing.path, overwrite: true)
             } else {
-                try await replacing(existing.path, with: operation)
+                try await replacing(existing.path, movedFrom: isMove ? item.path : nil, with: operation)
             }
         } else {
             try await operation()
@@ -58,40 +59,63 @@ extension DAVHandler {
     }
 
     /// Moves `destination` aside, runs `operation`, then deletes the backup — or restores it if
-    /// `operation` fails.
-    private func replacing(_ destination: VFSPath, with operation: @Sendable () async throws -> Void) async throws {
+    /// `operation` fails. `movedFrom` is the source of a `MOVE`, `nil` for a `COPY`.
+    private func replacing(
+        _ destination: VFSPath, movedFrom source: VFSPath?, with operation: @Sendable () async throws -> Void
+    ) async throws {
         guard provider.capabilities.isSuperset(of: [.move, .delete]), let parent = destination.parent else {
             throw DAVRefusal(status: .forbidden)
         }
         let backup = try parent.appending(".\(destination.name).\(UUID().uuidString.prefix(8)).dpbak")
-        try await provider.move(destination, to: backup)
-        do {
-            try await operation()
-        } catch {
-            try? await provider.move(backup, to: destination)
-            throw error
-        }
-        do {
-            try await provider.delete(backup, recursive: true)
-        } catch {
-            Self.logger.error("A replaced item's backup could not be removed")
-        }
+        let replacement = ParkedReplace(destination: destination, parked: backup)
+        let provider = provider
+        try await replacement.run(
+            rename: { try await provider.move($0, to: $1) },
+            discard: { path in
+                do {
+                    try await provider.delete(path, recursive: true)
+                } catch {
+                    Self.logger.error("A replaced item's backup could not be removed")
+                }
+            },
+            completed: {
+                // A `MOVE` may have happened and only its answer got lost.
+                guard let source else { return false }
+                return try await replacement.renamed(from: source) { try await provider.exists($0) }
+            },
+            fill: operation
+        )
         await overlay.remove(destination)
         await locks.forget(destination)
     }
 
     /// Copies a file or folder through the provider's read and write streams (any provider can do
     /// it; ADR 0003). `isDeep == false` copies a folder without its contents (`Depth: 0`).
-    private func copyTree(_ item: FileItem, to destination: VFSPath, isDeep: Bool) async throws {
+    /// With `removesPartial`, a folder copy that doesn't finish is deleted again: the sources are
+    /// untouched, and what is left of it would keep the old item from getting its name back.
+    private func copyTree(
+        _ item: FileItem, to destination: VFSPath, isDeep: Bool, removesPartial: Bool = false
+    ) async throws {
         guard item.kind == .directory else {
             try await copyFile(item.path, to: destination, overwrite: false)
             return
         }
+        // Outside the `do`: if this fails, what is at `destination` isn't ours to delete.
         try await provider.makeDirectory(destination)
         guard isDeep else { return }
-        for child in try await provider.listAll(item.path) where Self.isServed(child) {
+        do {
+            for child in try await provider.listAll(item.path) where Self.isServed(child) {
+                try Task.checkCancellation()
+                try await copyTree(child, to: destination.appending(child.name), isDeep: true)
+            }
+            // A cancelled listing just ends, like a finished one.
             try Task.checkCancellation()
-            try await copyTree(child, to: destination.appending(child.name), isDeep: true)
+        } catch {
+            if removesPartial {
+                let provider = provider
+                try? await ignoringCancellation { try await provider.delete(destination, recursive: true) }
+            }
+            throw error
         }
     }
 
@@ -101,6 +125,8 @@ extension DAVHandler {
             for try await chunk in provider.read(source, range: nil) {
                 try await writer.write(chunk)
             }
+            // A cancelled stream just ends; don't publish what may be a truncated file.
+            try Task.checkCancellation()
             try await writer.commit()
         } catch {
             await writer.abort()
