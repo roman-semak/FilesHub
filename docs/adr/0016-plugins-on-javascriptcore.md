@@ -1,6 +1,6 @@
 # 0016. Plugins on JavaScriptCore
 
-- Status: Accepted
+- Status: Accepted; amended 2026-12-13 by [0019](0019-javascript-file-system-providers.md) (JS providers, network)
 - Date: 2026-12-06
 
 ## Context
@@ -100,3 +100,12 @@ no menu items; their keys are handled by the pane like Tab and the arrows.
 - Plugins can only do what the user could do with F5 / F6 / F7 / ⌘⌫ / rename in the same panes, with
   the same confirmations and Undo.
 - Each enabled plugin costs one JS VM and one dispatch queue; fine for a handful of plugins.
+
+## Amendment (2026-12-13): JavaScript file system providers
+[ADR 0019](0019-javascript-file-system-providers.md) lifts two items from "Out of scope": plugins may
+provide file systems (`providers` in the manifest, `dualpane.registerProvider`) and, with the new
+`network` permission, send HTTPS requests with `dualpane.fetch`, only to the hosts their manifest
+lists and the user approves. Secrets stay in the Keychain and never reach the script. Calls into a
+provider are asynchronous but keep this ADR's runtime rules: one actor, one serial queue and one
+`JSContext` per plugin, and the CPU watchdog on every entry into JavaScript. Commands are unchanged:
+they still have no network, no file reading and only request operations.
