@@ -21,7 +21,7 @@ public struct PluginsSettingsView: View {
                     bundle: .module
                 ))
                 Text(String(
-                    localized: "No network or file access; files change only through DualPane’s operations.",
+                    localized: "No file access; network only to the hosts a plugin lists and you approve.",
                     bundle: .module
                 ))
             }
@@ -91,6 +91,7 @@ public struct PluginsSettingsView: View {
 struct PluginSettingsRow: View {
     let plugin: PluginBundle
     let manager: PluginManager
+    @State private var approval: PluginHostApproval?
 
     private var manifest: PluginManifest {
         plugin.manifest
@@ -100,7 +101,7 @@ struct PluginSettingsRow: View {
         VStack(alignment: .leading, spacing: 4) {
             Toggle(isOn: Binding(
                 get: { manager.isEnabled(plugin.id) },
-                set: { enabled in Task { await manager.setEnabled(enabled, for: plugin.id) } }
+                set: { enabled in setEnabled(enabled) }
             )) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(manifest.name).font(.headline)
@@ -113,12 +114,15 @@ struct PluginSettingsRow: View {
             if let summary = manifest.summary, !summary.isEmpty {
                 Text(summary).font(.callout)
             }
-            Text(String(
-                localized: "Commands: \(manifest.commands.map(\.title).formatted(.list(type: .and)))",
-                bundle: .module
-            ))
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            if !manifest.commands.isEmpty {
+                Text(String(
+                    localized: "Commands: \(manifest.commands.map(\.title).formatted(.list(type: .and)))",
+                    bundle: .module
+                ))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            PluginProviderDetails(plugin: plugin, manager: manager)
             ForEach(manifest.permissions.sorted { $0.rawValue < $1.rawValue }, id: \.self) { permission in
                 Label(permission.title, systemImage: "checkmark.shield")
                     .font(.caption)
@@ -130,8 +134,22 @@ struct PluginSettingsRow: View {
                     .foregroundStyle(.orange)
                     .textSelection(.enabled)
             }
+            if manager.isEnabled(plugin.id), manager.hostsNeedingApproval(for: plugin.id) != nil {
+                Button(String(localized: "Review Network Access…", bundle: .module)) { setEnabled(true) }
+                    .font(.caption)
+            }
         }
         .padding(.vertical, 3)
         .accessibilityElement(children: .contain)
+        .pluginHostApproval($approval, manager: manager)
+    }
+
+    /// Turning on a plugin that reaches the network first shows its hosts for approval (ADR 0019).
+    private func setEnabled(_ enabled: Bool) {
+        if enabled, let hosts = manager.hostsNeedingApproval(for: plugin.id) {
+            approval = PluginHostApproval(pluginID: plugin.id, pluginName: manifest.name, hosts: hosts)
+            return
+        }
+        Task { await manager.setEnabled(enabled, for: plugin.id) }
     }
 }

@@ -1,6 +1,7 @@
 import Connections
 import Core
 import Mount
+import Plugins
 import SwiftUI
 
 /// The window sidebar. A SwiftUI `List` is fine here: it holds a few dozen rows, not a folder listing.
@@ -17,6 +18,11 @@ struct SidebarView: View {
     /// Folders mounted in Finder, if the app supports mounting.
     var mounts: MountsModel?
     var onMount: @MainActor (MountAction) -> Void = { _ in }
+    /// File systems of enabled provider plugins (ADR 0019).
+    var pluginLocations: [PluginManager.Location] = []
+    /// The plugin location shown in the active pane, highlighted.
+    var activePluginLocation: String?
+    var onPluginLocation: @MainActor (PluginManager.Location) -> Void = { _ in }
 
     /// What the user did with a server row.
     enum ServerAction {
@@ -34,6 +40,9 @@ struct SidebarView: View {
             section(String(localized: "Locations", bundle: .module), sidebar.volumes)
             if let servers {
                 serversSection(servers)
+            }
+            if !pluginLocations.isEmpty {
+                pluginLocationsSection
             }
             if let mounts, !mounts.volumes.isEmpty {
                 mountsSection(mounts.volumes)
@@ -85,6 +94,29 @@ struct SidebarView: View {
             }
             .buttonStyle(.plain)
         }
+    }
+
+    /// File systems provided by plugins: a click opens one in the active pane.
+    private var pluginLocationsSection: some View {
+        Section(String(localized: "Plugins", bundle: .module)) {
+            ForEach(pluginLocations) { location in
+                pluginLocationRow(location)
+            }
+        }
+    }
+
+    private func pluginLocationRow(_ location: PluginManager.Location) -> some View {
+        Button {
+            onPluginLocation(location)
+        } label: {
+            Label(location.title, systemImage: "puzzlepiece.extension")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .fontWeight(location.id == activePluginLocation ? .semibold : .regular)
+        .accessibilityLabel(String(localized: "\(location.title), provided by \(location.pluginName)", bundle: .module))
+        .help(location.pluginName)
     }
 
     /// Volumes served by DualPane: a click shows the disk in Finder, the menu unmounts it.
