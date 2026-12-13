@@ -1,3 +1,4 @@
+import Connections
 import Foundation
 import Observation
 import os
@@ -31,13 +32,17 @@ public final class PluginManager {
     public private(set) var enabledIDs: Set<String>
     /// Commands of the enabled plugins that loaded, in plugin then manifest order.
     public private(set) var commands: [Command] = []
+    /// File systems of the enabled plugins that loaded, in plugin then manifest order (ADR 0019).
+    public private(set) var locations: [Location] = []
     /// Called whenever ``commands`` changes (the keymap adds them as bindable commands).
     @ObservationIgnored public var onCommandsChanged: (@MainActor ([Command]) -> Void)?
 
-    @ObservationIgnored private var runtimes: [String: PluginRuntime] = [:]
+    @ObservationIgnored var runtimes: [String: PluginRuntime] = [:]
     @ObservationIgnored private let directory: PluginDirectory
-    @ObservationIgnored private let enablement: PluginEnablement
+    @ObservationIgnored let enablement: PluginEnablement
     @ObservationIgnored private let timeLimit: Duration
+    /// Network, Keychain and limits for provider plugins.
+    @ObservationIgnored let services: PluginServices
     private static let logger = Logger(subsystem: "app.dualpane", category: "plugins")
 
     /// Creates a manager. Call ``reload()`` to read the folder.
@@ -45,20 +50,27 @@ public final class PluginManager {
     ///   - directory: where plugin folders are (tests use a temp folder).
     ///   - enablement: which plugins are on (tests use their own `UserDefaults` suite).
     ///   - timeLimit: the longest one script call may run.
+    ///   - services: network and Keychain for provider plugins (none by default).
     public init(
         directory: PluginDirectory,
         enablement: PluginEnablement = PluginEnablement(),
-        timeLimit: Duration = .seconds(2)
+        timeLimit: Duration = .seconds(2),
+        services: PluginServices = PluginServices()
     ) {
         self.directory = directory
         self.enablement = enablement
         self.timeLimit = timeLimit
+        self.services = services
         enabledIDs = enablement.enabledIDs
     }
 
-    /// The manager on `~/Library/Application Support/DualPane/Plugins` and the standard defaults.
+    /// The manager on `~/Library/Application Support/DualPane/Plugins` and the standard defaults,
+    /// with HTTPS for provider plugins and their secrets in the Keychain.
     public static func live() -> PluginManager {
-        PluginManager(directory: PluginDirectory(url: PluginDirectory.defaultURL))
+        PluginManager(
+            directory: PluginDirectory(url: PluginDirectory.defaultURL),
+            services: PluginServices(transport: URLSessionPluginTransport(), secrets: KeychainSecretStore())
+        )
     }
 
     /// The Plugins folder.
@@ -73,7 +85,7 @@ public final class PluginManager {
         plugins = result.plugins
         issues = result.issues
         enabledIDs = enablement.enabledIDs
-        runtimes = [:]
+        await shutDownAll()
         errors = [:]
         for plugin in plugins where enabledIDs.contains(plugin.id) {
             await start(plugin)
@@ -86,11 +98,21 @@ public final class PluginManager {
         enabledIDs.contains(id)
     }
 
-    /// Turns a plugin on (loading its script) or off (dropping its runtime).
-    public func setEnabled(_ enabled: Bool, for id: String) async {
+    /// Turns a plugin on (loading its script) or off (stopping its runtime and file systems).
+    /// - Parameter approvedHosts: the network hosts the user was shown and accepted. A plugin with
+    ///   hosts is only turned on when they equal its manifest's current list (ADR 0019).
+    public func setEnabled(_ enabled: Bool, for id: String, approvedHosts: [PluginHost]? = nil) async {
+        if enabled, let approvedHosts, let plugin = plugins.first(where: { $0.id == id }),
+           Set(approvedHosts) == plugin.manifest.hosts
+        {
+            enablement.setApprovedHosts(approvedHosts.map(\.description), for: id)
+        }
+        if enabled, hostsNeedingApproval(for: id) != nil {
+            return
+        }
         enablement.setEnabled(enabled, for: id)
         enabledIDs = enablement.enabledIDs
-        runtimes[id] = nil
+        await runtimes.removeValue(forKey: id)?.shutDown()
         errors[id] = nil
         if enabled, let plugin = plugins.first(where: { $0.id == id }) {
             await start(plugin)
@@ -122,8 +144,15 @@ public final class PluginManager {
     }
 
     private func start(_ plugin: PluginBundle) async {
+        // A plugin whose hosts changed since the user approved them stays off until reviewed.
+        guard hostsNeedingApproval(for: plugin.id) == nil else {
+            errors[plugin.id] = String(
+                localized: "Its network access changed. Review the hosts to turn it on again.", bundle: .module
+            )
+            return
+        }
         do throws(PluginError) {
-            let runtime = try PluginRuntime(plugin: plugin, timeLimit: timeLimit)
+            let runtime = try PluginRuntime(plugin: plugin, timeLimit: timeLimit, services: services)
             try await runtime.load()
             runtimes[plugin.id] = runtime
         } catch {
@@ -139,6 +168,12 @@ public final class PluginManager {
                     title: command.title, pluginName: plugin.manifest.name, shortcut: command.shortcut
                 )
             }
+        }
+        let offered = plugins.filter { runtimes[$0.id] != nil }.flatMap { plugin in
+            plugin.manifest.providers.map { Location(plugin: plugin.manifest, provider: $0) }
+        }
+        if offered != locations {
+            locations = offered
         }
         guard updated != commands else { return }
         commands = updated

@@ -6,6 +6,7 @@ public enum CommandRegistry {
     /// The palette's commands for `window`, as they are right now, acting on the active pane.
     public static func descriptors(for window: DualPaneViewModel) -> [CommandDescriptor] {
         paneCommands(window) + windowCommands(window) + places(window) + pluginCommands(window)
+            + pluginLocations(window)
     }
 
     /// The id a pane command is saved under in the recents list.
@@ -76,6 +77,21 @@ public enum CommandRegistry {
             ) { [weak window] in
                 guard let window else { return }
                 window.perform(command, from: window.activeSide)
+            }
+        }
+    }
+
+    /// "Open Example Files": the file systems of enabled provider plugins (ADR 0019).
+    private static func pluginLocations(_ window: DualPaneViewModel) -> [CommandDescriptor] {
+        (window.plugins?.locations ?? []).map { location in
+            CommandDescriptor(
+                id: "pluginLocation.\(location.id)",
+                title: String(localized: "Open \(location.title)", bundle: .module),
+                subtitle: location.pluginName,
+                symbol: "puzzlepiece.extension",
+                isEnabled: window.isShowingPanes
+            ) { [weak window] in
+                window?.openPluginLocation(location)
             }
         }
     }

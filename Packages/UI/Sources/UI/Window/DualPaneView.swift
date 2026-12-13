@@ -1,3 +1,4 @@
+import Core
 import SwiftUI
 
 /// The window content: two panes side by side. Tab moves keyboard focus between them.
@@ -18,13 +19,16 @@ public struct DualPaneView: View {
             SidebarView(
                 sidebar: model.sidebar,
                 // Local places aren't highlighted while the active pane shows a server.
-                currentPath: model.activeServer == nil ? model.activePane.path : .root,
+                currentPath: sidebarPath,
                 onOpen: model.open,
                 servers: model.servers,
                 activeServer: model.activeServer?.id,
                 onServer: model.handle,
                 mounts: model.mounts,
-                onMount: model.handle
+                onMount: model.handle,
+                pluginLocations: model.plugins?.locations ?? [],
+                activePluginLocation: model.activePluginLocation?.id,
+                onPluginLocation: model.openPluginLocation
             )
             .navigationSplitViewColumnWidth(min: 150, ideal: 190, max: 300)
         } detail: {
@@ -55,6 +59,15 @@ public struct DualPaneView: View {
                 model.keymap = keymap
             }
         }
+    }
+
+    /// The folder local places are highlighted for: none while the active pane shows a server or
+    /// a plugin's file system.
+    private var sidebarPath: VFSPath {
+        if model.activeServer != nil || model.activePluginLocation != nil {
+            return .root
+        }
+        return model.activePane.path
     }
 
     private func pane(_ side: DualPaneViewModel.Side, title: String) -> some View {

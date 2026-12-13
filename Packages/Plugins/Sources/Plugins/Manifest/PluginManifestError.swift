@@ -20,7 +20,7 @@ public enum PluginManifestError: Error, Sendable, Equatable, LocalizedError {
     case duplicatePluginID(String)
     /// The plugin needs a newer DualPane.
     case unsupportedAPIVersion(Int)
-    /// `commands` is missing or empty.
+    /// `commands` is missing or empty, and the plugin provides no file system either.
     case noCommands
     /// A command id has characters other than letters, digits, `-`, `_`.
     case invalidCommandID(String)
@@ -28,6 +28,24 @@ public enum PluginManifestError: Error, Sendable, Equatable, LocalizedError {
     case duplicateCommandID(String)
     /// A permission this version doesn't know.
     case unknownPermission(String)
+    /// A `hosts` entry isn't a plain host name or IPv4 address with an optional port.
+    case invalidHost(String)
+    /// The `network` permission without any `hosts`.
+    case networkWithoutHosts
+    /// `hosts` without the `network` permission.
+    case hostsWithoutNetwork
+    /// A secret id has characters other than letters, digits, `-`, `_`.
+    case invalidSecretID(String)
+    /// Two secrets share an id.
+    case duplicateSecretID(String)
+    /// A secret names a host that isn't in `hosts`.
+    case secretHostNotListed(secret: String, host: String)
+    /// A file system id has characters other than letters, digits, `-`, `_`.
+    case invalidProviderID(String)
+    /// Two file systems share an id.
+    case duplicateProviderID(String)
+    /// A list (`hosts`, `secrets`, `providers`) is longer than allowed.
+    case tooManyEntries(String)
 
     public var errorDescription: String? {
         switch self {
@@ -49,10 +67,37 @@ public enum PluginManifestError: Error, Sendable, Equatable, LocalizedError {
                 localized: "The plugin needs plugin API \(version), which this DualPane doesn’t have.",
                 bundle: .module
             )
-        case .noCommands: String(localized: "The plugin has no commands.", bundle: .module)
+        case .noCommands: String(localized: "The plugin has no commands or file systems.", bundle: .module)
         case let .invalidCommandID(id): String(localized: "“\(id)” isn’t a valid command id.", bundle: .module)
         case let .duplicateCommandID(id): String(localized: "The command id “\(id)” is used twice.", bundle: .module)
         case let .unknownPermission(name): String(localized: "Unknown permission “\(name)”.", bundle: .module)
+        default: providerDescription
+        }
+    }
+}
+
+private extension PluginManifestError {
+    /// Descriptions of the provider-related problems (ADR 0019).
+    var providerDescription: String {
+        switch self {
+        case let .invalidHost(host):
+            String(
+                localized: "“\(host)” isn’t a valid host (use a name or IPv4 address, optionally with :port).",
+                bundle: .module
+            )
+        case .networkWithoutHosts:
+            String(localized: "The “network” permission needs a list of “hosts”.", bundle: .module)
+        case .hostsWithoutNetwork:
+            String(localized: "“hosts” needs the “network” permission.", bundle: .module)
+        case let .invalidSecretID(id): String(localized: "“\(id)” isn’t a valid secret id.", bundle: .module)
+        case let .duplicateSecretID(id): String(localized: "The secret id “\(id)” is used twice.", bundle: .module)
+        case let .secretHostNotListed(secret, host):
+            String(localized: "The secret “\(secret)” names “\(host)”, which isn’t in “hosts”.", bundle: .module)
+        case let .invalidProviderID(id): String(localized: "“\(id)” isn’t a valid file system id.", bundle: .module)
+        case let .duplicateProviderID(id):
+            String(localized: "The file system id “\(id)” is used twice.", bundle: .module)
+        case let .tooManyEntries(key): String(localized: "“\(key)” has too many entries.", bundle: .module)
+        default: ""
         }
     }
 }

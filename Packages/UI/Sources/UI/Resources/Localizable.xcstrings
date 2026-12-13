@@ -131,6 +131,16 @@
         }
       }
     },
+    "%@, provided by %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, надає %2$@"
+          }
+        }
+      }
+    },
     "%@/s": {
       "localizations": {
         "uk": {
@@ -278,12 +288,6 @@
         "uk": {
           "variations": {
             "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Не завершено %lld файлову операцію"
-                }
-              },
               "few": {
                 "stringUnit": {
                   "state": "translated",
@@ -294,6 +298,12 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "Не завершено %lld файлових операцій"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Не завершено %lld файлову операцію"
                 }
               },
               "other": {
@@ -849,6 +859,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Усі бакети"
+          }
+        }
+      }
+    },
+    "Allow and Turn On": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозволити й увімкнути"
+          }
+        }
+      }
+    },
+    "Allow network access?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозволити доступ до мережі?"
           }
         }
       }
@@ -2787,6 +2817,16 @@
         }
       }
     },
+    "File systems: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлові системи: %@"
+          }
+        }
+      }
+    },
     "File vs. folder": {
       "localizations": {
         "uk": {
@@ -3123,6 +3163,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дім"
+          }
+        }
+      }
+    },
+    "Hosts: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вузли: %@"
           }
         }
       }
@@ -4299,6 +4349,16 @@
         }
       }
     },
+    "No file access; network only to the hosts a plugin lists and you approve.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без доступу до файлів; мережа лише до вузлів, які вказує плагін і схвалюєте ви."
+          }
+        }
+      }
+    },
     "No file operations": {
       "localizations": {
         "uk": {
@@ -4335,16 +4395,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Немає відповідних команд"
-          }
-        }
-      }
-    },
-    "No network or file access; files change only through DualPane’s operations.": {
-      "localizations": {
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Без доступу до мережі й файлів; файли змінюються лише через операції DualPane."
           }
         }
       }
@@ -4409,6 +4459,16 @@
         }
       }
     },
+    "Not set": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не задано"
+          }
+        }
+      }
+    },
     "Not synchronized": {
       "localizations": {
         "uk": {
@@ -4465,6 +4525,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкрити"
+          }
+        }
+      }
+    },
+    "Open %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити %@"
           }
         }
       }
@@ -5111,6 +5181,16 @@
         }
       }
     },
+    "Remove": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вилучити"
+          }
+        }
+      }
+    },
     "Remove %@ from %@": {
       "localizations": {
         "uk": {
@@ -5483,6 +5563,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показати keymap.json"
+          }
+        }
+      }
+    },
+    "Review Network Access…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переглянути доступ до мережі…"
           }
         }
       }
@@ -7317,6 +7407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%@» змінила інша програма, відколи ви його відкрили."
+          }
+        }
+      }
+    },
+    "“%@” will be able to send HTTPS requests to these hosts, including your files and the secrets you enter for it: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1$@» зможе надсилати HTTPS-запити на ці вузли, зокрема ваші файли й секрети, які ви для нього введете: %2$@"
           }
         }
       }

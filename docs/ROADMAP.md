@@ -56,7 +56,8 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 - [x] App uninstaller (app + leftovers in `~/Library`)
 
 ## M7 Extensibility & polish (4+ weeks)
-- [x] Plugin system (JavaScriptCore) for commands (JS providers deferred, ADR 0016)
+- [x] Plugin system (JavaScriptCore) for commands (ADR 0016)
+- [x] File systems provided by JS plugins: HTTPS to approved hosts, Keychain secrets (ADR 0019)
 - [x] Themes, keymap editor, file-based config
 - [x] Mount remote as disk: local WebDAV server + `mount_webdav` (replaces File Provider, ADR 0017; real-mount checks pending)
 - [x] Onboarding, en/uk localization

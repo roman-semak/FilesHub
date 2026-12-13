@@ -1,7 +1,8 @@
 import Foundation
 
-/// A plugin's `manifest.json`: who it is, which API it was written for, its commands and the
-/// permissions it asks for (ADR 0016).
+/// A plugin's `manifest.json`: who it is, which API it was written for, its commands, the
+/// permissions it asks for (ADR 0016), and the file systems, network hosts and secrets of a
+/// provider plugin (ADR 0019).
 ///
 /// ```json
 /// {
@@ -38,6 +39,13 @@ public struct PluginManifest: Sendable, Equatable {
     public let commands: [Command]
     /// What the plugin may do beyond reading the context and showing messages.
     public let permissions: Set<PluginPermission>
+    /// The only hosts the plugin may reach (HTTPS only). Non-empty exactly when it has the
+    /// ``PluginPermission/network`` permission. The user approves this list before enabling it.
+    public let hosts: Set<PluginHost>
+    /// Secrets the user enters for the plugin.
+    public let secrets: [Secret]
+    /// File systems the plugin provides.
+    public let providers: [Provider]
 
     /// Whether the plugin declared `permission`.
     public func allows(_ permission: PluginPermission) -> Bool {
@@ -56,14 +64,20 @@ public struct PluginManifest: Sendable, Equatable {
             throw .unreadable(error.localizedDescription)
         }
         let id = try PluginManifestValidator.pluginID(file.id)
+        let providers = try PluginManifestValidator.providers(file.providers ?? [])
+        let permissions = try PluginManifestValidator.permissions(file.permissions ?? [])
+        let hosts = try PluginManifestValidator.hosts(file.hosts ?? [], permissions: permissions)
         return try PluginManifest(
             id: id,
             name: PluginManifestValidator.required(file.name, key: "name"),
             version: PluginManifestValidator.required(file.version, key: "version"),
             apiVersion: PluginManifestValidator.apiVersion(file.apiVersion),
             summary: file.description?.trimmingCharacters(in: .whitespacesAndNewlines),
-            commands: PluginManifestValidator.commands(file.commands ?? []),
-            permissions: PluginManifestValidator.permissions(file.permissions ?? [])
+            commands: PluginManifestValidator.commands(file.commands ?? [], hasProviders: !providers.isEmpty),
+            permissions: permissions,
+            hosts: hosts,
+            secrets: PluginManifestValidator.secrets(file.secrets ?? [], hosts: hosts),
+            providers: providers
         )
     }
 }
@@ -83,4 +97,7 @@ struct PluginManifestFile: Decodable {
     var description: String?
     var commands: [Command]?
     var permissions: [String]?
+    var hosts: [String]?
+    var secrets: [Secret]?
+    var providers: [Provider]?
 }

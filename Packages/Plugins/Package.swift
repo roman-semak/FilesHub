@@ -12,6 +12,8 @@ let package = Package(
         .package(path: "../Core"),
         .package(path: "../VFS"),
         .package(path: "../Operations"),
+        // Keychain secrets of provider plugins (ADR 0019). Connections depends only on Core.
+        .package(path: "../Connections"),
     ],
     targets: [
         // Plugins run JavaScript in the system's JavaScriptCore (ADR 0016); no third-party dependency.
@@ -21,6 +23,7 @@ let package = Package(
                 .product(name: "Core", package: "Core"),
                 .product(name: "VFS", package: "VFS"),
                 .product(name: "Operations", package: "Operations"),
+                .product(name: "Connections", package: "Connections"),
             ],
             resources: [.process("Resources")],
             linkerSettings: [.linkedFramework("JavaScriptCore")]
@@ -32,7 +35,10 @@ let package = Package(
                 .product(name: "Core", package: "Core"),
                 .product(name: "VFS", package: "VFS"),
                 .product(name: "VFSTestSupport", package: "VFS"),
+                .product(name: "VFSContract", package: "VFS"),
                 .product(name: "Operations", package: "Operations"),
+                .product(name: "Connections", package: "Connections"),
+                .product(name: "ConnectionsTestSupport", package: "Connections"),
             ]
         ),
     ]

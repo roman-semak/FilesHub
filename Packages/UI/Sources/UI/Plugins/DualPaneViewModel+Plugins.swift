@@ -68,6 +68,43 @@ public extension DualPaneViewModel {
     }
 }
 
+/// Plugin file systems in panes (ADR 0019).
+public extension DualPaneViewModel {
+    /// Opens a plugin's file system in the active tab, like connecting to a server.
+    func openPluginLocation(_ location: PluginManager.Location) {
+        Task { await showPluginLocation(location) }
+    }
+
+    /// Opens `location` and shows it in the tab that was active when asked (tests await this).
+    func showPluginLocation(_ location: PluginManager.Location) async {
+        guard let plugins else { return }
+        let side = activeSide
+        do {
+            let provider = try await plugins.open(location)
+            let pane = PaneViewModel(
+                provider: provider, path: .root, sortOrder: activePane.sortOrder, showsHidden: activePane.showsHidden
+            )
+            pane.locationName = location.title
+            // Opening a file edits a local copy, the same as on a server (F4).
+            pane.onOpenFile = { [weak self] item in self?.editRemote(item, on: provider) }
+            tabs(side).replaceSelected(with: pane)
+        } catch {
+            let localized = error as? LocalizedError
+            connectionError = ConnectionFailure(
+                serverName: location.title,
+                message: localized?.errorDescription ?? error.localizedDescription,
+                detail: nil
+            )
+        }
+    }
+
+    /// The plugin location shown in the active pane, if it shows one.
+    var activePluginLocation: PluginManager.Location? {
+        let id = activePane.provider.id
+        return plugins?.locations.first { $0.providerIdentifier == id }
+    }
+}
+
 extension View {
     /// Shows the window's plugin messages and failures.
     func pluginAlerts(_ model: DualPaneViewModel) -> some View {

@@ -15,9 +15,13 @@ public struct SecretKey: Sendable, Hashable {
         /// Password of an encrypted archive the user chose to remember. Its `profileID` is a hash
         /// of the archive's identity (where it is, size, date), never of the password.
         case archivePassword = "archive-password"
+        /// A secret a JavaScript plugin declared (ADR 0019). Its `profileID` is derived from the
+        /// plugin id and the secret id, so each plugin has its own keys.
+        case pluginSecret = "plugin-secret"
     }
 
-    /// Profile the secret belongs to (for ``Kind/archivePassword``: the archive's identity hash).
+    /// Profile the secret belongs to (for ``Kind/archivePassword``: the archive's identity hash;
+    /// for ``Kind/pluginSecret``: a hash of the plugin and secret ids).
     public let profileID: UUID
     /// Kind of secret.
     public let kind: Kind
