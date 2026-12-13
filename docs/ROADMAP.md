@@ -7,7 +7,7 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 - [x] XcodeGen project (`project.yml`), Swift 6 strict concurrency, macOS 14
 - [x] Local package skeleton: Core, VFS, Providers, Operations, Features, UI
 - [x] `FileSystemProvider` protocol + shared contract suite + in-memory reference provider
-- [x] CI: lint, package tests, app build+test (GitHub Actions). *Not yet run on GitHub: no remote yet.*
+- [x] CI: lint, package tests, app build+test (GitHub Actions). *Runs on every push to main (Xcode 26.3 on `macos-15`, older than a current local Xcode).*
 - [x] Lint/format config (SwiftLint strict, SwiftFormat)
 - [x] Ad-hoc Release build script (zip + DMG) and Gatekeeper instructions (ADR 0002 amendment: no Apple Developer account)
 - [x] Update check against GitHub Releases (replaces Sparkle; seam: `UpdaterService`)
