@@ -27,6 +27,12 @@ final class FakeDropbox: Sendable {
         state.withLock { $0.faults["/2/\(route)", default: []].append(contentsOf: responses) }
     }
 
+    /// Runs `changes` after the next calls of `route`, one each. A change that returns a response
+    /// replaces the real answer: the call happened, its reply got lost.
+    func afterNext(_ route: String, _ changes: (@Sendable () -> StubResponse?)...) {
+        state.withLock { $0.afterCalls["/2/\(route)", default: []].append(contentsOf: changes) }
+    }
+
     /// Makes the current access token invalid, as if it expired early.
     func revokeAccessToken() {
         state.withLock { $0.validToken = nil }
@@ -82,6 +88,7 @@ struct FakeDropboxState {
     var revisions: [String: Data] = [:]
     var sessions: [String: Data] = [:]
     var faults: [String: [StubResponse]] = [:]
+    var afterCalls: [String: [@Sendable () -> StubResponse?]] = [:]
     var calls: [String] = []
     var contentArguments: [String] = []
     var tokens = 0
@@ -109,7 +116,13 @@ struct FakeDropboxState {
         if let header = request.value(forHTTPHeaderField: "Dropbox-API-Arg") {
             contentArguments.append(header)
         }
-        return dispatch(route, arguments, request: request, body: body)
+        let response = dispatch(route, arguments, request: request, body: body)
+        if var queued = afterCalls[route], !queued.isEmpty {
+            let change = queued.removeFirst()
+            afterCalls[route] = queued
+            return change() ?? response
+        }
+        return response
     }
 
     private mutating func dispatch(

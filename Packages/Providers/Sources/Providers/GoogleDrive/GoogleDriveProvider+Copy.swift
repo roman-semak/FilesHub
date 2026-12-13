@@ -32,17 +32,35 @@ extension GoogleDriveProvider {
             await deleteQuietly(leftover.id)
         }
         let copied = try await copyFile(source, from, named: temp, into: folderID, progress)
+        // Not cancellable from here: between the delete and the rename there is no file at `to`.
+        try await ignoringCancellation { try await self.swap(in: copied, for: existing, at: to, named: name) }
+    }
+
+    /// Deletes the old file and gives `copied` its name.
+    private func swap(in copied: DriveFile, for old: DriveNode, at path: VFSPath, named name: String) async throws {
         do {
-            try await call(to) { try await $0.delete(existing.id) }
+            try await call(path) { try await $0.delete(old.id) }
         } catch {
-            // The old file is still there: drop the copy.
-            await deleteQuietly(copied.id)
-            throw error
+            // The answer may have been lost after the file went. The copy is dropped only if the old
+            // file is certainly still there (if asking fails too, both are kept).
+            if try await stillExists(old.id) {
+                await deleteQuietly(copied.id)
+                throw error
+            }
         }
-        forget(to)
+        forget(path)
         // From here the `.dpart` is the only full version: a failed rename leaves it for the user.
-        let renamed = try await call(to) { try await $0.update(copied.id, DriveMetadata(name: name)) }
-        remember(renamed, at: to)
+        let renamed = try await call(path) { try await $0.update(copied.id, DriveMetadata(name: name)) }
+        remember(renamed, at: path)
+    }
+
+    private func stillExists(_ id: String) async throws -> Bool {
+        do {
+            _ = try await client.file(id)
+            return true
+        } catch let failure as GoogleDriveFailure where failure.isNotFound {
+            return false
+        }
     }
 
     private func copyFile(
@@ -51,7 +69,10 @@ extension GoogleDriveProvider {
     ) async throws -> DriveFile {
         try Task.checkCancellation()
         let metadata = DriveMetadata(name: name, parents: [folderID])
-        let copied = try await call(from) { try await $0.copy(source.contentID, metadata) }
+        // Not abandoned half-way: the server would still make the copy, and nothing would remove it.
+        let copied = try await ignoringCancellation {
+            try await self.call(from) { try await $0.copy(source.contentID, metadata) }
+        }
         progress(source.size ?? copied.size ?? 0)
         if Task.isCancelled {
             await deleteQuietly(copied.id)
