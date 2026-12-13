@@ -21,12 +21,32 @@
         }
       }
     },
+    "Connect over HTTPS to the hosts listed below": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підключатися через HTTPS до вузлів, наведених нижче"
+          }
+        }
+      }
+    },
     "Copy, move, rename, create folders and move to the Trash": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Копіювати, переміщувати, перейменовувати, створювати папки й переміщувати в Кошик"
+          }
+        }
+      }
+    },
+    "Invalid request: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неправильний запит: %@"
           }
         }
       }
@@ -51,12 +71,62 @@
         }
       }
     },
+    "Network access isn’t available to plugins.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступ до мережі для плагінів недоступний."
+          }
+        }
+      }
+    },
+    "Network requests are only allowed while DualPane uses the plugin’s file system.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мережеві запити дозволені лише тоді, коли DualPane використовує файлову систему плагіна."
+          }
+        }
+      }
+    },
+    "Only HTTPS is allowed, not “%@”.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозволено лише HTTPS, а не «%@»."
+          }
+        }
+      }
+    },
     "Plugins can’t run on this system: scripts couldn’t be time-limited.": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Плагіни не можуть працювати в цій системі: не вдалося обмежити час виконання скриптів."
+          }
+        }
+      }
+    },
+    "Secrets can’t be used in URLs.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Секрети не можна використовувати в URL."
+          }
+        }
+      }
+    },
+    "The URL isn’t valid.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "URL неправильний."
           }
         }
       }
@@ -71,12 +141,52 @@
         }
       }
     },
-    "The plugin has no commands.": {
+    "The connection failed: %@": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Плагін не має команд."
+            "value": "Не вдалося з’єднатися: %@"
+          }
+        }
+      }
+    },
+    "The data is larger than %@.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дані більші за %@."
+          }
+        }
+      }
+    },
+    "The file system id “%@” is used twice.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ідентифікатор файлової системи «%@» використано двічі."
+          }
+        }
+      }
+    },
+    "The file system “%@” has no “%@” function.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлова система «%1$@» не має функції «%2$@»."
+          }
+        }
+      }
+    },
+    "The plugin has no commands or file systems.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плагін не має ні команд, ні файлових систем."
           }
         }
       }
@@ -111,12 +221,72 @@
         }
       }
     },
+    "The plugin reported an error: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плагін повідомив про помилку: %@"
+          }
+        }
+      }
+    },
+    "The plugin returned more data than allowed.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плагін повернув більше даних, ніж дозволено."
+          }
+        }
+      }
+    },
     "The plugin “%@” isn’t enabled.": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Плагін «%@» не ввімкнено."
+          }
+        }
+      }
+    },
+    "The plugin’s file system failed: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збій файлової системи плагіна: %@"
+          }
+        }
+      }
+    },
+    "The plugin’s file system returned invalid data: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлова система плагіна повернула неправильні дані: %@"
+          }
+        }
+      }
+    },
+    "The request timed out.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Час очікування запиту вичерпано."
+          }
+        }
+      }
+    },
+    "The request was cancelled.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запит скасовано."
           }
         }
       }
@@ -131,12 +301,32 @@
         }
       }
     },
+    "The script never registers the file system “%@”.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрипт не реєструє файлову систему «%@»."
+          }
+        }
+      }
+    },
     "The script ran longer than %@ seconds and was stopped.": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Скрипт працював довше ніж %@ с і був зупинений."
+          }
+        }
+      }
+    },
+    "The script registers the file system “%@”, which manifest.json doesn’t list.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрипт реєструє файлову систему «%@», якої немає в manifest.json."
           }
         }
       }
@@ -151,12 +341,102 @@
         }
       }
     },
+    "The secret id “%@” is used twice.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ідентифікатор секрету «%@» використано двічі."
+          }
+        }
+      }
+    },
+    "The secret “%@” isn’t declared in manifest.json.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Секрет «%@» не оголошено в manifest.json."
+          }
+        }
+      }
+    },
+    "The secret “%@” isn’t set. Enter it in Settings ▸ Plugins.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Секрет «%@» не задано. Введіть його в Параметри ▸ Плагіни."
+          }
+        }
+      }
+    },
+    "The secret “%@” may not be sent to “%@”.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Секрет «%1$@» не можна надсилати на «%2$@»."
+          }
+        }
+      }
+    },
+    "The secret “%@” names “%@”, which isn’t in “hosts”.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Секрет «%1$@» називає «%2$@», якого немає в «hosts»."
+          }
+        }
+      }
+    },
+    "The “network” permission needs a list of “hosts”.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозвіл «network» потребує списку «hosts»."
+          }
+        }
+      }
+    },
     "This location has no Trash.": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "У цьому місці немає Кошика."
+          }
+        }
+      }
+    },
+    "Too many redirects.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Забагато переспрямувань."
+          }
+        }
+      }
+    },
+    "Too many requests at the same time.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Забагато одночасних запитів."
+          }
+        }
+      }
+    },
+    "URLs may not contain a user name or password.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "URL не може містити ім’я користувача чи пароль."
           }
         }
       }
@@ -271,6 +551,16 @@
         }
       }
     },
+    "“%@” has too many entries.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» має забагато записів."
+          }
+        }
+      }
+    },
     "“%@” isn’t a usable path.": {
       "localizations": {
         "uk": {
@@ -291,6 +581,26 @@
         }
       }
     },
+    "“%@” isn’t a valid file system id.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — неприпустимий ідентифікатор файлової системи."
+          }
+        }
+      }
+    },
+    "“%@” isn’t a valid host (use a name or IPv4 address, optionally with :port).": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — неприпустимий вузол (вкажіть ім’я або IPv4-адресу, за потреби з :порт)."
+          }
+        }
+      }
+    },
     "“%@” isn’t a valid name.": {
       "localizations": {
         "uk": {
@@ -307,6 +617,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%@» — недопустимий ідентифікатор плагіна (використовуйте a–z, 0–9, «-» і «_»)."
+          }
+        }
+      }
+    },
+    "“%@” isn’t a valid secret id.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» — неприпустимий ідентифікатор секрету."
+          }
+        }
+      }
+    },
+    "“%@” isn’t one of the plugin’s hosts.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» не належить до вузлів плагіна."
+          }
+        }
+      }
+    },
+    "“hosts” needs the “network” permission.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«hosts» потребує дозволу «network»."
           }
         }
       }

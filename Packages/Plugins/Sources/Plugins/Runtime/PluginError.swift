@@ -20,6 +20,12 @@ public enum PluginError: Error, Sendable, Equatable, LocalizedError {
     case invalidArgument(function: String, reason: String)
     /// A requested operation can't be turned into a request (bad path, no Trash, invalid name).
     case invalidRequest(String)
+    /// The manifest lists a file system the script never registered.
+    case noProvider(String)
+    /// The script registered a file system the manifest doesn't list.
+    case undeclaredProvider(String)
+    /// A file system lacks a method it needs (`list`, `stat`, `read`, or part of the write group).
+    case incompleteProvider(id: String, missing: String)
 
     public var errorDescription: String? {
         switch self {
@@ -49,6 +55,25 @@ public enum PluginError: Error, Sendable, Equatable, LocalizedError {
             String(localized: "dualpane.\(function): \(reason)", bundle: .module)
         case let .invalidRequest(reason):
             reason
+        default:
+            providerDescription
+        }
+    }
+
+    /// Descriptions of the provider errors (ADR 0019).
+    private var providerDescription: String {
+        switch self {
+        case let .noProvider(id):
+            String(localized: "The script never registers the file system “\(id)”.", bundle: .module)
+        case let .undeclaredProvider(id):
+            String(
+                localized: "The script registers the file system “\(id)”, which manifest.json doesn’t list.",
+                bundle: .module
+            )
+        case let .incompleteProvider(id, missing):
+            String(localized: "The file system “\(id)” has no “\(missing)” function.", bundle: .module)
+        default:
+            ""
         }
     }
 }

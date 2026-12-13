@@ -1,0 +1,15 @@
+{
+  "id": "example-provider",
+  "name": "Example Files",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "description": "Browses an imaginary HTTPS file API at files.example.com: a template for your own provider plugin.",
+  "permissions": ["network"],
+  "hosts": ["files.example.com"],
+  "secrets": [
+    { "id": "token", "title": "API Token", "hosts": ["files.example.com"] }
+  ],
+  "providers": [
+    { "id": "files", "title": "Example Files" }
+  ]
+}

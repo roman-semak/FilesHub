@@ -26,10 +26,11 @@ enum PluginManifestValidator {
         return value
     }
 
+    /// The commands. A plugin may have none only if it provides a file system.
     static func commands(
-        _ entries: [PluginManifestFile.Command]
+        _ entries: [PluginManifestFile.Command], hasProviders: Bool = false
     ) throws(PluginManifestError) -> [PluginManifest.Command] {
-        guard !entries.isEmpty else { throw .noCommands }
+        guard !entries.isEmpty || hasProviders else { throw .noCommands }
         var seen = Set<String>()
         var result: [PluginManifest.Command] = []
         for entry in entries {

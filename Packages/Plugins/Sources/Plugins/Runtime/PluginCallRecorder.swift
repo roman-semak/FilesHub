@@ -16,6 +16,10 @@ final class PluginCallRecorder {
     private(set) var handlers: [String: JSValue] = [:]
     /// Handlers for commands the manifest doesn't list (reported after loading).
     private(set) var undeclared: [String] = []
+    /// File system id → the object implementing it (ADR 0019).
+    private(set) var providers: [String: JSValue] = [:]
+    /// File systems registered but not listed in the manifest (reported after loading).
+    private(set) var undeclaredProviders: [String] = []
     /// `true` while a command runs; operations outside a command are refused.
     private(set) var isRunningCommand = false
     private(set) var actions: [PluginAction] = []
@@ -33,6 +37,14 @@ final class PluginCallRecorder {
             handlers[id] = handler
         } else {
             undeclared.append(id)
+        }
+    }
+
+    func registerProvider(_ id: String, implementation: JSValue) {
+        if manifest.providers.contains(where: { $0.id == id }) {
+            providers[id] = implementation
+        } else {
+            undeclaredProviders.append(id)
         }
     }
 

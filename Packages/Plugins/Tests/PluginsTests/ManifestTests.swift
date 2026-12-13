@@ -57,7 +57,7 @@ struct ManifestTests {
         (json(["commands": [["id": "x.y", "title": "X"]]]), .invalidCommandID("x.y")),
         (json(["commands": [["id": "x"]]]), .missingKey("commands.x.title")),
         (json(["commands": [["id": "x", "title": "X"], ["id": "x", "title": "Y"]]]), .duplicateCommandID("x")),
-        (json(["permissions": ["network"]]), .unknownPermission("network")),
+        (json(["permissions": ["files"]]), .unknownPermission("files")),
     ])
     func rejectsInvalidManifests(json: String, expected: PluginManifestError) {
         #expect(throws: expected) {
