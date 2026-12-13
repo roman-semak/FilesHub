@@ -150,10 +150,12 @@ struct TraversalSearchTests {
     }
 
     @Test func cancellationStopsTheWalk() async throws {
-        // Listing /root/docs hangs until cancelled: the search can only end by cancellation.
+        // The listing of /root/docs is held, so the walk is certainly mid-way when it is cancelled.
+        // Waiting on the gate instead of sleeping keeps this independent of how fast the machine is.
+        let gate = FaultGate()
         let faulty = try FaultyProvider(
             base: memory,
-            faults: [Fault(.list, path: VFSPath("/root/docs"), effect: .hang)]
+            faults: [Fault(.list, path: VFSPath("/root/docs"), effect: .hold(gate))]
         )
         let engine = TraversalSearchEngine(listingConcurrency: 1, batchSize: 1, flushInterval: .zero)
         let stream = engine.search(SearchQuery(root: root), in: faulty)
@@ -164,11 +166,13 @@ struct TraversalSearchTests {
             }
             return count
         }
-        try await Task.sleep(for: .milliseconds(100))
+        try await waitUntil { await gate.isReached }
         consumer.cancel()
         let result = await consumer.result
-        // The consumer ends (with or without an error) instead of hanging forever.
+        // The cancel reaches the listing itself, not just the consumer.
+        try await waitUntil { await gate.isCancelled }
         let listed = await faulty.callCount(.list)
+        await gate.open()
         try await Task.sleep(for: .milliseconds(100))
         #expect(await faulty.callCount(.list) == listed)
         if case let .success(count) = result {

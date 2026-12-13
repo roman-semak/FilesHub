@@ -3,6 +3,8 @@
 public actor FaultGate {
     /// Whether a call held here has had its task cancelled.
     public private(set) var isCancelled = false
+    /// Whether a call has arrived at the gate.
+    public private(set) var isReached = false
     private var isOpen = false
     private var waiters: [CheckedContinuation<Void, Never>] = []
 
@@ -19,6 +21,7 @@ public actor FaultGate {
     }
 
     func hold() async {
+        isReached = true
         await withTaskCancellationHandler {
             if !isOpen {
                 await withCheckedContinuation { waiters.append($0) }
