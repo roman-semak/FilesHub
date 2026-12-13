@@ -97,7 +97,8 @@ public actor PluginRuntime {
         // Runs on this actor's queue (from `dualpane.fetch`); the task does the network work off it
         // and comes back through the actor to resolve the script's promise.
         bridge.spawn = { [weak self] id, request in
-            Task {
+            // Capture `self` again: older compilers reject a task sharing the closure's weak variable.
+            Task { [weak self] in
                 let result: Result<PluginFetchResponse, PluginNetworkError>
                 do throws(PluginNetworkError) {
                     result = try await .success(fetcher.fetch(request))

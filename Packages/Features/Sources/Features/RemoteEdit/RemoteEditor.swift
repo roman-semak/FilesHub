@@ -171,7 +171,7 @@ public actor RemoteEditor {
             guard !Task.isCancelled else { return }
             // In a task of its own: the next save (or a flush) cancels a pending check, and must
             // not cancel an upload that is already running.
-            await Task { await self?.uploadIfChanged(id) }.value
+            await Task { [weak self] in await self?.uploadIfChanged(id) }.value
         }
     }
 
