@@ -15,6 +15,8 @@ final class PaneNSTableView: NSTableView {
     var onFocus: (() -> Void)?
     /// Whether this pane should own keyboard focus. Applied once the table is in a window.
     var wantsFocus = false
+    /// A name is being edited over a row: the field keeps the keyboard.
+    var isRenaming = false
     /// Feeds the Quick Look panel while this table controls it.
     weak var previewController: (any QLPreviewPanelDataSource & QLPreviewPanelDelegate)?
     /// A theme's stripe color. `nil` uses AppKit's own alternating rows
@@ -125,7 +127,7 @@ final class PaneNSTableView: NSTableView {
 
     /// Takes keyboard focus if this is the active pane and it doesn't have focus yet.
     func focusIfNeeded() {
-        guard wantsFocus, let window, window.firstResponder !== self else { return }
+        guard wantsFocus, !isRenaming, let window, window.firstResponder !== self else { return }
         window.makeFirstResponder(self)
     }
 }

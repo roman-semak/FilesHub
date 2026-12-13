@@ -50,6 +50,9 @@ public final class OperationsCenter {
     @discardableResult
     public func run(_ request: OperationRequest, title: String, policy: ConflictPolicy = .ask) async -> UUID {
         let id = await queue.enqueue(request, policy: policy)
+        // This task holds `self` until the operation ends, so the center (which answers the engine's
+        // questions, and which the quit check must still see) survives its window being closed.
+        Task { [self] in _ = await queue.result(of: id) }
         if !items.contains(where: { $0.id == id }) {
             items.append(OperationItem(id: id, title: title))
         } else if let index = items.firstIndex(where: { $0.id == id }) {
@@ -81,6 +84,19 @@ public final class OperationsCenter {
     /// Cancels an operation. Questions it is waiting on are answered with "stop".
     public func cancel(_ id: UUID) {
         Task { await queue.cancel(id) }
+    }
+
+    /// Titles of the operations that are queued, running or paused. It asks the queue itself:
+    /// ``items`` mirrors its events and may lag behind. An operation not listed yet has an empty title.
+    func unfinishedTitles() async -> [String] {
+        var ids = await queue.activeIDs
+        let listed = items.compactMap { ids.remove($0.id) == nil ? nil : $0.title }
+        return listed + ids.map { _ in "" }
+    }
+
+    /// Cancels everything, waits for the cleanup and starts nothing from now on (the app is quitting).
+    func shutDown() async {
+        await queue.shutDown()
     }
 
     /// Removes finished operations from the list.

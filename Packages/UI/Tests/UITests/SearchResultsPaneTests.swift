@@ -192,14 +192,9 @@ struct SearchResultsPaneTests {
         let results = try await showResults(in: window)
         try select("needle.txt", in: results)
         window.perform(.rename, from: .left)
-        guard case let .name(draft) = window.prompt else {
-            Issue.record("expected a name prompt")
-            return
-        }
-        #expect(draft.provider.id == memory.id)
-        #expect(try draft.folder == VFSPath("/left/sub"))
-        #expect(await window.confirmName(draft, name: "thread.txt"))
-        try await waitFor { window.operations.items.count(where: { !$0.isActive }) >= 1 }
+        let session = try #require(results.renaming)
+        #expect(try session.item.path == VFSPath("/left/sub/needle.txt"))
+        await window.commitRename(session, to: "thread.txt", in: results)?.value
         #expect(try await memory.readAll(VFSPath("/left/sub/thread.txt")) == Data("hello".utf8))
     }
 

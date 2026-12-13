@@ -13,6 +13,7 @@ struct MainWindowView: View {
     /// `@State` keeps the model alive across SwiftUI re-renders. Its initial value is only used the
     /// first time, so each window gets its own pair of panes.
     @State private var panes: DualPaneViewModel
+    private let operations: OperationsRegistry?
 
     init(
         provider: any FileSystemProvider,
@@ -20,8 +21,10 @@ struct MainWindowView: View {
         remote: RemoteServices?,
         gitStatus: (any GitStatusProviding)? = nil,
         plugins: PluginManager? = nil,
-        mounts: MountsModel? = nil
+        mounts: MountsModel? = nil,
+        operations: OperationsRegistry? = nil
     ) {
+        self.operations = operations
         // Archive passwords are asked through the same sheets as server passwords, so a window
         // without servers still gets its own prompt center.
         let prompts = remote?.prompts ?? AuthPromptCenter()
@@ -37,6 +40,8 @@ struct MainWindowView: View {
     var body: some View {
         DualPaneView(model: panes)
             .frame(minWidth: 900, minHeight: 500)
+            // Here, not in `init`: SwiftUI builds throwaway models there, only this one is on screen.
+            .onAppear { operations?.register(panes.operations) }
     }
 
     private static func makePanes(

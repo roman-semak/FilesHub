@@ -13,6 +13,8 @@ struct PaneView: View {
     var keymap = Keymap.standard
     let onActivate: @MainActor () -> Void
     var onDrop: @MainActor (FilePasteboard.Content, VFSPath, DropDecision) -> Bool = { _, _, _ in false }
+    /// A name typed in place was committed.
+    var onRename: @MainActor (RenameSession, String) -> Void = { _, _ in }
     /// The app's themes. Optional in the environment, so previews and tests work without one.
     @Environment(ThemeController.self) private var themes: ThemeController?
 
@@ -32,6 +34,7 @@ struct PaneView: View {
                     cursor: model.cursor,
                     selectionRequest: model.selectionRequest,
                     quickLookRequest: model.quickLookRequest,
+                    renaming: model.renaming,
                     root: model.path,
                     isFlat: model.isResultsList,
                     expandedPaths: model.expandedPaths,
@@ -50,6 +53,13 @@ struct PaneView: View {
                         onFocus: onActivate,
                         previewURL: { model.previewURL?($0) },
                         onToggleExpanded: { model.toggleExpanded($0) },
+                        onRename: { session, name in
+                            if let name {
+                                onRename(session, name)
+                            } else {
+                                model.endRename(session)
+                            }
+                        },
                         providerID: model.operationProvider.id,
                         onDrop: onDrop
                     )

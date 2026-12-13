@@ -27,7 +27,7 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 - [x] Benchmark: 100k entries through the pane pipeline: first rows ~0.11 s, full ~1.7–1.8 s (release, `PaneBenchmarkTests`)
 
 ## M2 File operations (3–4 weeks)
-- [x] Copy / move / delete (Trash by default) / rename, new folder and file. *Rename uses a dialog; in-place editing in the name cell is a follow-up.*
+- [x] Copy / move / delete (Trash by default) / rename, new folder and file. *Rename edits the name in place; the dialog remains only where a rename is a copy and a delete (S3), and to explain an invalid name.*
 - [x] Operation queue: progress, speed, pause, cancel
 - [x] Conflict dialog: replace, skip, rename (keep both), apply to all
 - [x] Drag & drop between panes and with Finder; undo/redo for copy, move, rename, new items and Trash
