@@ -67,6 +67,7 @@ scripts/release.sh
 
 It runs `xcodegen generate`, builds the Release configuration with ad-hoc signing and writes
 `DualPane-<version>.zip` and `DualPane-<version>.dmg` to `build/release/` (git-ignored), then prints their SHA-256
-checksums. The version comes from `CFBundleShortVersionString` (set in `project.yml`). Attach both files to a GitHub
-release tagged `v<version>`. For "Check for Updates…" to work, `project.yml` must set the Info.plist key
-`DPUpdateRepository` to the repository's `owner/name`.
+checksums. The version comes from `CFBundleShortVersionString` (set in `project.yml`).
+
+To publish: set the version in `project.yml`, write `docs/releases/v<version>.md`, then push the tag `v<version>`.
+The **Release** workflow builds the files and creates the GitHub release.
