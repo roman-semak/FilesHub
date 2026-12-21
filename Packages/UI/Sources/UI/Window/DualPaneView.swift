@@ -85,6 +85,7 @@ public struct DualPaneView: View {
                 onCommand: { model.perform($0, from: side) },
                 keymap: model.keymap,
                 onActivate: { model.activate(side) },
+                contextMenu: { model.contextMenuEntries(onItem: $0) },
                 onDrop: { content, folder, decision in
                     model.drop(content, into: folder, on: side, isMove: decision == .move)
                 },

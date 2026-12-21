@@ -13,6 +13,8 @@ final class PaneNSTableView: NSTableView {
     var commandForKey: ((UInt16, NSEvent.ModifierFlags) -> KeymapCommand?)?
     /// Called when the table becomes first responder (clicked, or focused by Tab).
     var onFocus: (() -> Void)?
+    /// The lines of the right-click menu; the flag says whether the click was on a row.
+    var contextMenuEntries: ((_ onItem: Bool) -> [ContextMenuEntry])?
     /// Whether this pane should own keyboard focus. Applied once the table is in a window.
     var wantsFocus = false
     /// A name is being edited over a row: the field keeps the keyboard.
@@ -50,6 +52,12 @@ final class PaneNSTableView: NSTableView {
         } else {
             super.keyDown(with: event)
         }
+    }
+
+    /// AppKit asks for the menu on every right-click (or ctrl-click). The row under the pointer decides
+    /// which menu: a file's or the empty part's (see `PaneContextMenu.swift`).
+    override func menu(for event: NSEvent) -> NSMenu? {
+        contextMenu(atRow: row(at: convert(event.locationInWindow, from: nil)))
     }
 
     /// Edit ▸ Copy / Paste send `copy:` / `paste:` to the first responder. Answering them here makes

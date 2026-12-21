@@ -33,7 +33,10 @@ Select files or folders in the active pane, then:
 | **Move to Trash** | ⌘⌫ or F8 | The items go to the Trash right away, without a prompt. Undo (⌘Z) puts them back. |
 | **Delete permanently** | ⌥⌘⌫ or ⇧F8 | A confirmation dialog appears first. Cancel is the default button, so Return never deletes anything by accident. There is no undo. |
 
-Both commands are also in the menu bar and in the command palette (⌘K).
+Both commands are also in the menu bar, in the command palette (⌘K) and in the right-click menu: right-click a file
+or folder (the row under the pointer is selected first, unless it is already part of the selection) and choose
+**Move to Trash** or **Delete Permanently**. Right-clicking the empty part of a pane offers New Folder, New File, Paste,
+Reload and Show/Hide Hidden Files instead.
 
 - **Remote locations.** FTP, S3 and similar servers have no Trash. ⌘⌫ and F8 do not delete silently there: they show the
   permanent-delete confirmation, which says the items will be deleted immediately.

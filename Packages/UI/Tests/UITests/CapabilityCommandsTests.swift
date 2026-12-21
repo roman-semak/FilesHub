@@ -96,6 +96,32 @@ struct CapabilityCommandsTests {
         #expect(supported(.open, [], []), "navigation needs nothing")
     }
 
+    private func isEnabledInContextMenu(
+        _ window: DualPaneViewModel, _ command: PaneCommand, onItem: Bool = true
+    ) -> Bool? {
+        for case let .command(item) in window.contextMenuEntries(onItem: onItem) where item.command == .pane(command) {
+            return item.isEnabled
+        }
+        return nil
+    }
+
+    @Test func contextMenuOffersWhatALocalFolderCanDo() async throws {
+        let window = try await makeWindow(memory)
+        #expect(isEnabledInContextMenu(window, .trash) == true)
+        #expect(isEnabledInContextMenu(window, .rename) == true)
+        #expect(isEnabledInContextMenu(window, .newFolder, onItem: false) == true)
+    }
+
+    @Test func contextMenuDisablesWhatTheLocationCannotDo() async throws {
+        let readOnly = FaultyProvider(base: memory, hiding: [.move, .makeDirectory, .write, .delete])
+        let window = try await makeWindow(readOnly)
+        #expect(isEnabledInContextMenu(window, .trash) == false)
+        #expect(isEnabledInContextMenu(window, .deletePermanently) == false)
+        #expect(isEnabledInContextMenu(window, .rename) == false)
+        #expect(isEnabledInContextMenu(window, .newFolder, onItem: false) == false)
+        #expect(isEnabledInContextMenu(window, .open) == true, "opening needs nothing")
+    }
+
     @Test func unsupportedCommandsOpenNoDialog() async throws {
         let readOnly = FaultyProvider(base: memory, hiding: [.move, .makeDirectory, .write, .delete])
         let window = try await makeWindow(readOnly)

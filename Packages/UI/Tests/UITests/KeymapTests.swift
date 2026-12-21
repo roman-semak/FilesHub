@@ -71,6 +71,32 @@ struct KeymapTests {
         #expect(finder.conflicts.isEmpty)
     }
 
+    @Test func contextMenusHoldTheRightCommands() {
+        let commands = { (entries: [MenuLayout.Entry]) in
+            Set(entries.compactMap { entry -> KeymapCommand? in
+                if case let .command(command) = entry {
+                    command
+                } else {
+                    nil
+                }
+            })
+        }
+        let item = commands(MenuLayout.itemContextMenu)
+        let empty = commands(MenuLayout.emptyContextMenu)
+        #expect(item.contains(.pane(.trash)) && item.contains(.pane(.deletePermanently)) && item
+            .contains(.pane(.rename)))
+        #expect(!empty.contains(.pane(.trash)), "nothing to trash on the empty part")
+        #expect(empty.contains(.pane(.newFolder)) && empty.contains(.pane(.paste)))
+        #expect(!item.contains(.pane(.newFolder)))
+        for layout in [MenuLayout.itemContextMenu, MenuLayout.emptyContextMenu] {
+            #expect(layout.first != .divider && layout.last != .divider)
+            #expect(
+                zip(layout, layout.dropFirst()).allSatisfy { $0 != .divider || $1 != .divider },
+                "no double dividers"
+            )
+        }
+    }
+
     @Test func everyCommandHasOneMenuPlaceOrIsPaneOnly() {
         let placed = MenuLayout.all.flatMap(\.self).compactMap { entry -> KeymapCommand? in
             if case let .command(command) = entry {

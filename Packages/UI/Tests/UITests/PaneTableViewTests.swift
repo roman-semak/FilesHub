@@ -18,6 +18,8 @@ struct PaneTableViewTests {
         var sorts: [FileSortOrder] = []
         var commands: [KeymapCommand] = []
         var focused = 0
+        /// Whether each right-click asked for the menu of a row (`true`) or of the empty part.
+        var menuRequests: [Bool] = []
 
         init() {
             coordinator.attach(table)
@@ -43,6 +45,24 @@ struct PaneTableViewTests {
                     onSort: { [unowned self] in sorts.append($0) },
                     onCommand: { [unowned self] in commands.append($0) },
                     onFocus: { [unowned self] in focused += 1 },
+                    contextMenu: { [unowned self] onItem in
+                        menuRequests.append(onItem)
+                        return [
+                            .command(ContextMenuItem(
+                                command: .pane(.rename),
+                                title: "Rename",
+                                symbol: "pencil",
+                                isEnabled: true
+                            )),
+                            .divider,
+                            .command(ContextMenuItem(
+                                command: .pane(.trash),
+                                title: "Trash",
+                                symbol: "trash",
+                                isEnabled: false
+                            )),
+                        ]
+                    },
                     previewURL: { $0.name == "skip" ? nil : URL(fileURLWithPath: $0.path.string) }
                 )
             ))
@@ -62,6 +82,73 @@ struct PaneTableViewTests {
         #expect(harness.coordinator.previewItems.map(\.path) == ["/d", "/a", "/b"])
         // Without a window the toggle must be a harmless no-op.
         harness.coordinator.toggleQuickLook()
+    }
+
+    @Test func rightClickSelectsTheRowUnderThePointer() throws {
+        let harness = Harness()
+        let rows = try items(["a", "b", "c"])
+        harness.render(
+            PaneSnapshot(version: 1, rows: rows, diff: .reloadAll),
+            selected: [rows[0].path],
+            cursor: rows[0].path,
+            request: 1
+        )
+        harness.selections.removeAll()
+        let menu = harness.table.contextMenu(atRow: 2)
+        #expect(harness.table.selectedRowIndexes == [2], "Trash and Rename must act on the clicked row")
+        #expect(harness.selections == [[rows[2].path]], "the model hears about it")
+        #expect(harness.menuRequests == [true])
+        #expect(harness.focused >= 1, "the pane becomes the active one before the menu is built")
+        #expect(menu?.items.map(\.title) == ["Rename", "", "Trash"])
+        #expect(menu?.items.map(\.isEnabled) == [true, false, false], "enabled state comes from the model")
+        #expect(menu?.items[0].representedObject as? KeymapCommand == .pane(.rename))
+    }
+
+    @Test func rightClickInsideASelectionKeepsIt() throws {
+        let harness = Harness()
+        let rows = try items(["a", "b", "c"])
+        let chosen = Set(rows.map(\.path))
+        harness.render(
+            PaneSnapshot(version: 1, rows: rows, diff: .reloadAll),
+            selected: chosen,
+            cursor: rows[2].path,
+            request: 1
+        )
+        harness.selections.removeAll()
+        _ = harness.table.contextMenu(atRow: 0)
+        #expect(harness.table.selectedRowIndexes == [0, 1, 2])
+        #expect(harness.selections.isEmpty)
+    }
+
+    @Test func rightClickOnTheEmptyPartAsksForTheOtherMenuAndKeepsTheSelection() throws {
+        let harness = Harness()
+        let rows = try items(["a", "b"])
+        harness.render(
+            PaneSnapshot(version: 1, rows: rows, diff: .reloadAll),
+            selected: [rows[1].path],
+            cursor: rows[1].path,
+            request: 1
+        )
+        _ = harness.table.contextMenu(atRow: -1)
+        #expect(harness.menuRequests == [false])
+        #expect(harness.table.selectedRowIndexes == [1])
+    }
+
+    @Test func choosingAMenuItemRunsItsCommand() throws {
+        let harness = Harness()
+        try harness.render(PaneSnapshot(version: 1, rows: items(["a"]), diff: .reloadAll))
+        let item = try #require(harness.table.contextMenu(atRow: 0)?.items.first)
+        let action = try #require(item.action)
+        _ = (item.target as AnyObject).perform(action, with: item)
+        #expect(harness.commands == [.pane(.rename)])
+    }
+
+    @Test func noMenuWhileANameIsBeingEdited() throws {
+        let harness = Harness()
+        try harness.render(PaneSnapshot(version: 1, rows: items(["a"]), diff: .reloadAll))
+        harness.table.isRenaming = true
+        #expect(harness.table.contextMenu(atRow: 0) == nil)
+        #expect(harness.menuRequests.isEmpty)
     }
 
     @Test func incrementalDiffUpdatesRowsWithoutFullReload() throws {

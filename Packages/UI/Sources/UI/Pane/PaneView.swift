@@ -12,6 +12,8 @@ struct PaneView: View {
     /// The active keymap.
     var keymap = Keymap.standard
     let onActivate: @MainActor () -> Void
+    /// The lines of the right-click menu; the flag says whether the click was on a row.
+    var contextMenu: @MainActor (_ onItem: Bool) -> [ContextMenuEntry] = { _ in [] }
     var onDrop: @MainActor (FilePasteboard.Content, VFSPath, DropDecision) -> Bool = { _, _, _ in false }
     /// A name typed in place was committed.
     var onRename: @MainActor (RenameSession, String) -> Void = { _, _ in }
@@ -51,6 +53,7 @@ struct PaneView: View {
                         onCommand: onCommand,
                         keymap: keymap,
                         onFocus: onActivate,
+                        contextMenu: contextMenu,
                         previewURL: { model.previewURL?($0) },
                         onToggleExpanded: { model.toggleExpanded($0) },
                         onRename: { session, name in

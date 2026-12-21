@@ -13,6 +13,8 @@ struct PaneTableActions {
     /// The active keymap, which turns key presses into commands.
     var keymap = Keymap.standard
     var onFocus: @MainActor () -> Void = {}
+    /// The lines of the right-click menu; the flag says whether the click was on a row.
+    var contextMenu: @MainActor (_ onItem: Bool) -> [ContextMenuEntry] = { _ in [] }
     var previewURL: @MainActor (FileItem) -> URL? = { _ in nil }
     var onToggleExpanded: @MainActor (VFSPath) -> Void = { _ in }
     /// Editing a name ended: the typed name, or `nil` if cancelled.
@@ -137,9 +139,7 @@ struct PaneTableView: NSViewRepresentable {
             tableView.delegate = self
             tableView.target = self
             tableView.doubleAction = #selector(doubleClicked(_:))
-            tableView.onCommand = { [weak self] in self?.actions.onCommand($0) }
-            tableView.commandForKey = { [weak self] in self?.actions.keymap.command(keyCode: $0, modifiers: $1) }
-            tableView.onFocus = { [weak self] in self?.actions.onFocus() }
+            connectCallbacks(of: tableView)
             tableView.previewController = self
             tableView.registerForDraggedTypes([.fileURL, FilePasteboard.itemType])
             // Inside the app: copy or move. To other apps (Finder) as well, so they can move files.
