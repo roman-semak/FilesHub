@@ -24,6 +24,23 @@ again after each update: remove the old DualPane entry with **−**, then add it
 **Updates.** *DualPane ▸ Check for Updates…* looks at the latest GitHub release and opens its download page. Nothing is
 downloaded or installed automatically; replace the app in Applications yourself.
 
+## Deleting files
+
+Select files or folders in the active pane, then:
+
+| Action | Shortcuts | What happens |
+| --- | --- | --- |
+| **Move to Trash** | ⌘⌫ or F8 | The items go to the Trash right away, without a prompt. Undo (⌘Z) puts them back. |
+| **Delete permanently** | ⌥⌘⌫ or ⇧F8 | A confirmation dialog appears first. Cancel is the default button, so Return never deletes anything by accident. There is no undo. |
+
+Both commands are also in the menu bar and in the command palette (⌘K).
+
+- **Remote locations.** FTP, S3 and similar servers have no Trash. ⌘⌫ and F8 do not delete silently there: they show the
+  permanent-delete confirmation, which says the items will be deleted immediately.
+- **Moves between file systems** (for example local to S3) are a copy followed by a delete of the source. DualPane asks
+  before it starts one, and removes each source file only after its copy succeeded.
+- The commands are disabled in a location whose provider can't delete.
+
 ## Website
 
 The project website (English and Ukrainian) is plain static HTML and CSS in [`site/`](site/). GitHub Pages deploys it to
