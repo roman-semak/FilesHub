@@ -21,6 +21,7 @@ let todaysShortcuts: [String: [String]] = [
     "pane.paste": ["cmd+v"], "pane.moveHere": ["opt+cmd+v"], "pane.search": ["cmd+f", "opt+f7"],
     "pane.uninstallApp": [], "pane.openInTerminal": ["ctrl+opt+t"], "pane.view": ["f3"],
     "pane.editBuiltIn": ["shift+f4"], "pane.openArchive": ["ctrl+pagedown"], "pane.createArchive": ["opt+f5"],
+    "pane.pinFolder": ["ctrl+cmd+t"], "pane.pinCurrentFolder": [],
     "pane.viewAsList": ["cmd+1"], "pane.viewAsIcons": ["cmd+2"], "pane.viewAsGrid": ["cmd+3"],
     "pane.zoomIn": ["cmd+=", "shift+cmd+="], "pane.zoomOut": ["cmd+-"], "pane.zoomReset": ["cmd+0"],
     "window.quickOpen": ["cmd+p"], "window.compareFolders": ["ctrl+cmd+c"], "window.connectToServer": ["shift+cmd+k"],

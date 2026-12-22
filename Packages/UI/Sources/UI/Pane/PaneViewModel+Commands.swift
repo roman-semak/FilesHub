@@ -14,7 +14,7 @@ extension PaneViewModel {
              .rename, .batchRename,
              .newFolder, .newFile, .trash, .deletePermanently, .copyItems, .paste, .moveHere,
              .search, .uninstallApp, .openInTerminal, .view, .editBuiltIn,
-             .openArchive, .createArchive:
+             .openArchive, .createArchive, .pinFolder, .pinCurrentFolder:
             break // handled by the window
         }
     }

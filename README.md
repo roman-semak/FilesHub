@@ -45,6 +45,15 @@ folder that has no empty space left.
   before it starts one, and removes each source file only after its copy succeeded.
 - The commands are disabled in a location whose provider can't delete.
 
+## Favorites
+
+The sidebar's Favorites hold Home, Desktop, Documents, Downloads and Applications. You can pin any local folder next
+to them in three ways: right-click a folder and choose **Add to Favorites** (right-click the empty part of a pane for
+**Add Current Folder to Favorites**), press ⌃⌘T on a selected folder (also in the ⌘K palette), or drag a folder from
+a pane or from Finder onto the sidebar. Pinned folders also appear in the Go menu and are kept between launches.
+Right-click a pinned folder in the sidebar and choose **Remove from Favorites** to take it off; the standard places
+stay. Folders on servers and inside archives can't be pinned.
+
 ## Creating folders and files
 
 **New Folder** (⇧⌘N, F7) and **New File** (⌥⌘N) create the item inside the folder you have selected; the menu item says

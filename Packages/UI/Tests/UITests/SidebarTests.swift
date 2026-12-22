@@ -1,5 +1,6 @@
 import Core
 import Features
+import Foundation
 import Testing
 @testable import UI
 
@@ -74,5 +75,67 @@ struct SidebarShortcutsTests {
         let keymap = KeymapPreset.totalCommander.keymap.setting([shortcut], for: KeymapCommand.pane(.newFolder).id)
         let rows = SidebarShortcuts.rows(for: keymap)
         #expect(row(.pane(.newFolder), in: rows)?.keys == shortcut.displayString)
+    }
+}
+
+@MainActor
+struct FavoritesPinTests {
+    private func path(_ text: String) throws -> VFSPath {
+        try VFSPath(text)
+    }
+
+    private func sidebar() throws -> SidebarModel {
+        try SidebarModel(favorites: [SidebarItem(path: path("/Users/me"), title: "Home", systemImage: "house")])
+    }
+
+    @Test func pinAddsAFolderOnceAndSkipsStandardFavorites() throws {
+        let sidebar = try sidebar()
+        try sidebar.pin([path("/Projects"), path("/Projects"), path("/Users/me")])
+        #expect(sidebar.pinned.map(\.title) == ["Projects"])
+        #expect(sidebar.allFavorites.map(\.title) == ["Home", "Projects"])
+        #expect(try sidebar.isFavorite(path("/Users/me")) && !sidebar.isPinned(path("/Users/me")))
+    }
+
+    @Test func onlyPinnedFoldersCanBeRemoved() throws {
+        let sidebar = try sidebar()
+        try sidebar.pin([path("/Projects")])
+        try sidebar.unpin(path("/Users/me"))
+        #expect(sidebar.allFavorites.count == 2, "Home stays")
+        try sidebar.unpin(path("/Projects"))
+        #expect(sidebar.pinned.isEmpty)
+    }
+
+    @Test func changesAreHandedToTheApp() throws {
+        let sidebar = try sidebar()
+        var saved: [[String]] = []
+        sidebar.onPinnedChange = { saved.append($0.map(\.string)) }
+        try sidebar.pin([path("/a"), path("/b")])
+        try sidebar.pin([path("/a")])
+        try sidebar.unpin(path("/a"))
+        #expect(saved == [["/a", "/b"], ["/b"]], "a pin that changes nothing is not reported")
+        try sidebar.pin([path("/c")], notify: false)
+        #expect(saved.count == 2, "restoring the saved list is not a change")
+    }
+
+    @Test func pinnedFoldersSurviveASaveAndMissingOnesAreDropped() throws {
+        let suite = try #require(UserDefaults(suiteName: "PinnedFoldersTests.\(UUID().uuidString)"))
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pin-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let kept = try VFSPath(folder.path)
+        let gone = try VFSPath("/definitely/not/here-\(UUID().uuidString)")
+        PinnedFolders.save([kept, gone], to: suite)
+        #expect(PinnedFolders.load(from: suite) == [kept])
+    }
+
+    @Test func droppedFilesAreIgnoredAndFoldersKept() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("drop-\(UUID().uuidString)")
+        let folder = root.appendingPathComponent("dir")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = root.appendingPathComponent("a.txt")
+        try Data("a".utf8).write(to: file)
+        defer { try? FileManager.default.removeItem(at: root) }
+        #expect(try PinnedFolders.folders(in: [file, folder]) == [VFSPath(folder.path)])
+        #expect(try PinnedFolders.folders(in: [#require(URL(string: "https://example.com/dir/"))]).isEmpty)
     }
 }

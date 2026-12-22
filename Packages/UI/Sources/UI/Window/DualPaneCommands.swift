@@ -38,7 +38,7 @@ public struct DualPaneCommands: Commands {
         }
         CommandMenu(String(localized: "Go", bundle: .module)) {
             MenuItems(entries: MenuLayout.goMenu, model: model, keymap: active)
-            ForEach(model?.sidebar.favorites ?? []) { item in
+            ForEach(model?.sidebar.allFavorites ?? []) { item in
                 Button(item.title) { model?.open(item.path) }
                     .keyboardShortcut(item.shortcut)
             }

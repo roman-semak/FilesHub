@@ -65,6 +65,7 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 - [x] Website
 - [x] Right-click menu in the panes, keyboard shortcuts block in the sidebar
 - [x] View modes: list, icons, grid, with a size control per mode
+- [x] Pin local folders to the sidebar's Favorites (right-click, ⌃⌘T, drag and drop)
 
 ## Top risks
 - **Large directories:** async batched listing, incremental diffed table updates from day one.

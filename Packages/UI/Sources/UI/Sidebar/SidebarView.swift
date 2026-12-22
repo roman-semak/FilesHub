@@ -41,7 +41,7 @@ struct SidebarView: View {
 
     var body: some View {
         List {
-            section(String(localized: "Favorites", bundle: .module), sidebar.favorites)
+            section(String(localized: "Favorites", bundle: .module), sidebar.allFavorites)
             section(String(localized: "Locations", bundle: .module), sidebar.volumes)
             if let servers {
                 serversSection(servers)
@@ -63,6 +63,12 @@ struct SidebarView: View {
             shortcutsSection
         }
         .listStyle(.sidebar)
+        // Dropping a folder (from a pane or from Finder) anywhere on the sidebar pins it.
+        .dropDestination(for: URL.self) { urls, _ in
+            let folders = PinnedFolders.folders(in: urls)
+            sidebar.pin(folders)
+            return !folders.isEmpty
+        }
     }
 
     /// The most used commands with their keys, folded away at the bottom of the list.
@@ -193,5 +199,11 @@ struct SidebarView: View {
         .buttonStyle(.plain)
         .fontWeight(item.path == currentPath ? .semibold : .regular)
         .help(item.path.string)
+        .contextMenu {
+            // Only folders the user pinned can go; Home, Downloads and the other standard places stay.
+            if sidebar.isPinned(item.path) {
+                Button(String(localized: "Remove from Favorites", bundle: .module)) { sidebar.unpin(item.path) }
+            }
+        }
     }
 }

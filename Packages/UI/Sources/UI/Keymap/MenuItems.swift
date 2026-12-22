@@ -34,6 +34,8 @@ struct MenuItems: View {
             return String(localized: "Redo \(title)", bundle: .module)
         case .pane(.newFolder), .pane(.newFile):
             return newItemTitle(of: command, model: model)
+        case .pane(.pinFolder), .pane(.pinCurrentFolder):
+            return pinTitle(of: command, model: model)
         case .pane(.toggleHidden):
             return model.activePane.showsHidden
                 ? String(localized: "Hide Hidden Files", bundle: .module)
@@ -49,6 +51,16 @@ struct MenuItems: View {
         return command == .pane(.newFolder)
             ? String(localized: "New Folder in \(folder.name)", bundle: .module)
             : String(localized: "New File in \(folder.name)", bundle: .module)
+    }
+
+    /// "Add to Favorites" or, for a folder that is pinned already, "Remove from Favorites".
+    private static func pinTitle(of command: KeymapCommand, model: DualPaneViewModel) -> String {
+        guard case let .pane(pane) = command,
+              case .remove? = model.pinAction(pane, from: model.activeSide)
+        else { return command.info.title }
+        return pane == .pinFolder
+            ? String(localized: "Remove from Favorites", bundle: .module)
+            : String(localized: "Remove Current Folder from Favorites", bundle: .module)
     }
 
     /// Enabled when the palette would offer it. Undo / Redo stay enabled while a dialog (or

@@ -15,7 +15,9 @@ public enum MenuLayout {
 
     /// File menu, after the tabs: file commands.
     public static let file: [Entry] = [
-        .divider, .pane(.newFolder), .pane(.newFile), .window(.connectToServer), .window(.mountInFinder),
+        .divider, .pane(.newFolder), .pane(.newFile), .pane(.pinFolder), .pane(.pinCurrentFolder),
+        .window(.connectToServer),
+        .window(.mountInFinder),
         .window(.unmountFromFinder), .pane(.search), .window(.showSearchResults), .pane(.openInTerminal), .divider,
         .pane(.view), .pane(.edit), .pane(.editBuiltIn),
         .pane(.copyToOtherPane), .pane(.moveToOtherPane), .pane(.rename), .pane(.batchRename),
@@ -54,7 +56,7 @@ public enum MenuLayout {
         .pane(.newFolder), .pane(.newFile), .divider,
         .pane(.open), .pane(.openArchive), .pane(.view), .pane(.edit), .pane(.editBuiltIn), .pane(.quickLook), .divider,
         .pane(.copyItems), .pane(.paste), .pane(.moveHere), .pane(.copyToOtherPane), .pane(.moveToOtherPane), .divider,
-        .pane(.rename), .pane(.batchRename), .pane(.createArchive), .pane(.calculateSizes), .divider,
+        .pane(.rename), .pane(.batchRename), .pane(.createArchive), .pane(.calculateSizes), .pane(.pinFolder), .divider,
         .pane(.trash), .pane(.deletePermanently), .divider,
         .pane(.openInTerminal), .pane(.uninstallApp),
     ]
@@ -63,7 +65,7 @@ public enum MenuLayout {
     public static let emptyContextMenu: [Entry] = [
         .pane(.newFolder), .pane(.newFile), .pane(.paste), .pane(.moveHere), .divider,
         .pane(.viewAsList), .pane(.viewAsIcons), .pane(.viewAsGrid), .divider,
-        .pane(.reload), .pane(.toggleHidden), .pane(.openInTerminal),
+        .pane(.pinCurrentFolder), .pane(.reload), .pane(.toggleHidden), .pane(.openInTerminal),
     ]
 
     /// Every section.

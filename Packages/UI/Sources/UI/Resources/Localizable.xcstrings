@@ -843,6 +843,16 @@
         }
       }
     },
+    "Add Current Folder to Favorites": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати поточну папку в Обране"
+          }
+        }
+      }
+    },
     "Add Server…": {
       "localizations": {
         "uk": {
@@ -859,6 +869,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Додати сполучення клавіш для «%@»"
+          }
+        }
+      }
+    },
+    "Add to Favorites": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати в Обране"
           }
         }
       }
@@ -5237,6 +5257,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Прибрати %1$@ з «%2$@»"
+          }
+        }
+      }
+    },
+    "Remove Current Folder from Favorites": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прибрати поточну папку з Обраного"
+          }
+        }
+      }
+    },
+    "Remove from Favorites": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прибрати з Обраного"
           }
         }
       }

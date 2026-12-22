@@ -54,6 +54,9 @@ public extension DualPaneViewModel {
         if command == .openInTerminal {
             return showsLocalDisk(side)
         }
+        if command == .pinFolder || command == .pinCurrentFolder {
+            return pinAction(command, from: side) != nil
+        }
         if command.isViewCommand {
             return pane(side).canPerformView(command)
         }

@@ -74,6 +74,10 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     case openArchive
     /// Pack the selection into a new zip or tar.gz (⌥F5, Total Commander).
     case createArchive
+    /// Add the selected folders to the sidebar's Favorites, or remove them if they are there already (⌃⌘T).
+    case pinFolder
+    /// Add the folder the pane shows to Favorites, or remove it if it is there already.
+    case pinCurrentFolder
     /// Show the folder as a list with columns (⌘1).
     case viewAsList
     /// Show the folder as icons with names under them (⌘2).
@@ -102,7 +106,7 @@ public enum PaneCommand: String, CaseIterable, Sendable {
              .copyToOtherPane, .moveToOtherPane, .edit, .rename, .batchRename, .newFolder, .newFile, .trash,
              .deletePermanently, .copyItems, .paste, .moveHere, .search, .uninstallApp,
              .openInTerminal, .view, .editBuiltIn,
-             .openArchive, .createArchive: true
+             .openArchive, .createArchive, .pinFolder, .pinCurrentFolder: true
         default: false
         }
     }

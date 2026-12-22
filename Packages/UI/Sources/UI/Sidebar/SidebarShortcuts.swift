@@ -21,7 +21,8 @@ enum SidebarShortcuts {
         .pane(.switchPane), .pane(.open), .pane(.quickLook), .pane(.view), .pane(.edit),
         .pane(.copyToOtherPane), .pane(.moveToOtherPane), .pane(.newFolder), .pane(.newFile), .pane(.rename),
         .pane(.trash), .pane(.deletePermanently), .pane(.copyItems), .pane(.paste), .window(.undo),
-        .pane(.toggleHidden), .pane(.viewAsList), .pane(.viewAsIcons), .pane(.viewAsGrid), .pane(.zoomIn),
+        .pane(.pinFolder), .pane(.toggleHidden), .pane(.viewAsList), .pane(.viewAsIcons), .pane(.viewAsGrid),
+        .pane(.zoomIn),
         .pane(.zoomOut), .pane(.search), .window(.quickOpen), .pane(.newTab),
     ]
 

@@ -11,6 +11,9 @@ final class LocalPlaces {
 
     init() {
         sidebar = SidebarModel(favorites: Self.favorites(), volumes: Self.volumes())
+        // Folders pinned in an earlier session; saving starts after they are restored.
+        sidebar.pin(PinnedFolders.load(), notify: false)
+        sidebar.onPinnedChange = { PinnedFolders.save($0) }
         let center = NSWorkspace.shared.notificationCenter
         for name in [
             NSWorkspace.didMountNotification,

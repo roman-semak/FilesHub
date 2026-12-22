@@ -94,6 +94,15 @@ public extension PaneCommand {
                 String(localized: "Switch to Other Pane", bundle: .module), symbol: "rectangle.split.2x1",
                 category: .navigation
             )
+        case .pinFolder:
+            CommandInfo(
+                String(localized: "Add to Favorites", bundle: .module), symbol: "star", category: .navigation
+            )
+        case .pinCurrentFolder:
+            CommandInfo(
+                String(localized: "Add Current Folder to Favorites", bundle: .module), symbol: "star",
+                category: .navigation
+            )
         case .viewAsList:
             CommandInfo(
                 String(localized: "View as List", bundle: .module), symbol: "list.bullet", category: .view
