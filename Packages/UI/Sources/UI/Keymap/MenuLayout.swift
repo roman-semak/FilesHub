@@ -45,9 +45,11 @@ public enum MenuLayout {
     /// Commands menu (power tools).
     public static let commands: [Entry] = [.window(.compareFolders)]
 
-    /// Right-click menu on a file or folder: every command that acts on the selection. Items the
+    /// Right-click menu on a file or folder: every command that acts on the selection, after New Folder /
+    /// New File (they create in the pane's folder: a full folder has no empty space to click on). Items the
     /// current location can't do (no Trash on a server, "Open Archive" on a text file) stay in place, greyed.
     public static let itemContextMenu: [Entry] = [
+        .pane(.newFolder), .pane(.newFile), .divider,
         .pane(.open), .pane(.openArchive), .pane(.view), .pane(.edit), .pane(.editBuiltIn), .pane(.quickLook), .divider,
         .pane(.copyItems), .pane(.paste), .pane(.moveHere), .pane(.copyToOtherPane), .pane(.moveToOtherPane), .divider,
         .pane(.rename), .pane(.batchRename), .pane(.createArchive), .pane(.calculateSizes), .divider,

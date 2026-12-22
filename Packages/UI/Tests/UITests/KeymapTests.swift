@@ -87,7 +87,8 @@ struct KeymapTests {
             .contains(.pane(.rename)))
         #expect(!empty.contains(.pane(.trash)), "nothing to trash on the empty part")
         #expect(empty.contains(.pane(.newFolder)) && empty.contains(.pane(.paste)))
-        #expect(!item.contains(.pane(.newFolder)))
+        #expect(item.contains(.pane(.newFolder)) && item.contains(.pane(.newFile)), "a full folder has no empty space")
+        #expect(empty.contains(.pane(.newFile)))
         for layout in [MenuLayout.itemContextMenu, MenuLayout.emptyContextMenu] {
             #expect(layout.first != .divider && layout.last != .divider)
             #expect(

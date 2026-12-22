@@ -110,6 +110,8 @@ struct CapabilityCommandsTests {
         #expect(isEnabledInContextMenu(window, .trash) == true)
         #expect(isEnabledInContextMenu(window, .rename) == true)
         #expect(isEnabledInContextMenu(window, .newFolder, onItem: false) == true)
+        #expect(isEnabledInContextMenu(window, .newFile) == true, "New File is on a file's menu too")
+        #expect(isEnabledInContextMenu(window, .newFile, onItem: false) == true)
     }
 
     @Test func contextMenuDisablesWhatTheLocationCannotDo() async throws {
@@ -119,6 +121,8 @@ struct CapabilityCommandsTests {
         #expect(isEnabledInContextMenu(window, .deletePermanently) == false)
         #expect(isEnabledInContextMenu(window, .rename) == false)
         #expect(isEnabledInContextMenu(window, .newFolder, onItem: false) == false)
+        #expect(isEnabledInContextMenu(window, .newFile) == false)
+        #expect(isEnabledInContextMenu(window, .newFile, onItem: false) == false)
         #expect(isEnabledInContextMenu(window, .open) == true, "opening needs nothing")
     }
 
