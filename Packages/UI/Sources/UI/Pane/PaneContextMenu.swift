@@ -51,6 +51,9 @@ extension PaneNSTableView {
         onFocus?()
         if row >= 0, !selectedRowIndexes.contains(row) {
             selectRowIndexes([row], byExtendingSelection: false)
+        } else if row < 0 {
+            // Like Finder: a click on empty space selects nothing, so New Folder there means the shown folder.
+            deselectAll(nil)
         }
         let entries = contextMenuEntries(row >= 0)
         guard !entries.isEmpty else { return nil }

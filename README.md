@@ -45,6 +45,13 @@ folder that has no empty space left.
   before it starts one, and removes each source file only after its copy succeeded.
 - The commands are disabled in a location whose provider can't delete.
 
+## Creating folders and files
+
+**New Folder** (⇧⌘N, F7) and **New File** (⌥⌘N) create the item inside the folder you have selected; the menu item says
+so (*New Folder in "Docs"*) and the folder opens in place to show it. With a file, several rows or nothing selected, the
+item is created in the folder the pane shows. Right-clicking the empty part of a pane selects nothing, so New Folder
+there always means the shown folder.
+
 ## View modes
 
 Each pane shows its folder as a **list** (columns for size and date), as **icons** or as a **grid** of large previews.

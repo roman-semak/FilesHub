@@ -4209,6 +4209,16 @@
         }
       }
     },
+    "New File in %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новий файл у «%@»"
+          }
+        }
+      }
+    },
     "New File.txt": {
       "localizations": {
         "uk": {
@@ -4225,6 +4235,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нова папка"
+          }
+        }
+      }
+    },
+    "New Folder in %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нова папка в «%@»"
           }
         }
       }

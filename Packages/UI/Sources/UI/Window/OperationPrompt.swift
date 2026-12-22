@@ -73,6 +73,16 @@ public struct NameDraft {
     public let folder: VFSPath
     /// The suggested name.
     public var name: String
+
+    /// Whether the name is for a new folder or file (not a rename).
+    var createsItem: Bool {
+        if case .rename = purpose {
+            false
+        } else {
+            true
+        }
+    }
+
     /// Why the last confirmation was refused, if it was.
     public var error: String?
 

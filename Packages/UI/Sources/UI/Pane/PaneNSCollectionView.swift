@@ -68,6 +68,10 @@ final class PaneNSCollectionView: NSCollectionView {
                 selectionIndexPaths = [path]
                 onSelectionChange?()
             }
+        } else if !selectionIndexPaths.isEmpty {
+            // Like Finder: a click on empty space selects nothing, so New Folder there means the shown folder.
+            selectionIndexPaths = []
+            onSelectionChange?()
         }
         let entries = contextMenuEntries(item >= 0)
         guard !entries.isEmpty else { return nil }

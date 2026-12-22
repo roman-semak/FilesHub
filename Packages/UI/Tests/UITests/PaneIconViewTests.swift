@@ -128,7 +128,7 @@ struct PaneIconViewTests {
         #expect(menu?.items.first?.representedObject as? KeymapCommand == .pane(.rename))
     }
 
-    @Test func rightClickInsideASelectionKeepsItAndTheEmptyPartAsksForTheOtherMenu() throws {
+    @Test func rightClickInsideASelectionKeepsItAndTheEmptyPartDeselects() throws {
         let harness = Harness()
         let rows = try items(["a", "b"])
         let chosen = Set(rows.map(\.path))
@@ -139,7 +139,8 @@ struct PaneIconViewTests {
         #expect(harness.view.selectionIndexPaths.count == 2)
         _ = harness.view.contextMenu(atItem: -1)
         #expect(harness.menuRequests == [true, false])
-        #expect(harness.view.selectionIndexPaths.count == 2)
+        #expect(harness.view.selectionIndexPaths.isEmpty, "like Finder: New Folder there means the shown folder")
+        #expect(harness.selections.last == [])
     }
 
     @Test func choosingAMenuItemRunsItsCommand() throws {

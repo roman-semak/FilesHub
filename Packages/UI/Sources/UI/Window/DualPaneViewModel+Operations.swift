@@ -28,8 +28,10 @@ extension DualPaneViewModel {
             startRename(in: pane)
         case .newFolder, .newFile:
             let isFolder = command == .newFolder
+            // A selected folder gets the new item inside it; otherwise it goes into the folder the pane shows.
             prompt = .name(NameDraft(
-                purpose: isFolder ? .newFolder : .newFile, provider: pane.provider, folder: pane.path,
+                purpose: isFolder ? .newFolder : .newFile, provider: pane.provider,
+                folder: pane.newItemFolder?.path ?? pane.path,
                 name: isFolder
                     ? String(localized: "New Folder", bundle: .module)
                     : String(localized: "New File.txt", bundle: .module)
@@ -131,6 +133,10 @@ extension DualPaneViewModel {
         case .newFolder: .makeDirectory(Location(draft.provider, target))
         case .newFile: .makeFile(Location(draft.provider, target))
         case let .rename(item): .rename(Location(draft.provider, item.path), newName: trimmed)
+        }
+        // An item made inside a folder of the list is shown by opening that folder in place.
+        if draft.createsItem, draft.folder != pane.path {
+            pane.expand(draft.folder)
         }
         await history.run(request)
         // A rename committed by clicking another row must not pull the cursor back.

@@ -32,6 +32,8 @@ struct MenuItems: View {
         case .window(.redo):
             guard model.isShowingPanes, let title = model.history.redoTitle else { return command.info.title }
             return String(localized: "Redo \(title)", bundle: .module)
+        case .pane(.newFolder), .pane(.newFile):
+            return newItemTitle(of: command, model: model)
         case .pane(.toggleHidden):
             return model.activePane.showsHidden
                 ? String(localized: "Hide Hidden Files", bundle: .module)
@@ -39,6 +41,14 @@ struct MenuItems: View {
         default:
             return command.info.title
         }
+    }
+
+    /// "New Folder" / "New File", with where it goes when a folder is selected: `New Folder in "Docs"`.
+    private static func newItemTitle(of command: KeymapCommand, model: DualPaneViewModel) -> String {
+        guard let folder = model.activePane.newItemFolder else { return command.info.title }
+        return command == .pane(.newFolder)
+            ? String(localized: "New Folder in \(folder.name)", bundle: .module)
+            : String(localized: "New File in \(folder.name)", bundle: .module)
     }
 
     /// Enabled when the palette would offer it. Undo / Redo stay enabled while a dialog (or

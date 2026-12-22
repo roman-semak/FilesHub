@@ -120,7 +120,7 @@ struct PaneTableViewTests {
         #expect(harness.selections.isEmpty)
     }
 
-    @Test func rightClickOnTheEmptyPartAsksForTheOtherMenuAndKeepsTheSelection() throws {
+    @Test func rightClickOnTheEmptyPartAsksForTheOtherMenuAndSelectsNothing() throws {
         let harness = Harness()
         let rows = try items(["a", "b"])
         harness.render(
@@ -129,9 +129,11 @@ struct PaneTableViewTests {
             cursor: rows[1].path,
             request: 1
         )
+        harness.selections.removeAll()
         _ = harness.table.contextMenu(atRow: -1)
         #expect(harness.menuRequests == [false])
-        #expect(harness.table.selectedRowIndexes == [1])
+        #expect(harness.table.selectedRowIndexes.isEmpty, "like Finder: New Folder there means the shown folder")
+        #expect(harness.selections.last == [], "the model hears about it")
     }
 
     @Test func choosingAMenuItemRunsItsCommand() throws {
