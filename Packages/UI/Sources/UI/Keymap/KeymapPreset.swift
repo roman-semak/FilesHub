@@ -89,6 +89,7 @@ public enum KeymapPreset: String, CaseIterable, Sendable, Identifiable {
         case .editBuiltIn: ["shift+f4"]
         case .openArchive: ["ctrl+pagedown"]
         case .createArchive: ["opt+f5"]
+        case .exitArchive: []
         case .pinFolder: ["ctrl+cmd+t"]
         case .pinCurrentFolder: []
         case .viewAsList: ["cmd+1"]

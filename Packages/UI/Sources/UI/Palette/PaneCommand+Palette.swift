@@ -54,12 +54,14 @@ enum CommandRequirement: Sendable {
     case rows
     /// The active side has more than one tab.
     case multipleTabs
-    /// History can go back.
-    case canGoBack
+    /// History can go back, or the pane can leave an archive or a results list.
+    case canGoBackOrExit
     /// History can go forward.
     case canGoForward
-    /// The pane isn't at the root.
-    case notRoot
+    /// The pane can go up: it isn't at the root, or it can leave an archive from the root.
+    case canGoUp
+    /// The pane browses an archive.
+    case inArchive
 }
 
 public extension PaneCommand {
@@ -77,12 +79,12 @@ public extension PaneCommand {
         case .goUp:
             CommandInfo(
                 String(localized: "Enclosing Folder", bundle: .module), symbol: "arrow.up", category: .navigation,
-                requires: .notRoot
+                requires: .canGoUp
             )
         case .back:
             CommandInfo(
                 String(localized: "Back", bundle: .module), symbol: "chevron.backward", category: .navigation,
-                requires: .canGoBack
+                requires: .canGoBackOrExit
             )
         case .forward:
             CommandInfo(
@@ -93,6 +95,11 @@ public extension PaneCommand {
             CommandInfo(
                 String(localized: "Switch to Other Pane", bundle: .module), symbol: "rectangle.split.2x1",
                 category: .navigation
+            )
+        case .exitArchive:
+            CommandInfo(
+                String(localized: "Exit Archive", bundle: .module), symbol: "arrow.uturn.backward",
+                category: .navigation, requires: .inArchive
             )
         case .pinFolder:
             CommandInfo(

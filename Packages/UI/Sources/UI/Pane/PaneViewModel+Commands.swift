@@ -5,6 +5,7 @@ extension PaneViewModel {
         switch command {
         case .open, .goUp, .back, .forward, .expand, .collapse:
             performNavigation(command)
+        case .exitArchive: exitArchive()
         case .viewAsList, .viewAsIcons, .viewAsGrid, .zoomIn, .zoomOut, .zoomReset: performView(command)
         case .toggleHidden: showsHidden.toggle()
         case .reload: reload()

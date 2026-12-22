@@ -44,6 +44,13 @@ struct FileToolbarButtonsTests {
         #expect(ToolbarCommands.files.map(\.command) == [.newFolder, .newFile, .copyToOtherPane, .moveToOtherPane])
     }
 
+    @Test func navigationButtonsAreBackForwardAndUpWithTheirKeys() async throws {
+        #expect(ToolbarCommands.navigation.map(\.command) == [.back, .forward, .goUp])
+        let window = try await makeWindow()
+        #expect(ToolbarCommands.help(for: .back, model: window) == "Back (⌘[)")
+        #expect(ToolbarCommands.help(for: .goUp, model: window).hasPrefix("Enclosing Folder ("))
+    }
+
     @Test func theTooltipHasTheNameAndTheKey() async throws {
         let window = try await makeWindow()
         let help = ToolbarCommands.help(for: .copyToOtherPane, model: window)

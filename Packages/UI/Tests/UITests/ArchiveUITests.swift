@@ -105,6 +105,53 @@ struct ArchiveUITests {
         #expect(window.left.onExitRoot == nil, "back on the disk, not in an archive")
     }
 
+    private func openArchiveInLeft(_ window: DualPaneViewModel) async throws {
+        try put(cursorOn: "x.zip", in: window.left)
+        window.perform(.open, from: .left)
+        try await waitFor { window.left.provider.id == archiveContent.id && !window.left.isLoading }
+    }
+
+    @Test func backFromTheArchiveRootLeavesIt() async throws {
+        let (window, _) = try await makeWindow()
+        #expect(!window.isAvailable(.back), "a plain folder with no history has nowhere to go back to")
+        try await openArchiveInLeft(window)
+        #expect(window.isAvailable(.back), "the archive root offers a way out")
+        window.perform(.back, from: .left)
+        try await waitFor { window.left.provider.id == memory.id && !window.left.isLoading }
+        #expect(try window.left.cursor == VFSPath("/left/x.zip"), "the cursor comes back to the archive")
+    }
+
+    @Test func goUpIsAvailableAtTheArchiveRootButNotAtTheDiskRoot() async throws {
+        let (window, _) = try await makeWindow()
+        try await openArchiveInLeft(window)
+        #expect(window.left.path == .root)
+        #expect(window.isAvailable(.goUp), "Enclosing Folder must not be grey in the archive root")
+        window.perform(.goUp, from: .left)
+        try await waitFor { window.left.provider.id == memory.id && !window.left.isLoading }
+        window.left.navigate(to: .root)
+        try await waitFor { window.left.path == .root && !window.left.isLoading }
+        #expect(!window.isAvailable(.goUp), "the root of the disk has no parent")
+    }
+
+    @Test func exitArchiveLeavesFromAnyDepthInOneStep() async throws {
+        let (window, _) = try await makeWindow()
+        #expect(!window.isAvailable(.exitArchive), "nothing to exit on a plain folder")
+        try await openArchiveInLeft(window)
+        try window.left.navigate(to: VFSPath("/inner"))
+        try await waitFor { !window.left.isLoading && window.left.snapshot.rows.count == 1 }
+        #expect(window.isAvailable(.exitArchive))
+        window.perform(.exitArchive, from: .left)
+        try await waitFor { window.left.provider.id == memory.id && !window.left.isLoading }
+        #expect(window.left.onExitRoot == nil)
+        #expect(try window.left.cursor == VFSPath("/left/x.zip"))
+    }
+
+    @Test func theParentRowSaysWhereItGoes() throws {
+        #expect(try ParentFolderRow.title(archiveName: "x.zip", path: VFSPath("/")) == "Exit x.zip")
+        #expect(try ParentFolderRow.title(archiveName: "x.zip", path: VFSPath("/inner")) == ".. (x.zip)")
+        #expect(try ParentFolderRow.title(archiveName: "x.zip", path: VFSPath("/inner/deep")) == ".. (inner)")
+    }
+
     @Test func returnOnOtherFilesOpensThemAsBefore() async throws {
         let (window, opened) = try await makeWindow()
         try put(cursorOn: "a.txt", in: window.left)

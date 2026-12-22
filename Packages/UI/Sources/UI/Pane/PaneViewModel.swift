@@ -182,13 +182,12 @@ public final class PaneViewModel {
         navigate(to: parent, selecting: path)
     }
 
-    /// History back.
+    /// History back. With no history left, an archive or a results pane leaves for the folder it came from.
     public func goBack() {
         guard let target = history.goBack(from: path) else {
             // A results pane has no history of its own: "back" returns to the folder before the search.
-            if isResultsList {
-                onExitRoot?(self)
-            }
+            // An archive is entered with a fresh history, so back from it means out, as Go Up at its root does.
+            onExitRoot?(self)
             return
         }
         load(target, selecting: nil)

@@ -1083,6 +1083,16 @@
         }
       }
     },
+    "Back to the folder with %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад у папку з %@"
+          }
+        }
+      }
+    },
     "Batch Rename…": {
       "localizations": {
         "uk": {
@@ -2713,6 +2723,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Наявний:"
+          }
+        }
+      }
+    },
+    "Exit %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вийти з %@"
+          }
+        }
+      }
+    },
+    "Exit Archive": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вийти з архіву"
           }
         }
       }

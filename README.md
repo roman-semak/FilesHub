@@ -45,9 +45,17 @@ folder that has no empty space left.
   before it starts one, and removes each source file only after its copy succeeded.
 - The commands are disabled in a location whose provider can't delete.
 
+## Archives
+
+Return or a double-click on a `.zip`, `.tar.gz` or other archive opens it as a folder in the same pane. To get out there
+are five ways: the **Exit Archive** button at the left of the path bar, the **`..`** row above the list (one level up,
+and out of the archive from its root), **Back** (⌘[), **Go Up** (⌘↑ or Backspace) and the Back and Up arrows in the
+toolbar. Any of them returns to the folder that holds the archive, with the cursor on it. Go ▸ Exit Archive leaves
+from a subfolder in one step.
+
 ## Toolbar
 
-The window toolbar has quick buttons for **New Folder**, **New File**, **Copy to Other Pane** (F5) and **Move to Other
+The window toolbar has **Back**, **Forward** and **Up** arrows at the left and quick buttons for **New Folder**, **New File**, **Copy to Other Pane** (F5) and **Move to Other
 Pane** (F6). They act on the active pane, and a button is grey when that pane can't do the command (for example on a
 read-only server). Hover a button to see its name and key.
 

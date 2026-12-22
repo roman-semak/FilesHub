@@ -74,6 +74,8 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     case openArchive
     /// Pack the selection into a new zip or tar.gz (⌥F5, Total Commander).
     case createArchive
+    /// Leave the archive being browsed for the folder that holds it (from any depth).
+    case exitArchive
     /// Add the selected folders to the sidebar's Favorites, or remove them if they are there already (⌃⌘T).
     case pinFolder
     /// Add the folder the pane shows to Favorites, or remove it if it is there already.

@@ -137,9 +137,18 @@ public extension DualPaneViewModel {
         case .targets: return isShowingPanes && !pane.operationTargets.isEmpty
         case .rows: return isShowingPanes && !pane.snapshot.rows.isEmpty
         case .multipleTabs: return tabs(side).tabs.count > 1
-        case .canGoBack: return pane.history.canGoBack
-        case .canGoForward: return pane.history.canGoForward
-        case .notRoot: return !pane.path.isRoot
+        case .canGoBackOrExit, .canGoForward, .canGoUp, .inArchive: return isNavigationPossible(requirement, in: pane)
+        }
+    }
+
+    /// The requirements about where the pane is and where it can go.
+    private func isNavigationPossible(_ requirement: CommandRequirement, in pane: PaneViewModel) -> Bool {
+        switch requirement {
+        case .canGoBackOrExit: pane.canGoBackOrExit
+        case .canGoForward: pane.history.canGoForward
+        case .canGoUp: pane.canGoUp
+        case .inArchive: pane.isInArchive
+        default: false
         }
     }
 }

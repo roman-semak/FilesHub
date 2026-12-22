@@ -11,6 +11,22 @@ public extension PaneViewModel {
         self.cursor = cursor
     }
 
+    /// Whether ``goBack()`` goes somewhere: through the history, or out of an archive or a results list.
+    var canGoBackOrExit: Bool {
+        history.canGoBack || onExitRoot != nil
+    }
+
+    /// Whether the pane browses an archive (not a search result), which ``exitArchive()`` can leave.
+    var isInArchive: Bool {
+        onExitRoot != nil && !isResultsList
+    }
+
+    /// Leaves the archive from any depth for the folder that holds it, with the cursor on the archive.
+    func exitArchive() {
+        guard isInArchive else { return }
+        onExitRoot?(self)
+    }
+
     /// Whether ``goUp()`` goes somewhere: a parent folder, or out of an archive.
     var canGoUp: Bool {
         !path.isRoot || onExitRoot != nil

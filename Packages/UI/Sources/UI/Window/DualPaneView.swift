@@ -39,8 +39,11 @@ public struct DualPaneView: View {
             }
         }
         .toolbar {
+            ToolbarItemGroup(placement: .navigation) {
+                ToolbarButtons(items: ToolbarCommands.navigation, model: model)
+            }
             ToolbarItemGroup(placement: .secondaryAction) {
-                FileToolbarButtons(model: model)
+                ToolbarButtons(items: ToolbarCommands.files, model: model)
             }
             ToolbarItem(placement: .primaryAction) {
                 if let remoteEdits = model.remoteEdits, !remoteEdits.sessions.isEmpty {

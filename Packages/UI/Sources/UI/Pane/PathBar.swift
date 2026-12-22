@@ -13,16 +13,23 @@ struct PathBar: View {
     /// The pane lists search results: the root shows as the search's title with a magnifier icon.
     var isResults = false
     let isActive: Bool
+    /// Leaves the archive: the button at the left of the bar, shown while `isArchive`.
+    var onExitArchive: (@MainActor () -> Void)?
     /// Text color, highlight and light/dark appearance follow the panes' theme.
     var theme = PaneTheme.standard
     let onNavigate: @MainActor (_ folder: VFSPath, _ selecting: VFSPath?) -> Void
 
     var body: some View {
         // Fits → left-aligned row; too deep → horizontal scroll that starts at the current folder.
-        ViewThatFits(in: .horizontal) {
-            segments.frame(maxWidth: .infinity, alignment: .leading)
-            ScrollView(.horizontal, showsIndicators: false) { segments }
-                .defaultScrollAnchor(.trailing)
+        HStack(spacing: 4) {
+            if isArchive, let onExitArchive {
+                exitButton(onExitArchive)
+            }
+            ViewThatFits(in: .horizontal) {
+                segments.frame(maxWidth: .infinity, alignment: .leading)
+                ScrollView(.horizontal, showsIndicators: false) { segments }
+                    .defaultScrollAnchor(.trailing)
+            }
         }
         .font(.callout.weight(isActive ? .semibold : .regular))
         .foregroundStyle(theme.swiftUIColor(isActive ? .text : .secondaryText))
@@ -92,6 +99,17 @@ struct PathBar: View {
         .lineLimit(1)
         .padding(.horizontal, 3)
         .padding(.vertical, 1)
+    }
+
+    /// The way out of an archive, where the eye already is: next to the archive's name.
+    private func exitButton(_ action: @escaping @MainActor () -> Void) -> some View {
+        Button(action: action) {
+            Label(String(localized: "Exit Archive", bundle: .module), systemImage: "arrow.uturn.backward")
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .padding(.leading, 6)
+        .help(String(localized: "Back to the folder with \(locationName ?? "")", bundle: .module))
     }
 
     private func rootOrName(_ folder: VFSPath) -> String {

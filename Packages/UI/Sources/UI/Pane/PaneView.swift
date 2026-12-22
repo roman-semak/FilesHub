@@ -29,6 +29,7 @@ struct PaneView: View {
         VStack(spacing: 0) {
             header(theme: theme)
             Divider()
+            parentRow(theme: theme)
             ZStack {
                 if model.viewSettings.mode.usesTiles {
                     PaneIconView(
@@ -104,13 +105,24 @@ struct PaneView: View {
         PathBar(
             path: model.path,
             locationName: model.locationName,
-            isArchive: model.onExitRoot != nil && !model.isResultsList,
+            isArchive: model.isInArchive,
             isResults: model.isResultsList,
             isActive: isActive,
-            theme: theme
-        ) { folder, child in
-            onActivate()
-            model.navigate(to: folder, selecting: child)
+            onExitArchive: { model.perform(.exitArchive) },
+            theme: theme,
+            onNavigate: { folder, child in
+                onActivate()
+                model.navigate(to: folder, selecting: child)
+            }
+        )
+    }
+
+    /// The `..` row over an archive's list (nothing in other panes).
+    @ViewBuilder
+    private func parentRow(theme: PaneTheme) -> some View {
+        if model.isInArchive {
+            ParentFolderRow(archiveName: model.locationName ?? "", path: model.path, theme: theme) { model.goUp() }
+            Divider()
         }
     }
 

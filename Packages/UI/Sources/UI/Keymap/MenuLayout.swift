@@ -43,7 +43,7 @@ public enum MenuLayout {
 
     /// Go menu (the favorite places follow).
     public static let goMenu: [Entry] = [
-        .pane(.back), .pane(.forward), .pane(.goUp), .pane(.open), .pane(.openArchive), .divider,
+        .pane(.back), .pane(.forward), .pane(.goUp), .pane(.exitArchive), .pane(.open), .pane(.openArchive), .divider,
     ]
 
     /// Commands menu (power tools).
