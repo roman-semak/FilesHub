@@ -28,7 +28,8 @@ public struct DualPaneView: View {
                 onMount: model.handle,
                 pluginLocations: model.plugins?.locations ?? [],
                 activePluginLocation: model.activePluginLocation?.id,
-                onPluginLocation: model.openPluginLocation
+                onPluginLocation: model.openPluginLocation,
+                keymap: model.keymap
             )
             .navigationSplitViewColumnWidth(min: 150, ideal: 190, max: 300)
         } detail: {

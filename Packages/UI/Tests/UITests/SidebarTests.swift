@@ -1,4 +1,5 @@
 import Core
+import Features
 import Testing
 @testable import UI
 
@@ -44,5 +45,34 @@ struct SidebarTests {
             model.sidebar.recents.map(\.string).prefix(2) == ["/b", "/a"],
             "failed folders aren't recent: \(model.sidebar.recents)"
         )
+    }
+}
+
+@MainActor
+struct SidebarShortcutsTests {
+    private func row(_ command: KeymapCommand, in rows: [SidebarShortcuts.Row]) -> SidebarShortcuts.Row? {
+        rows.first { $0.command == command }
+    }
+
+    @Test func rowsCarryTheKeysOfTheActiveKeymap() {
+        let rows = SidebarShortcuts.rows(for: KeymapPreset.totalCommander.keymap)
+        #expect(row(.pane(.copyToOtherPane), in: rows)?.keys == "F5")
+        // The menu's shortcut wins over F7, like in the palette.
+        #expect(row(.pane(.newFolder), in: rows)?.keys == KeyShortcut(parsing: "shift+cmd+n")?.displayString)
+        #expect(rows.map(\.command) == rows.map(\.command).filter(SidebarShortcuts.commands.contains))
+    }
+
+    @Test func aCommandWithoutAKeyIsLeftOut() {
+        let keymap = KeymapPreset.totalCommander.keymap.setting([], for: KeymapCommand.pane(.newFolder).id)
+        let rows = SidebarShortcuts.rows(for: keymap)
+        #expect(row(.pane(.newFolder), in: rows) == nil)
+        #expect(row(.pane(.copyToOtherPane), in: rows) != nil)
+    }
+
+    @Test func aCustomKeyShowsUpAtOnce() throws {
+        let shortcut = try #require(KeyShortcut(parsing: "opt+cmd+k"))
+        let keymap = KeymapPreset.totalCommander.keymap.setting([shortcut], for: KeymapCommand.pane(.newFolder).id)
+        let rows = SidebarShortcuts.rows(for: keymap)
+        #expect(row(.pane(.newFolder), in: rows)?.keys == shortcut.displayString)
     }
 }

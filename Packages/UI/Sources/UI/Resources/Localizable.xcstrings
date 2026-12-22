@@ -3287,6 +3287,16 @@
         }
       }
     },
+    "Keyboard Shortcuts": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клавіатурні скорочення"
+          }
+        }
+      }
+    },
     "Keyboard Style": {
       "localizations": {
         "uk": {

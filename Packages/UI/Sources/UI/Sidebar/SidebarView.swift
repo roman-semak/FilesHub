@@ -1,5 +1,6 @@
 import Connections
 import Core
+import Features
 import Mount
 import Plugins
 import SwiftUI
@@ -23,6 +24,10 @@ struct SidebarView: View {
     /// The plugin location shown in the active pane, highlighted.
     var activePluginLocation: String?
     var onPluginLocation: @MainActor (PluginManager.Location) -> Void = { _ in }
+    /// The active keymap, for the shortcuts block at the bottom.
+    var keymap = Keymap.standard
+    /// Whether the shortcuts block is open; closed until the user opens it, then remembered.
+    @AppStorage("sidebar.shortcutsExpanded") private var shortcutsExpanded = false
 
     /// What the user did with a server row.
     enum ServerAction {
@@ -55,8 +60,26 @@ struct SidebarView: View {
                     }
                 )
             }
+            shortcutsSection
         }
         .listStyle(.sidebar)
+    }
+
+    /// The most used commands with their keys, folded away at the bottom of the list.
+    private var shortcutsSection: some View {
+        Section(String(localized: "Keyboard Shortcuts", bundle: .module), isExpanded: $shortcutsExpanded) {
+            ForEach(SidebarShortcuts.rows(for: keymap)) { row in
+                HStack {
+                    Text(row.title)
+                        .lineLimit(1)
+                    Spacer(minLength: 6)
+                    Text(row.keys)
+                        .font(.callout.monospaced())
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
     }
 
     private func serversSection(_ servers: ServersModel) -> some View {
