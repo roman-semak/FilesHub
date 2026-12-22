@@ -56,7 +56,7 @@ struct FTPServer: Sendable {
             easy.set(CURLOPT_PASSWORD, password ?? "")
         }
         if security == .explicit {
-            easy.set(CURLOPT_USE_SSL, Int(CURLUSESSL_ALL.rawValue))
+            easy.set(CURLOPT_USE_SSL, curlOptionValue(CURLUSESSL_ALL))
         }
         if security != .none {
             if let pinnedKey {
@@ -70,4 +70,14 @@ struct FTPServer: Sendable {
             }
         }
     }
+}
+
+/// libcurl's `CURLUSESSL_ALL` is an enum case in older SDKs (a struct with `rawValue` in Swift) and a plain
+/// `3L` macro in newer ones (an `Int`). These two overloads accept both, so the code builds on either.
+private func curlOptionValue<Value: RawRepresentable>(_ value: Value) -> Int where Value.RawValue: BinaryInteger {
+    Int(value.rawValue)
+}
+
+private func curlOptionValue(_ value: some BinaryInteger) -> Int {
+    Int(value)
 }
