@@ -24,6 +24,7 @@ public extension DualPaneViewModel {
             let pane = PaneViewModel(
                 provider: provider, path: folder, sortOrder: activePane.sortOrder, showsHidden: activePane.showsHidden
             )
+            pane.adoptView(of: activePane)
             pane.locationName = profile.displayAddress
             // Opening a file on a server edits a local copy (the same as F4).
             pane.onOpenFile = { [weak self] item in self?.editRemote(item, on: provider) }
@@ -94,6 +95,7 @@ public extension DualPaneViewModel {
         let pane = PaneViewModel(
             provider: provider, path: folder, sortOrder: activePane.sortOrder, showsHidden: activePane.showsHidden
         )
+        pane.adoptView(of: activePane)
         pane.onOpenFile = localOpenFile
         pane.previewURL = localPreviewURL
         pane.gitStatusSource = localGitStatus

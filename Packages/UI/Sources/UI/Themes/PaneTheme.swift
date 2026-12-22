@@ -20,6 +20,14 @@ public struct PaneTheme: Equatable, Sendable {
         self.theme = theme
     }
 
+    /// The same theme with the font `factor` times as big (the list's zoom), in whole points within the allowed range.
+    func scaled(by factor: Double) -> PaneTheme {
+        guard abs(factor - 1) > 0.001 else { return self }
+        var scaled = theme
+        scaled.font.size = (theme.font.size * factor).rounded()
+        return PaneTheme(theme: scaled)
+    }
+
     /// The AppKit color of `role`.
     func color(_ role: ThemeColorRole) -> NSColor {
         Self.nsColor(theme.colors[role], role: role)

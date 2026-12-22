@@ -63,6 +63,8 @@ A useful MVP (M1–M3) is about 3 months away. A version comparable to ForkLift 
 - [x] Onboarding, en/uk localization
 - [x] Licensing: none, the app is free and open source (ADR 0002 amendment)
 - [x] Website
+- [x] Right-click menu in the panes, keyboard shortcuts block in the sidebar
+- [x] View modes: list, icons, grid, with a size control per mode
 
 ## Top risks
 - **Large directories:** async batched listing, incremental diffed table updates from day one.

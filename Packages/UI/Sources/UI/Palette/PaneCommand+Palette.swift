@@ -94,6 +94,30 @@ public extension PaneCommand {
                 String(localized: "Switch to Other Pane", bundle: .module), symbol: "rectangle.split.2x1",
                 category: .navigation
             )
+        case .viewAsList:
+            CommandInfo(
+                String(localized: "View as List", bundle: .module), symbol: "list.bullet", category: .view
+            )
+        case .viewAsIcons:
+            CommandInfo(
+                String(localized: "View as Icons", bundle: .module), symbol: "square.grid.3x3", category: .view
+            )
+        case .viewAsGrid:
+            CommandInfo(
+                String(localized: "View as Grid", bundle: .module), symbol: "square.grid.2x2", category: .view
+            )
+        case .zoomIn:
+            CommandInfo(
+                String(localized: "Zoom In", bundle: .module), symbol: "plus.magnifyingglass", category: .view
+            )
+        case .zoomOut:
+            CommandInfo(
+                String(localized: "Zoom Out", bundle: .module), symbol: "minus.magnifyingglass", category: .view
+            )
+        case .zoomReset:
+            CommandInfo(
+                String(localized: "Actual Size", bundle: .module), symbol: "1.magnifyingglass", category: .view
+            )
         case .toggleHidden:
             CommandInfo(
                 String(localized: "Show or Hide Hidden Files", bundle: .module), symbol: "eye", category: .view

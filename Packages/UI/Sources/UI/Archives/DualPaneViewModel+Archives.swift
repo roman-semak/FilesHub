@@ -64,6 +64,7 @@ extension DualPaneViewModel {
         let pane = PaneViewModel(
             provider: provider, path: .root, sortOrder: outer.sortOrder, showsHidden: outer.showsHidden
         )
+        pane.adoptView(of: outer)
         pane.locationName = item.name
         // Files inside open as a temporary local copy, like files on a server. The archive is
         // read-only, so edits to them can't be saved back.

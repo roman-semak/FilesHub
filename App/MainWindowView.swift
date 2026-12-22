@@ -58,7 +58,11 @@ struct MainWindowView: View {
             NSWorkspace.shared.open(URL(fileURLWithPath: item.path.string))
         }
         let localURL: @MainActor (FileItem) -> URL? = { URL(fileURLWithPath: $0.path.string) }
+        // The view mode and size of the last session; later changes are remembered for the next one.
+        let viewSettings = PaneViewSettings.load()
         for pane in [left, right] {
+            pane.viewSettings = viewSettings
+            pane.onViewSettingsChange = { $0.save() }
             pane.onOpenFile = openLocally
             pane.previewURL = localURL
             // Git runs on local paths only, so only local panes get a Git source.

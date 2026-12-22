@@ -67,6 +67,19 @@ public final class PaneViewModel {
         }
     }
 
+    /// How the folder is drawn (list, icons, grid) and at what size. Changes are handed to
+    /// ``onViewSettingsChange`` so the app can remember them for the next tab or session.
+    public var viewSettings = PaneViewSettings() {
+        didSet {
+            if viewSettings != oldValue {
+                onViewSettingsChange?(viewSettings)
+            }
+        }
+    }
+
+    /// Called when the user changes the view mode or size (the app saves them).
+    @ObservationIgnored public var onViewSettingsChange: (@MainActor (PaneViewSettings) -> Void)?
+
     /// The file system this pane browses.
     @ObservationIgnored public let provider: any FileSystemProvider
     /// Called when the user opens a file (not a folder). The app decides what "open" means.
@@ -358,6 +371,7 @@ public extension PaneViewModel {
             debounce: debounce,
             publishInterval: publishInterval
         )
+        sibling.adoptView(of: self)
         sibling.onOpenFile = onOpenFile
         sibling.previewURL = previewURL
         sibling.onDidNavigate = onDidNavigate

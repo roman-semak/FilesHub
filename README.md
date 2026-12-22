@@ -36,13 +36,29 @@ Select files or folders in the active pane, then:
 Both commands are also in the menu bar, in the command palette (⌘K) and in the right-click menu: right-click a file
 or folder (the row under the pointer is selected first, unless it is already part of the selection) and choose
 **Move to Trash** or **Delete Permanently**. Right-clicking the empty part of a pane offers New Folder, New File, Paste,
-Reload and Show/Hide Hidden Files instead.
+Reload and Show/Hide Hidden Files instead. New Folder and New File are in the file menu too, so they are reachable in a
+folder that has no empty space left.
 
 - **Remote locations.** FTP, S3 and similar servers have no Trash. ⌘⌫ and F8 do not delete silently there: they show the
   permanent-delete confirmation, which says the items will be deleted immediately.
 - **Moves between file systems** (for example local to S3) are a copy followed by a delete of the source. DualPane asks
   before it starts one, and removes each source file only after its copy succeeded.
 - The commands are disabled in a location whose provider can't delete.
+
+## View modes
+
+Each pane shows its folder as a **list** (columns for size and date), as **icons** or as a **grid** of large previews.
+Pick the mode with the three buttons at the right of the pane's status bar, in the View menu, or with ⌘1, ⌘2 and ⌘3.
+The slider next to the buttons (and ⌘+, ⌘− and ⌘0 for bigger, smaller and actual size) changes the text size in the
+list and the icon or preview size in the other modes. Every mode remembers its own size, and new tabs and the next
+launch start with your last choice.
+
+Icons and grid modes keep selection, open, Quick Look, drag and drop, the right-click menu and the keyboard (arrow keys
+move through the tiles). They do not expand folders in place, rename a name in place or sort by a column header: use
+the list for those.
+
+The **Keyboard Shortcuts** section at the bottom of the sidebar lists the most used commands with their current keys.
+It is closed until you open it, and it follows the keymap you chose in Settings.
 
 ## Website
 

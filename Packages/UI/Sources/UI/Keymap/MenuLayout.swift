@@ -34,6 +34,8 @@ public enum MenuLayout {
 
     /// View menu.
     public static let view: [Entry] = [
+        .pane(.viewAsList), .pane(.viewAsIcons), .pane(.viewAsGrid), .pane(.zoomIn), .pane(.zoomOut),
+        .pane(.zoomReset), .divider,
         .pane(.toggleHidden), .pane(.reload), .pane(.calculateSizes), .pane(.quickLook), .divider,
     ]
 
@@ -60,6 +62,7 @@ public enum MenuLayout {
     /// Right-click menu on the empty part of a pane: commands that act on the folder itself.
     public static let emptyContextMenu: [Entry] = [
         .pane(.newFolder), .pane(.newFile), .pane(.paste), .pane(.moveHere), .divider,
+        .pane(.viewAsList), .pane(.viewAsIcons), .pane(.viewAsGrid), .divider,
         .pane(.reload), .pane(.toggleHidden), .pane(.openInTerminal),
     ]
 

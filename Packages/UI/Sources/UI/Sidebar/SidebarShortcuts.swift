@@ -21,7 +21,8 @@ enum SidebarShortcuts {
         .pane(.switchPane), .pane(.open), .pane(.quickLook), .pane(.view), .pane(.edit),
         .pane(.copyToOtherPane), .pane(.moveToOtherPane), .pane(.newFolder), .pane(.newFile), .pane(.rename),
         .pane(.trash), .pane(.deletePermanently), .pane(.copyItems), .pane(.paste), .window(.undo),
-        .pane(.toggleHidden), .pane(.search), .window(.quickOpen), .pane(.newTab),
+        .pane(.toggleHidden), .pane(.viewAsList), .pane(.viewAsIcons), .pane(.viewAsGrid), .pane(.zoomIn),
+        .pane(.zoomOut), .pane(.search), .window(.quickOpen), .pane(.newTab),
     ]
 
     /// The rows for `keymap`; a command without a key is left out.

@@ -823,6 +823,16 @@
         }
       }
     },
+    "Actual Size": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звичайний розмір"
+          }
+        }
+      }
+    },
     "Add": {
       "localizations": {
         "uk": {
@@ -7111,6 +7121,36 @@
         }
       }
     },
+    "View as Grid": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати сіткою"
+          }
+        }
+      }
+    },
+    "View as Icons": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати іконками"
+          }
+        }
+      }
+    },
+    "View as List": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати списком"
+          }
+        }
+      }
+    },
     "View the file": {
       "localizations": {
         "uk": {
@@ -7307,6 +7347,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Якщо не зберегти зміни, їх буде втрачено."
+          }
+        }
+      }
+    },
+    "Zoom In": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збільшити"
+          }
+        }
+      }
+    },
+    "Zoom Out": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зменшити"
+          }
+        }
+      }
+    },
+    "as Grid": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сітка"
+          }
+        }
+      }
+    },
+    "as Icons": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Іконки"
+          }
+        }
+      }
+    },
+    "as List": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Список"
           }
         }
       }

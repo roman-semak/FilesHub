@@ -54,6 +54,9 @@ public extension DualPaneViewModel {
         if command == .openInTerminal {
             return showsLocalDisk(side)
         }
+        if command.isViewCommand {
+            return pane(side).canPerformView(command)
+        }
         let source = pane(side)
         let active = source.operationProvider
         let other = pane(side.other).provider

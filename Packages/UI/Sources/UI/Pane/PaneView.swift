@@ -30,43 +30,43 @@ struct PaneView: View {
             header(theme: theme)
             Divider()
             ZStack {
-                PaneTableView(
-                    snapshot: model.snapshot,
-                    selectedPaths: model.selectedPaths,
-                    cursor: model.cursor,
-                    selectionRequest: model.selectionRequest,
-                    quickLookRequest: model.quickLookRequest,
-                    renaming: model.renaming,
-                    root: model.path,
-                    isFlat: model.isResultsList,
-                    expandedPaths: model.expandedPaths,
-                    annotations: model.annotations,
-                    gitStatus: model.gitStatus,
-                    theme: theme,
-                    sortOrder: model.sortOrder,
-                    isActive: isActive,
-                    accessibilityLabel: title,
-                    actions: PaneTableActions(
-                        onSelect: { model.userDidSelect($0, cursor: $1) },
-                        onOpen: { model.open($0) },
-                        onSort: { model.sortOrder = $0 },
-                        onCommand: onCommand,
-                        keymap: keymap,
-                        onFocus: onActivate,
-                        contextMenu: contextMenu,
-                        previewURL: { model.previewURL?($0) },
-                        onToggleExpanded: { model.toggleExpanded($0) },
-                        onRename: { session, name in
-                            if let name {
-                                onRename(session, name)
-                            } else {
-                                model.endRename(session)
-                            }
-                        },
-                        providerID: model.operationProvider.id,
-                        onDrop: onDrop
+                if model.viewSettings.mode.usesTiles {
+                    PaneIconView(
+                        snapshot: model.snapshot,
+                        selectedPaths: model.selectedPaths,
+                        cursor: model.cursor,
+                        selectionRequest: model.selectionRequest,
+                        quickLookRequest: model.quickLookRequest,
+                        root: model.path,
+                        annotations: model.annotations,
+                        theme: theme,
+                        mode: model.viewSettings.mode,
+                        size: model.viewSettings.zoom,
+                        isActive: isActive,
+                        accessibilityLabel: title,
+                        actions: tableActions
                     )
-                )
+                } else {
+                    PaneTableView(
+                        snapshot: model.snapshot,
+                        selectedPaths: model.selectedPaths,
+                        cursor: model.cursor,
+                        selectionRequest: model.selectionRequest,
+                        quickLookRequest: model.quickLookRequest,
+                        renaming: model.renaming,
+                        root: model.path,
+                        isFlat: model.isResultsList,
+                        expandedPaths: model.expandedPaths,
+                        annotations: model.annotations,
+                        gitStatus: model.gitStatus,
+                        // The list's zoom is a font scale; the tiles read their size themselves.
+                        theme: theme.scaled(by: model.viewSettings.size(in: .list)),
+                        sortOrder: model.sortOrder,
+                        isActive: isActive,
+                        accessibilityLabel: title,
+                        actions: tableActions
+                    )
+                }
                 if let error = model.error {
                     PaneErrorView(error: error, retry: model.reload)
                 }
@@ -74,6 +74,30 @@ struct PaneView: View {
             Divider()
             statusBar
         }
+    }
+
+    /// What both kinds of view (table and tiles) call back into.
+    private var tableActions: PaneTableActions {
+        PaneTableActions(
+            onSelect: { model.userDidSelect($0, cursor: $1) },
+            onOpen: { model.open($0) },
+            onSort: { model.sortOrder = $0 },
+            onCommand: onCommand,
+            keymap: keymap,
+            onFocus: onActivate,
+            contextMenu: contextMenu,
+            previewURL: { model.previewURL?($0) },
+            onToggleExpanded: { model.toggleExpanded($0) },
+            onRename: { session, name in
+                if let name {
+                    onRename(session, name)
+                } else {
+                    model.endRename(session)
+                }
+            },
+            providerID: model.operationProvider.id,
+            onDrop: onDrop
+        )
     }
 
     private func header(theme: PaneTheme) -> some View {
@@ -101,6 +125,7 @@ struct PaneView: View {
                 Text(String(localized: "Calculating sizes…", bundle: .module))
             }
             Spacer()
+            PaneViewControls(model: model)
             if model.isResultsList, let folder = model.cursorItem?.path.parent {
                 // Where the highlighted result lives; the rows only show file names.
                 Text(folder.string)

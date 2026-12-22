@@ -54,6 +54,22 @@ extension PaneNSTableView {
         }
         let entries = contextMenuEntries(row >= 0)
         guard !entries.isEmpty else { return nil }
+        return ContextMenuBuilder.menu(from: entries, target: self, action: #selector(runContextCommand(_:)))
+    }
+
+    @objc func runContextCommand(_ sender: NSMenuItem) {
+        if let command = sender.representedObject as? KeymapCommand {
+            onCommand?(command)
+        }
+    }
+}
+
+/// Builds the `NSMenu` of a right-click from its lines. The table and the tile view share it, so both show
+/// the same menu.
+@MainActor
+enum ContextMenuBuilder {
+    /// A menu whose items call `action` on `target` with the command in `representedObject`.
+    static func menu(from entries: [ContextMenuEntry], target: AnyObject, action: Selector) -> NSMenu {
         // Enabled state comes from the model, not from AppKit's responder-chain validation.
         let menu = NSMenu()
         menu.autoenablesItems = false
@@ -62,12 +78,8 @@ extension PaneNSTableView {
             case .divider:
                 menu.addItem(.separator())
             case let .command(item):
-                let menuItem = NSMenuItem(
-                    title: item.title,
-                    action: #selector(runContextCommand(_:)),
-                    keyEquivalent: ""
-                )
-                menuItem.target = self
+                let menuItem = NSMenuItem(title: item.title, action: action, keyEquivalent: "")
+                menuItem.target = target
                 menuItem.representedObject = item.command
                 menuItem.isEnabled = item.isEnabled
                 menuItem.image = NSImage(systemSymbolName: item.symbol, accessibilityDescription: nil)
@@ -75,11 +87,5 @@ extension PaneNSTableView {
             }
         }
         return menu
-    }
-
-    @objc private func runContextCommand(_ sender: NSMenuItem) {
-        if let command = sender.representedObject as? KeymapCommand {
-            onCommand?(command)
-        }
     }
 }

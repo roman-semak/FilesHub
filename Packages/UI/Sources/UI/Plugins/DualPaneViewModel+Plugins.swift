@@ -84,6 +84,7 @@ public extension DualPaneViewModel {
             let pane = PaneViewModel(
                 provider: provider, path: .root, sortOrder: activePane.sortOrder, showsHidden: activePane.showsHidden
             )
+            pane.adoptView(of: activePane)
             pane.locationName = location.title
             // Opening a file edits a local copy, the same as on a server (F4).
             pane.onOpenFile = { [weak self] item in self?.editRemote(item, on: provider) }

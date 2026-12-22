@@ -74,6 +74,26 @@ public enum PaneCommand: String, CaseIterable, Sendable {
     case openArchive
     /// Pack the selection into a new zip or tar.gz (⌥F5, Total Commander).
     case createArchive
+    /// Show the folder as a list with columns (⌘1).
+    case viewAsList
+    /// Show the folder as icons with names under them (⌘2).
+    case viewAsIcons
+    /// Show the folder as large previews (⌘3).
+    case viewAsGrid
+    /// Make rows, icons or previews bigger (⌘+).
+    case zoomIn
+    /// Make rows, icons or previews smaller (⌘−).
+    case zoomOut
+    /// Back to the default size (⌘0).
+    case zoomReset
+
+    /// The commands that change how the folder is drawn; the pane handles them itself.
+    public var isViewCommand: Bool {
+        switch self {
+        case .viewAsList, .viewAsIcons, .viewAsGrid, .zoomIn, .zoomOut, .zoomReset: true
+        default: false
+        }
+    }
 
     /// Commands the window handles, because they act on more than one pane or tab, or open a dialog.
     public var isWindowCommand: Bool {

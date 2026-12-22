@@ -50,6 +50,7 @@ extension DualPaneViewModel {
     func makeResultsPane(_ results: SearchResultsProvider, title: String, outer: PaneViewModel) -> PaneViewModel {
         // Hidden results are there because the search asked for them, so don't filter them out.
         let pane = PaneViewModel(provider: results, path: .root, sortOrder: outer.sortOrder, showsHidden: true)
+        pane.adoptView(of: outer)
         pane.locationName = title
         // Rows are real files, so opening and Quick Look work like in the pane they came from.
         pane.onOpenFile = outer.onOpenFile
